@@ -1,0 +1,96 @@
+.taxonomy-item {
+  font-size: 0.65rem;    /* smaller font */
+  padding: 4px 8px;      /* reduced padding */
+  margin: 0;             /* no extra margin */
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.taxonomy-item.active {
+  background-color: #007bff;
+  color: white;
+  font-weight: bold;
+}
+
+#papers {
+  display: flex;
+  flex-wrap: wrap;       /* allow papers to flow horizontally and wrap */
+  gap: 2px;              /* small gap between items */
+}
+
+.paper-item {
+  font-size: 0.65rem;
+  padding: 4px 8px;
+  margin: 0;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: normal;        /* allow wrapping */
+  word-break: break-word;     /* break long titles */
+  max-width: 100%;            /* stay inside column */
+  transition: background 0.2s;
+}
+
+.paper-item.active {
+  background-color: #007bff;
+  color: white;
+  font-weight: bold;
+}
+
+.paper-item.active a,
+.paper-item.active a:visited {
+  color: #fff !important;
+}
+
+
+#requirements {
+  display: flex;
+  flex-wrap: wrap;       /* allow papers to flow horizontally and wrap */
+  gap: 2px;              /* small gap between items */
+}
+
+.requirement-item {
+  font-size: 0.65rem;    /* smaller font */
+  padding: 4px 8px;      /* reduced padding */
+  margin: 0;             /* no extra margin */
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.requirement-item.active {
+  background-color: #007bff;
+  color: white;
+  font-weight: bold;
+}
+
+.requirement-item.withouttax {
+  color: rgb(185, 182, 182);
+  font-weight: italic;
+}
+
+#methods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.method-item {
+  font-size: 0.65rem;
+  padding: 4px 8px;
+  margin: 0;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.method-item.active {
+  background-color: #007bff;
+  color: white;
+  font-weight: bold;
+}
