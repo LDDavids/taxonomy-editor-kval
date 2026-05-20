@@ -1,0 +1,161 @@
+/* Novērš horizontālo scroll */
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* Taxonomy — katrs elements pilnā platumā */
+#taxonomy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.taxonomy-item,
+.method-item,
+.requirement-item,
+.paper-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.65rem;
+  padding: 4px 8px;
+  margin: 0;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word; 
+  transition: background 0.2s, opacity 0.2s;
+}
+
+.taxonomy-item.active {
+  background-color: #007bff;
+  color: white;
+  font-weight: bold;
+}
+.taxonomy-item.dimmed { opacity: 0.35; }
+
+/* Papers — wrapping tiles */
+#papers {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.paper-item.active {
+  background-color: #007bff;
+  color: white;
+  font-weight: bold;
+}
+.paper-item.active a,
+.paper-item.active a:visited { color: #fff !important; }
+.paper-item.dimmed { opacity: 0.35; }
+
+/* Requirements ar grupām */
+#requirements {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.req-group-header {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #888;
+  padding: 6px 4px 2px;
+  border-bottom: 1px solid #e0e0e0;
+  margin-top: 4px;
+  margin-bottom: 1px;
+}
+.req-group-header:first-child { margin-top: 0; }
+
+.requirement-item.active {
+  background-color: #007bff;
+  color: white;
+  font-weight: bold;
+}
+.requirement-item.withouttax { color: rgb(185, 182, 182); }
+.requirement-item.dimmed { opacity: 0.35; }
+
+/* Methods — katrs elements pilnā platumā */
+#methods {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.method-item.active {
+  background-color: #007bff;
+  color: white;
+  font-weight: bold;
+}
+.method-item.dimmed { opacity: 0.35; }
+
+#requirements,
+#taxonomy,
+#papers,
+#methods {
+  max-height: calc(100vh - 180px);
+  overflow-y: auto;
+}
+
+/* Taxonomy atkāpes pēc līmeņa */
+.taxonomy-item.t-level-0 { margin-left: 8px; }
+.taxonomy-item.t-level-1 { margin-left: 20px; }
+.taxonomy-item.t-level-2 { margin-left: 32px; }
+.taxonomy-item.t-level-3 { margin-left: 44px; }
+.taxonomy-item.t-level-4 { margin-left: 56px; }
+.taxonomy-item.t-level-5 { margin-left: 68px; }
+
+/* Methods atkāpes pēc līmeņa */
+.method-item.t-level-0 { margin-left: 8px; }
+.method-item.t-level-1 { margin-left: 20px; }
+.method-item.t-level-2 { margin-left: 32px; }
+.method-item.t-level-3 { margin-left: 44px; }
+.method-item.t-level-4 { margin-left: 56px; }
+.method-item.t-level-5 { margin-left: 68px; }
+
+
+.item-label{
+  flex: 1;
+  min-width: 0;
+}
+
+/* Edit mode pogas */
+.item-actions {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.item-action {
+  border: none;
+  background: transparent;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.65;
+}
+.item-action:hover {
+  opacity: 1;
+}
+.item-action img {
+  width: 0.65rem; 
+  height: 0.65rem; 
+  display: block;
+}
+
+.add-icon { 
+  color: green;
+}
+.edit-icon { 
+  color: yellow;
+}
+.delete-icon { 
+  color: red;
+}

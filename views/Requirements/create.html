@@ -1,0 +1,73 @@
+﻿<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <title>Create Requirement</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../../style.css">
+  <script src="../../data/data.js"></script>
+  <script src="../../js/services/requirementsService.js"></script>
+  <script src="../../js/services/taxonomyService.js"></script>
+</head>
+<body class="container-fluid py-4">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h1 class="h4 mb-0">Create Requirement</h1>
+      <p class="text-muted mb-0">Pievieno jaunu prasību.</p>
+    </div>
+    <a href="../Home/index.html" class="btn btn-outline-secondary">Atpakaļ uz Home</a>
+  </div>
+
+  <form id="requirementForm" class="row g-3">
+    <div class="col-12 col-md-6">
+      <label for="reqId" class="form-label">ID</label>
+      <input type="text" class="form-control" id="reqId" name="id" placeholder="VS-001" required>
+      <div class="form-text">Piemēram, VS-001, LS-001 vai P-001.</div>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <label for="reqGroup" class="form-label">Group</label>
+      <input type="text" class="form-control" id="reqGroup" name="group" placeholder="General" required>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <label for="reqParent" class="form-label">Parent Taxonomy ID</label>
+      <input type="text" class="form-control" id="reqParent" name="parent" placeholder="O, BM1, BC2" required>
+    </div>
+
+    <div class="col-12">
+      <label for="reqDescription" class="form-label">Description</label>
+      <textarea class="form-control" id="reqDescription" name="description" rows="4" required></textarea>
+    </div>
+
+    <div class="col-12 d-flex gap-2">
+      <button type="submit" class="btn btn-primary">Saglabāt</button>
+      <a href="../Home/index.html" class="btn btn-outline-secondary">Atcelt</a>
+    </div>
+  </form>
+
+  <script>
+    document.getElementById('requirementForm').addEventListener('submit', function(event) {
+      event.preventDefault();
+      const form = event.target;
+      const requirement = {
+        id: form.id.value.trim(),
+        group: form.group.value.trim() || null,
+        parent: form.parent.value.trim() || null,
+        description: form.description.value.trim()
+      };
+
+      try {
+        if (requirement.parent && !getTaxonomyById(requirement.parent)) {
+          throw new Error(`Parent taxonomy '${requirement.parent}' does not exist.`);
+        }
+        createRequirement(requirement);
+        window.location.href = '../Home/index.html';
+      } catch (error) {
+        window.alert(error.message);
+      }
+    });
+  </script>
+</body>
+</html>
