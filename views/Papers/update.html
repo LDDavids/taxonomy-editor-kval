@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <title>Update Paper</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../../style.css">
+  <script src="../../data/data.js"></script>
+  <script src="../../js/services/papersService.js"></script>
+</head>
+<body class="container-fluid py-4">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h1 class="h4 mb-0">Update Paper</h1>
+      <p class="text-muted mb-0">Atjauno esošu rakstu.</p>
+    </div>
+    <a href="../Home/index.html" class="btn btn-outline-secondary">Atpakaļ uz Home</a>
+  </div>
+
+  <form id="paperForm" class="row g-3">
+    <div class="col-12 col-md-6">
+      <label for="paperId" class="form-label">ID</label>
+      <input type="text" class="form-control" id="paperId" name="id" readonly>
+      <div class="form-text">Raksta ID nevar mainīt.</div>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <label for="paperAuthors" class="form-label">Authors</label>
+      <input type="text" class="form-control" id="paperAuthors" name="authors" required>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <label for="paperTitle" class="form-label">Title</label>
+      <input type="text" class="form-control" id="paperTitle" name="title" required>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <label for="paperYear" class="form-label">Year</label>
+      <input type="text" class="form-control" id="paperYear" name="year" required>
+    </div>
+
+    <div class="col-12 d-flex gap-2">
+      <button type="submit" class="btn btn-primary">Saglabāt izmaiņas</button>
+      <a href="../Home/index.html" class="btn btn-outline-secondary">Atcelt</a>
+    </div>
+  </form>
+
+  <script>
+    function getQueryParams() {
+      return Object.fromEntries(new URLSearchParams(window.location.search));
+    }
+
+    const params = getQueryParams();
+    if (!params.id) {
+      window.alert('Paper id is missing from the URL.');
+    } else {
+      const paper = getPaperById(params.id);
+      if (!paper) {
+        window.alert(`Paper with id '${params.id}' not found.`);
+      } else {
+        document.getElementById('paperId').value = paper.id;
+        document.getElementById('paperAuthors').value = paper.authors || '';
+        document.getElementById('paperTitle').value = paper.title || '';
+        document.getElementById('paperYear').value = paper.year || '';
+      }
+    }
+
+    document.getElementById('paperForm').addEventListener('submit', function(event) {
+      event.preventDefault();
+      const form = event.target;
+      const formData = new FormData(form);
+      const updates = {
+        authors: (formData.get('authors') || '').trim() || null,
+        title: (formData.get('title') || '').trim() || null,
+        year: (formData.get('year') || '').trim() || null
+      };
+
+      try {
+        const updated = updatePaper(params.id, updates);
+        if (!updated) {
+          throw new Error(`Paper with id '${params.id}' not found.`);
+        }
+        window.location.href = '../Home/index.html';
+      } catch (error) {
+        window.alert(error.message);
+      }
+    });
+  </script>
+</body>
+</html>

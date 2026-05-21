@@ -52,7 +52,7 @@
       return Object.fromEntries(new URLSearchParams(window.location.search));
     }
 
-    const params = getQueryParams();
+    const params = getQueryParams();  
     if (params.id) {
       const requirement = getRequirementById(params.id);
       if (requirement) {
