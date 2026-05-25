@@ -1,0 +1,12 @@
+[
+  { "ID": "VS-001", "Kods": "VS-001", "Apraksts": "The system shall optimize route planning.",         "GrupasID": "GRP-1" },
+  { "ID": "VS-002", "Kods": "VS-002", "Apraksts": "The system shall minimize total travel cost.",      "GrupasID": "GRP-1" },
+  { "ID": "LS-001", "Kods": "LS-001", "Apraksts": "The system shall support delivery scenarios.",      "GrupasID": "GRP-2" },
+  { "ID": "LS-002", "Kods": "LS-002", "Apraksts": "The system shall support pickup scenarios.",        "GrupasID": "GRP-2" },
+  { "ID": "OK-001", "Kods": "OK-001", "Apraksts": "The system shall minimize driving distance.",       "GrupasID": "GRP-3" },
+  { "ID": "OK-002", "Kods": "OK-002", "Apraksts": "The system shall minimize energy consumption.",    "GrupasID": "GRP-3" },
+  { "ID": "P-001",  "Kods": "P-001",  "Apraksts": "Each order shall include a service location.",     "GrupasID": "GRP-4" },
+  { "ID": "P-002",  "Kods": "P-002",  "Apraksts": "Each order shall specify required demand.",        "GrupasID": "GRP-4" },
+  { "ID": "P-003",  "Kods": "P-003",  "Apraksts": "Each order shall include time window constraints.","GrupasID": "GRP-4" },
+  { "ID": "P-004",  "Kods": "P-004",  "Apraksts": "Each order shall specify service duration.",       "GrupasID": "GRP-4" }
+]

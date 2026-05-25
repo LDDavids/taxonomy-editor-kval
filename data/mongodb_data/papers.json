@@ -1,0 +1,12 @@
+[
+  { "ID": "P-001", "Nosaukums": "EVRP with delivery and charging",           "URL": null, "Autori": ["A. Smith", "B. Jones"],   "Gads": 2022 },
+  { "ID": "P-002", "Nosaukums": "Multi-depot electric vehicle routing",      "URL": null, "Autori": ["C. Patel", "D. Nguyen"], "Gads": 2023 },
+  { "ID": "P-003", "Nosaukums": "Time windows in EVRP",                     "URL": null, "Autori": ["E. Kim"],                "Gads": 2021 },
+  { "ID": "P-004", "Nosaukums": "Heterogeneous fleet planning for EVs",     "URL": null, "Autori": ["F. Lopez"],              "Gads": 2024 },
+  { "ID": "P-005", "Nosaukums": "Battery-aware route optimization",         "URL": null, "Autori": ["G. Rossi"],              "Gads": 2023 },
+  { "ID": "P-006", "Nosaukums": "Dynamic charging strategies for EV fleets","URL": null, "Autori": ["H. Zhang"],              "Gads": 2024 },
+  { "ID": "P-007", "Nosaukums": "Cost-based objectives for EVRP",           "URL": null, "Autori": ["I. Chen"],               "Gads": 2022 },
+  { "ID": "P-008", "Nosaukums": "Electric vehicle scheduling with fast chargers","URL": null, "Autori": ["J. Martin"],        "Gads": 2025 },
+  { "ID": "P-009", "Nosaukums": "Mixed delivery and pickup EV routing",     "URL": null, "Autori": ["K. Singh"],              "Gads": 2024 },
+  { "ID": "P-010", "Nosaukums": "Robust EV route planning",                 "URL": null, "Autori": ["L. Garcia"],             "Gads": 2025 }
+]

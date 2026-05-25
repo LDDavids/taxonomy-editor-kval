@@ -1,5 +1,7 @@
 /**
- * requirementsService.js — Requirements CRUD un requirement-taxonomy savienošanas palīgfunkcijas.
+ * requirementsService.js — Requirements CRUD un Req_Tax saišu pārvaldība.
+ * Lasīšana — no globālā keša (REQUIREMENTS / REQ_TAX / GROUPS).
+ * Rakstīšana — caur API, pēc tam refreshCache().
  */
 
 function getAllRequirements() {
@@ -7,46 +9,63 @@ function getAllRequirements() {
 }
 
 function getRequirementById(id) {
-  return REQUIREMENTS.find(req => req.id === id) || null;
+  return REQUIREMENTS.find(r => r.ID === id) || null;
 }
 
-function createRequirement(requirement) {
-  if (!requirement || typeof requirement.id !== "string" || requirement.id.trim() === "") {
-    throw new Error("Requirement must have a non-empty id.");
-  }
-  if (getRequirementById(requirement.id)) {
-    throw new Error(`Requirement with id '${requirement.id}' already exists.`);
-  }
-  const newRequirement = {
-    id: requirement.id,
-    description: requirement.description || "",
-    group: requirement.group || null,
-    parent: requirement.parent || null,
-    ...requirement
-  };
-  REQUIREMENTS.push(newRequirement);
-  return newRequirement;
+function getAllGroups() {
+  return GROUPS.slice();
 }
 
-function updateRequirement(id, updates) {
-  const requirement = getRequirementById(id);
-  if (!requirement) return null;
-  Object.assign(requirement, updates);
-  return requirement;
+function getGroupById(id) {
+  return GROUPS.find(g => g.ID === id) || null;
 }
 
-function deleteRequirement(id) {
-  const index = REQUIREMENTS.findIndex(req => req.id === id);
-  if (index === -1) return false;
-  REQUIREMENTS.splice(index, 1);
-  for (let i = REQUIREMENT_TAXONOMY.length - 1; i >= 0; i -= 1) {
-    if (REQUIREMENT_TAXONOMY[i].reqId === id) {
-      REQUIREMENT_TAXONOMY.splice(i, 1);
-    }
-  }
-  return true;
+// Atgriež grupas nosaukumu pēc GrupasID
+function getGroupName(grupasId) {
+  const group = getGroupById(grupasId);
+  return group ? group.Nosaukums : grupasId;
 }
 
 function getAllRequirementTaxonomyLinks() {
-  return REQUIREMENT_TAXONOMY.slice();
+  return REQ_TAX.slice(); // { ReqID, TaxID }
+}
+
+async function createRequirement(requirement) {
+  const res = await fetch(`${API}/requirements`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(requirement)
+  });
+  if (!res.ok) throw new Error((await res.json()).error);
+  await refreshCache();
+  return res.json();
+}
+
+async function updateRequirement(id, updates) {
+  const res = await fetch(`${API}/requirements/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(updates)
+  });
+  if (!res.ok) throw new Error((await res.json()).error);
+  await refreshCache();
+  return res.json();
+}
+
+async function deleteRequirement(id) {
+  const res = await fetch(`${API}/requirements/${encodeURIComponent(id)}`, { method: "DELETE" });
+  if (!res.ok) throw new Error((await res.json()).error);
+  await refreshCache();
+  return res.json();
+}
+
+// Aizstāj visas taxonomy saites dotajai prasībai
+async function setRequirementTaxonomyIds(reqId, taxIds) {
+  const res = await fetch(`${API}/req-tax/${encodeURIComponent(reqId)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ taxIds: [...taxIds] })
+  });
+  if (!res.ok) throw new Error((await res.json()).error);
+  await refreshCache();
 }

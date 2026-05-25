@@ -1,81 +1,63 @@
+/**
+ * seed.js — Datu sākotnējā ielādēšana MongoDB datubāzē.
+ * Izveido savienojumu ar MongoDB, iztīra kolekcijas un ielādē datus no JSON failiem.
+ * Palaiž ar `node seed.js` server mapē.
+ * Pārliecinies, ka MongoDB serveris ir palaists un datubāze ir savienota index.js failā.
+ */
+
 const { MongoClient } = require('mongodb');
 const fs = require('fs');
 const path = require('path');
 
-// Helper to determine if an ID belongs to Solution Methods
-function isSolutionMethodId(tid) {
-  return typeof tid === "string" && (tid === "SM" || tid.startsWith("SM"));
-}
+const URI     = "mongodb://localhost:27017";
+const DB_NAME = "Test1";
+const DATA_DIR = path.join(__dirname, "..", "data", "mongodb_data");
 
-function parseDataFile() {
-  const filePath = path.join(__dirname, '../data/data.js');
-  const fileContent = fs.readFileSync(filePath, 'utf8');
-
-  // We compile the data file in a clean CommonJS context to extract the variables
-  const sandbox = {};
-  const executable = fileContent + `
-    module.exports = { TAXONOMY, PAPERS, REQUIREMENTS, PAPER_TAXONOMY, REQUIREMENT_TAXONOMY };
-  `;
-  
-  const m = new module.constructor();
-  m._compile(executable, filePath);
-  return m.exports;
-}
+// Kolekcija → JSON fails
+const collections = [
+  { name: "taxonomy",     file: "taxonomy.json"     },
+  { name: "methods",      file: "methods.json"      },
+  { name: "papers",       file: "papers.json"       },
+  { name: "groups",       file: "groups.json"       },
+  { name: "requirements", file: "requirements.json" },
+  { name: "paper_tax",    file: "paper_tax.json"    },
+  { name: "method_tax",   file: "method_tax.json"   },
+  { name: "req_tax",      file: "req_tax.json"      },
+];
 
 async function seed() {
-  const data = parseDataFile();
-  const uri = "mongodb://localhost:27017";
-  const client = new MongoClient(uri);
+  const client = new MongoClient(URI);
 
   try {
     await client.connect();
-    console.log("Connected to MongoDB server successfully.");
-    const db = client.db('EVRP_Taxonomy');
+    console.log(`Connected to MongoDB — DB: ${DB_NAME}\n`);
+    const db = client.db(DB_NAME);
 
-    // Clean existing database state
-    await db.collection('taxonomy').deleteMany({});
-    await db.collection('methods').deleteMany({});
-    await db.collection('papers').deleteMany({});
-    await db.collection('requirements').deleteMany({});
-    await db.collection('paper_taxonomy').deleteMany({});
-    await db.collection('requirement_taxonomy').deleteMany({});
-    console.log("Cleared all existing database collections.");
+    for (const { name, file } of collections) {
+      const filePath = path.join(DATA_DIR, file);
 
-    // Split taxonomy items and methods items
-    const taxonomyItems = data.TAXONOMY.filter(item => !isSolutionMethodId(item.id));
-    const methodItems = data.TAXONOMY.filter(item => isSolutionMethodId(item.id));
+      // Pārbauda vai fails eksistē
+      if (!fs.existsSync(filePath)) {
+        console.warn(`  SKIP  ${name} — fails nav atrasts: ${filePath}`);
+        continue;
+      }
 
-    // Seed split collections
-    if (taxonomyItems.length) {
-      await db.collection('taxonomy').insertMany(taxonomyItems);
-      console.log(`Seeded ${taxonomyItems.length} taxonomy item(s).`);
-    }
-    if (methodItems.length) {
-      await db.collection('methods').insertMany(methodItems);
-      console.log(`Seeded ${methodItems.length} solution method(s).`);
-    }
+      const data = JSON.parse(fs.readFileSync(filePath, "utf8"));
 
-    // Seed other collections
-    if (data.PAPERS.length) {
-      await db.collection('papers').insertMany(data.PAPERS);
-      console.log(`Seeded ${data.PAPERS.length} paper(s).`);
-    }
-    if (data.REQUIREMENTS.length) {
-      await db.collection('requirements').insertMany(data.REQUIREMENTS);
-      console.log(`Seeded ${data.REQUIREMENTS.length} requirement(s).`);
-    }
-    if (data.PAPER_TAXONOMY.length) {
-      await db.collection('paper_taxonomy').insertMany(data.PAPER_TAXONOMY);
-      console.log(`Seeded ${data.PAPER_TAXONOMY.length} paper-taxonomy link(s).`);
-    }
-    if (data.REQUIREMENT_TAXONOMY.length) {
-      await db.collection('requirement_taxonomy').insertMany(data.REQUIREMENT_TAXONOMY);
-      console.log(`Seeded ${data.REQUIREMENT_TAXONOMY.length} requirement-taxonomy link(s).`);
+      // Iztīra kolekciju
+      await db.collection(name).deleteMany({});
+
+      // Aizpilda ar jauniem datiem
+      if (data.length > 0) {
+        await db.collection(name).insertMany(data);
+      }
+
+      console.log(`  OK    ${name} — ${data.length} ieraksti`);
     }
 
-    console.log("\nDatabase seeding completed successfully!");
+    console.log("\nSeeding pabeigts veiksmīgi!");
   } catch (err) {
-    console.error("Error during seeding:", err);
+    console.error("Kļūda seeding laikā:", err);
   } finally {
     await client.close();
   }

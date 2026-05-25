@@ -1,143 +1,117 @@
 /**
  * filters.js — Filtrēšanas loģika.
- *
- * Satur palīgfunkcijas, kas aprēķina saistīto elementu ID kopas
- * atkarībā no izvēlētajiem taxonomy, paper vai method ID.
- * Izmanto globālos datus no data.js un stāvokli no state.js.
+ * Izmanto globālos kešus no dataService.js.
+ * Visi lauku nosaukumi atbilst jaunajai DB struktūrai (ID, ParentID, PaperID, TaxID, ReqID).
  */
 
-// Uzbūvē ātras uzmeklēšanas vārdnīcu: taxonomy ID → taxonomy objekts.
 function buildTaxById() {
-  return Object.fromEntries(getAllTaxonomy().map(t => [t.id, t]));
+  return Object.fromEntries(getAllTaxonomy().map(t => [t.ID, t]));
 }
 
-/**
- * Atgriež visu taxonomy vecāku ID sarakstu dotajam taxonomy ID.
- * Izmantojams, lai zinātu, kuri vecāki jāparāda kā redzami.
- */
 function ancestors(taxId) {
   const taxById = buildTaxById();
   const result = [];
   let current = taxById[taxId];
   while (current) {
-    if (current.parent) result.push(current.parent);
-    current = taxById[current.parent];
+    if (current.ParentID) result.push(current.ParentID);
+    current = taxById[current.ParentID];
   }
   return result;
 }
 
-/**
- * Pārbauda, vai dotais taxonomy ID pieder "Solution Methods" apakškokam.
- * Solution Methods elementi sākas ar "SM".
- */
 function isSolutionMethodId(tid) {
   return typeof tid === "string" && (tid === "SM" || tid.startsWith("SM"));
 }
 
-/**
- * Atgriež visu papīru ID kopu (bez filtra).
- */
 function getAllPaperIds() {
-  return new Set(getAllPapers().map(p => p.id));
+  return new Set(getAllPapers().map(p => p.ID));
 }
 
 /**
- * Filtrē papīru ID pēc taxonomy ID kopas.
- * OR režīmā: atgriež papīrus, kuriem ir vismaz viens no dotajiem taxonomy.
- * AND režīmā: atgriež papīrus, kuriem ir visi dotie taxonomy.
+ * Filtrē paperu ID pēc taxonomy ID kopas (OR / AND).
+ * Izmanto PAPER_TAX keša masīvu — { PaperID, TaxID }.
  */
 function filterPaperIdsByTaxIds(taxIds) {
   if (!taxIds || taxIds.size === 0) return getAllPaperIds();
   const paperIds = new Set();
-  const paperTaxonomyLinks = getAllPaperTaxonomyLinks();
+  const links = getAllPaperTaxonomyLinks(); // { PaperID, TaxID }
   if (filterMode === "OR") {
-    paperTaxonomyLinks.forEach(pt => {
-      if (taxIds.has(pt.taxonomy_id)) paperIds.add(pt.paper_id);
+    links.forEach(pt => {
+      if (taxIds.has(pt.TaxID)) paperIds.add(pt.PaperID);
     });
   } else {
     getAllPapers().forEach(p => {
-      if ([...taxIds].every(t => paperTaxonomyLinks.some(pt => pt.paper_id === p.id && pt.taxonomy_id === t)))
-        paperIds.add(p.id);
+      if ([...taxIds].every(t => links.some(pt => pt.PaperID === p.ID && pt.TaxID === t)))
+        paperIds.add(p.ID);
     });
   }
   return paperIds;
 }
 
 /**
- * Filtrē papīru ID pēc solution method ID kopas.
- * OR/AND loģika darbojas tāpat kā filterPaperIdsByTaxIds.
+ * Filtrē paperu ID pēc method ID kopas (OR / AND).
+ * Methods ir saistītas ar paperiem caur PAPER_TAX (TaxID satur SM* vērtības).
  */
 function filterPaperIdsByMethodIds(methodIds) {
   if (!methodIds || methodIds.size === 0) return getAllPaperIds();
   const paperIds = new Set();
-  const paperTaxonomyLinks = getAllPaperTaxonomyLinks();
+  const links = getAllPaperTaxonomyLinks();
   if (filterMode === "OR") {
-    paperTaxonomyLinks.forEach(pt => {
-      if (methodIds.has(pt.taxonomy_id)) paperIds.add(pt.paper_id);
+    links.forEach(pt => {
+      if (methodIds.has(pt.TaxID)) paperIds.add(pt.PaperID);
     });
   } else {
     getAllPapers().forEach(p => {
-      if ([...methodIds].every(m => paperTaxonomyLinks.some(pt => pt.paper_id === p.id && pt.taxonomy_id === m)))
-        paperIds.add(p.id);
+      if ([...methodIds].every(m => links.some(pt => pt.PaperID === p.ID && pt.TaxID === m)))
+        paperIds.add(p.ID);
     });
   }
   return paperIds;
 }
 
 /**
- * No papīru ID kopas iegūst visus saistītos taxonomy ID
- * (izslēdzot solution methods).
+ * No paperu ID kopas iegūst saistītos taxonomy ID (izslēdzot SM metodes).
  */
 function getTaxIdsFromPaperIds(paperIds) {
   const taxIds = new Set();
-  const paperTaxonomyLinks = getAllPaperTaxonomyLinks();
-  paperTaxonomyLinks.forEach(pt => {
-    if (paperIds.has(pt.paper_id) && !isSolutionMethodId(pt.taxonomy_id)) taxIds.add(pt.taxonomy_id);
+  getAllPaperTaxonomyLinks().forEach(pt => {
+    if (paperIds.has(pt.PaperID) && !isSolutionMethodId(pt.TaxID)) taxIds.add(pt.TaxID);
   });
   return taxIds;
 }
 
 /**
- * No papīru ID kopas iegūst visus saistītos solution method ID.
+ * No paperu ID kopas iegūst saistītos solution method ID.
  */
 function getMethodIdsFromPaperIds(paperIds) {
   const methodIds = new Set();
-  const paperTaxonomyLinks = getAllPaperTaxonomyLinks();
-  paperTaxonomyLinks.forEach(pt => {
-    if (paperIds.has(pt.paper_id) && isSolutionMethodId(pt.taxonomy_id)) methodIds.add(pt.taxonomy_id);
+  getAllPaperTaxonomyLinks().forEach(pt => {
+    if (paperIds.has(pt.PaperID) && isSolutionMethodId(pt.TaxID)) methodIds.add(pt.TaxID);
   });
   return methodIds;
 }
 
 /**
  * No taxonomy ID kopas iegūst saistīto requirement ID kopu.
- * OR režīmā — prasības, kas saistītas ar vismaz vienu izvēlēto taxonomy.
- * AND režīmā — prasības, kas saistītas ar visiem izvēlētajiem taxonomy ID.
+ * Izmanto REQ_TAX keša masīvu — { ReqID, TaxID }.
  */
 function getReqIdsFromTaxIds(taxIds) {
   const reqIds = new Set();
   if (!taxIds || taxIds.size === 0) return reqIds;
-  const requirementLinks = getAllRequirementTaxonomyLinks();
-
+  const links = getAllRequirementTaxonomyLinks(); // { ReqID, TaxID }
   if (filterMode === "OR") {
-    requirementLinks.forEach(rt => {
-      if (taxIds.has(rt.taxonomyId)) reqIds.add(rt.reqId);
+    links.forEach(rt => {
+      if (taxIds.has(rt.TaxID)) reqIds.add(rt.ReqID);
     });
   } else {
     getAllRequirements().forEach(req => {
-      if ([...taxIds].every(t => requirementLinks.some(rt => rt.reqId === req.id && rt.taxonomyId === t))) {
-        reqIds.add(req.id);
-      }
+      if ([...taxIds].every(t => links.some(rt => rt.ReqID === req.ID && rt.TaxID === t)))
+        reqIds.add(req.ID);
     });
   }
-
   return reqIds;
 }
 
-/**
- * Iegūst requirement ID prefiksu (burtu daļa pirms "-").
- * Izmantojams grupēšanai pēc kategorijas, ja nav norādīts group lauks.
- */
 function getReqPrefix(reqId) {
   return reqId.split("-")[0];
 }
