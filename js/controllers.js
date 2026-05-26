@@ -1,10 +1,9 @@
 /**
  * controllers.js — Skata kontrolieri.
- * Atjaunināts jaunajiem saišu lauku nosaukumiem:
- *   PAPER_TAX  → { PaperID, TaxID }
- *   REQ_TAX    → { ReqID,   TaxID }
+ * Atbild par datu iegūšanu no servisiem un to nodošanu renderēšanas funkcijām.
  */
 
+// Atjauno skatu, pamatojoties uz pašreizējo atlasi un režīmiem
 function updateView() {
   if (selected.papers.size > 0)       return updateFromPaperSelection();
   if (selected.requirements.size > 0) return updateFromRequirementSelection();
@@ -13,6 +12,7 @@ function updateView() {
   showAllView();
 }
 
+// Rāda visu bez atlases (izmanto, kad nav nekas izvēlēts vai ir iztīrīta atlase)
 function showAllView() {
   renderRequirements(null, true);
   renderTaxonomy([], true);
@@ -20,14 +20,15 @@ function showAllView() {
   renderMethods([], true);
 }
 
+// Atjauno skatu, pamatojoties uz papīru atlasi
 function updateFromPaperSelection() {
   const taxIds    = new Set();
   const methodIds = new Set();
 
   getAllPaperTaxonomyLinks().forEach(pt => {
     if (selected.papers.has(pt.PaperID)) {
-      if (isSolutionMethodId(pt.TaxID)) methodIds.add(pt.TaxID);
-      else                               taxIds.add(pt.TaxID);
+      methodIds.add(pt.TaxID);
+      taxIds.add(pt.TaxID);
     }
   });
   const reqIds = getReqIdsFromTaxIds(taxIds);
@@ -38,6 +39,7 @@ function updateFromPaperSelection() {
   renderRequirements(reqIds, false);
 }
 
+// Atjauno skatu, pamatojoties uz prasības atlasi
 function updateFromRequirementSelection() {
   const taxIds = new Set();
 
@@ -53,6 +55,7 @@ function updateFromRequirementSelection() {
   renderMethods(methodIds, false);
 }
 
+// Atjauno skatu, pamatojoties uz taxonomy atlasi
 function updateFromTaxonomySelection() {
   const reqIds = new Set();
 
@@ -68,6 +71,7 @@ function updateFromTaxonomySelection() {
   renderMethods(methodIds, false);
 }
 
+// Atjauno skatu, pamatojoties uz metožu atlasi
 function updateFromMethodSelection() {
   const paperIds = filterPaperIdsByMethodIds(selected.methods);
   const taxIds   = getTaxIdsFromPaperIds(paperIds);

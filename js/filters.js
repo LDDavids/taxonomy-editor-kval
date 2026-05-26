@@ -8,6 +8,7 @@ function buildTaxById() {
   return Object.fromEntries(getAllTaxonomy().map(t => [t.ID, t]));
 }
 
+// Atgriež visus priekštečus (ancestors) dotajam taxonomy ID
 function ancestors(taxId) {
   const taxById = buildTaxById();
   const result = [];
@@ -19,16 +20,12 @@ function ancestors(taxId) {
   return result;
 }
 
-function isSolutionMethodId(tid) {
-  return typeof tid === "string" && (tid === "SM" || tid.startsWith("SM"));
-}
-
 function getAllPaperIds() {
   return new Set(getAllPapers().map(p => p.ID));
 }
 
 /**
- * Filtrē paperu ID pēc taxonomy ID kopas (OR / AND).
+ * Filtrē papīru ID pēc taxonomy ID kopas (OR / AND).
  * Izmanto PAPER_TAX keša masīvu — { PaperID, TaxID }.
  */
 function filterPaperIdsByTaxIds(taxIds) {
@@ -49,7 +46,7 @@ function filterPaperIdsByTaxIds(taxIds) {
 }
 
 /**
- * Filtrē paperu ID pēc method ID kopas (OR / AND).
+ * Filtrē papīru ID pēc method ID kopas (OR / AND).
  * Methods ir saistītas ar paperiem caur PAPER_TAX (TaxID satur SM* vērtības).
  */
 function filterPaperIdsByMethodIds(methodIds) {
@@ -70,23 +67,23 @@ function filterPaperIdsByMethodIds(methodIds) {
 }
 
 /**
- * No paperu ID kopas iegūst saistītos taxonomy ID (izslēdzot SM metodes).
+ * No papīru ID kopas iegūst saistītos taxonomy ID (izslēdzot SM metodes).
  */
 function getTaxIdsFromPaperIds(paperIds) {
   const taxIds = new Set();
   getAllPaperTaxonomyLinks().forEach(pt => {
-    if (paperIds.has(pt.PaperID) && !isSolutionMethodId(pt.TaxID)) taxIds.add(pt.TaxID);
+    if (paperIds.has(pt.PaperID)) taxIds.add(pt.TaxID);
   });
   return taxIds;
 }
 
 /**
- * No paperu ID kopas iegūst saistītos solution method ID.
+ * No papīru ID kopas iegūst saistītos solution method ID.
  */
 function getMethodIdsFromPaperIds(paperIds) {
   const methodIds = new Set();
   getAllPaperTaxonomyLinks().forEach(pt => {
-    if (paperIds.has(pt.PaperID) && isSolutionMethodId(pt.TaxID)) methodIds.add(pt.TaxID);
+    if (paperIds.has(pt.PaperID)) methodIds.add(pt.TaxID);
   });
   return methodIds;
 }

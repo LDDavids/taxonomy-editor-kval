@@ -19,10 +19,11 @@ $(function () {
   // Rediģēšanas režīma maiņa (disable / enable)
   $("#editMode input[name='edit']").on("change", function () {
     editMode = $(this).val();
+    syncEditModeButtons();
     updateView();
   });
 
-  // ── Rediģēšanas darbības (edit / add-child / delete) ───────────────────────
+  // ── Rediģēšanas darbības ────────────────────────────────────────────────────
   $(document).on("click", ".item-action", function (event) {
     event.stopPropagation();
     if (editMode !== "enable") return;
@@ -38,15 +39,37 @@ $(function () {
     }
 
     if (action === "delete") {
-      if (!window.confirm(`Delete ${id} and its descendants?`)) return;
-      const deleteFn = (type === "method") ? deleteMethod : deleteTaxonomyItem;
-      const clearSet = (type === "method") ? selected.methods : selected.taxonomy;
+      if (!window.confirm(`Dzēst ${id}${type === "taxonomy" || type === "method" ? " un visus tā pēcnācējus" : ""}?`)) return;
+
+      let deleteFn;
+      let clearSet;
+
+      // Nosaka, kuru dzēšanas funkciju un atlases kopu izmantot, pamatojoties uz tipu
+      if (type === "method") {
+        deleteFn = deleteMethod;
+        clearSet = selected.methods;
+      } else if (type === "taxonomy") {
+        deleteFn = deleteTaxonomyItem;
+        clearSet = selected.taxonomy;
+      } else if (type === "paper") {
+        deleteFn = deletePaper;
+        clearSet = selected.papers;
+      } else if (type === "requirement") {
+        deleteFn = deleteRequirement;
+        clearSet = selected.requirements;
+      }
+
+      if (!deleteFn) return;
+
       deleteFn(id)
         .then(() => {
           clearSet.clear();
           updateView();
         })
-        .catch(err => console.error("Delete failed:", err));
+        .catch(err => {
+          console.error("Delete failed:", err);
+          window.alert("Dzēšana neizdevās: " + err.message);
+        });
     }
   });
 
@@ -104,6 +127,7 @@ function getViewDirectory(type) {
   return map[type] || null;
 }
 
+// Navigē uz atbilstošo CRUD skatu, pamatojoties uz elementa tipu un darbību
 function navigateToView(type, action, id) {
   const viewDir = getViewDirectory(type);
   if (!viewDir) return;

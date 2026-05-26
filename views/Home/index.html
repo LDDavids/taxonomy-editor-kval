@@ -8,7 +8,6 @@
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <link rel="icon" sizes="32x32" href="https://info.mappost.eu/wp-content/uploads/2022/01/favicon.png">
 
-  <!-- Nav vairs data.js — dati nāk no MongoDB caur API -->
   <script src="../../js/state.js"></script>
   <script src="../../js/dataService.js"></script>
   <script src="../../js/services/taxonomyService.js"></script>
@@ -25,16 +24,14 @@
 <body class="container-fluid mt-2 p-0">
 
 <div class="d-flex align-items-center gap-3 mb-3 flex-wrap p-2">
-
   <div>
     <h1 class="h3 mb-1">Taxonomy Explorer</h1>
-    <p class="text-muted mb-0">Pārvaldi prasības, taxonomy, paperus un metodes.</p>
+    <p class="text-muted mb-0">Pārvaldi prasības, taxonomy, papīrus un metodes.</p>
   </div>
 
   <div class="btn-group btn-group-sm" role="group" id="filterMode">
     <input type="radio" class="btn-check" name="mode" id="modeOr" value="OR" checked>
     <label class="btn btn-outline-primary" for="modeOr">OR</label>
-
     <input type="radio" class="btn-check" name="mode" id="modeAnd" value="AND">
     <label class="btn btn-outline-primary" for="modeAnd">AND</label>
   </div>
@@ -42,7 +39,6 @@
   <div class="btn-group btn-group-sm" role="group" id="displayMode">
     <input type="radio" class="btn-check" name="display" id="displayHighlight" value="highlight" checked>
     <label class="btn btn-outline-secondary" for="displayHighlight">Show all</label>
-
     <input type="radio" class="btn-check" name="display" id="displayFilter" value="filter">
     <label class="btn btn-outline-secondary" for="displayFilter">Show only related</label>
   </div>
@@ -50,22 +46,21 @@
   <div class="btn-group btn-group-sm" role="group" id="editMode">
     <input type="radio" class="btn-check" name="edit" id="editDisable" value="disable" checked>
     <label class="btn btn-outline-success" for="editDisable">Viewing</label>
-
     <input type="radio" class="btn-check" name="edit" id="editEnable" value="enable">
     <label class="btn btn-outline-danger" for="editEnable">Editing</label>
   </div>
 
-  <!-- Ielādes indikators -->
   <span id="loadingIndicator" class="text-muted fst-italic small">Ielādē datus...</span>
-
 </div>
 
 <div class="row gx-0">
+
+  <!-- Requirements -->
   <div class="col-lg-3 p-1">
     <div class="card h-100">
       <div class="card-header d-flex align-items-center justify-content-between">
         <h4 class="card-title mb-0">Requirements</h4>
-        <a href="../Requirements/create.html" class="btn btn-sm btn-outline-primary">Add</a>
+        <a href="../Requirements/create.html" class="btn btn-sm btn-outline-primary edit-only-btn">Add</a>
       </div>
       <div class="card-body overflow-auto p-1">
         <div id="requirements"></div>
@@ -73,10 +68,12 @@
     </div>
   </div>
 
+  <!-- Taxonomy -->
   <div class="col-md-2 p-1">
     <div class="card h-100">
       <div class="card-header d-flex align-items-center justify-content-between">
         <h4 class="card-title mb-0">Taxonomy</h4>
+        <a href="../Taxonomy/create.html" class="btn btn-sm btn-outline-primary edit-only-btn">Add</a>
       </div>
       <div class="card-body overflow-auto p-1">
         <div id="taxonomy"></div>
@@ -84,11 +81,12 @@
     </div>
   </div>
 
+  <!-- Papers -->
   <div class="col-md-5 p-1">
     <div class="card h-100">
       <div class="card-header d-flex align-items-center justify-content-between">
         <h4 class="card-title mb-0">Papers</h4>
-        <a href="../Papers/create.html" class="btn btn-sm btn-outline-primary">Add</a>
+        <a href="../Papers/create.html" class="btn btn-sm btn-outline-primary edit-only-btn">Add</a>
       </div>
       <div class="card-body overflow-auto p-1">
         <div id="papers"></div>
@@ -96,27 +94,41 @@
     </div>
   </div>
 
+  <!-- Methods -->
   <div class="col-md-2 p-1">
     <div class="card h-100">
       <div class="card-header d-flex align-items-center justify-content-between">
         <h4 class="card-title mb-0">Methods</h4>
+        <a href="../Methods/create.html" class="btn btn-sm btn-outline-primary edit-only-btn">Add</a>
       </div>
       <div class="card-body overflow-auto p-1">
         <div id="methods"></div>
       </div>
     </div>
   </div>
+
 </div>
 
 <script>
-  // Ielādē datus no API, tad inicializē skatu
+  function syncEditModeButtons() {
+    if (editMode === "enable") {
+      $(".edit-only-btn").show();
+    } else {
+      $(".edit-only-btn").hide();
+    }
+  }
+
   $(function () {
     initData()
       .then(() => {
         $("#loadingIndicator").hide();
-        // Nolasa sākotnējo filtra un attēlošanas režīmu
-        filterMode  = $("#filterMode input[name='mode']:checked").val()    || filterMode;
-        displayMode = $("#displayMode input[name='display']:checked").val() || displayMode;
+
+        // Sinhronizē visus režīmus ar pārlūka saglabāto radio stāvokli
+        filterMode  = $("#filterMode input[name='mode']:checked").val()     || filterMode;
+        displayMode = $("#displayMode input[name='display']:checked").val()  || displayMode;
+        editMode    = $("#editMode input[name='edit']:checked").val()        || editMode;
+
+        syncEditModeButtons();
         updateView();
       })
       .catch(err => {

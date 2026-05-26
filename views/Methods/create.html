@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <title>Create Method</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../../style.css">
+  <script src="../../js/dataService.js"></script>
+  <script src="../../js/services/methodsService.js"></script>
+</head>
+<body class="container-fluid py-4">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h1 class="h4 mb-0">Create Method</h1>
+      <p class="text-muted mb-0">Pievieno jaunu risinājuma metodi.</p>
+    </div>
+    <a href="../Home/index.html" class="btn btn-outline-secondary">Atpakaļ</a>
+  </div>
+
+  <form id="methodForm" class="row g-3">
+    <div class="col-12 col-md-6">
+      <label for="methodId" class="form-label">ID</label>
+      <input type="text" class="form-control" id="methodId" name="ID" placeholder="SM2" required>
+      <div class="form-text">Solution Method ID sākas ar SM (piemēram, SM2, SM1.1).</div>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <label for="methodKods" class="form-label">Kods</label>
+      <input type="text" class="form-control" id="methodKods" name="Kods" placeholder="SM2">
+      <div class="form-text">Atstāj tukšu, ja sakrīt ar ID.</div>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <label for="methodNosaukums" class="form-label">Nosaukums</label>
+      <input type="text" class="form-control" id="methodNosaukums" name="Nosaukums" placeholder="Simulated Annealing" required>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <label for="methodParent" class="form-label">Vecāks (Parent)</label>
+      <select class="form-select" id="methodParent" name="ParentID">
+        <option value="">— Nav vecāka (saknes elements) —</option>
+      </select>
+    </div>
+
+    <div class="col-12">
+      <label for="methodApraksts" class="form-label">Apraksts</label>
+      <textarea class="form-control" id="methodApraksts" name="Apraksts" rows="3"></textarea>
+    </div>
+
+    <div class="col-12 d-flex gap-2">
+      <button type="submit" class="btn btn-primary">Saglabāt</button>
+      <a href="../Home/index.html" class="btn btn-outline-secondary">Atcelt</a>
+    </div>
+  </form>
+
+  <script>
+    initData().then(() => {
+      const select = document.getElementById('methodParent');
+      const params = Object.fromEntries(new URLSearchParams(window.location.search));
+
+      getAllMethods().forEach(m => {
+        const option = document.createElement('option');
+        option.value = m.ID;
+        option.textContent = `${m.ID} — ${m.Nosaukums}`;
+        if (params.parentId && params.parentId === m.ID) option.selected = true;
+        select.appendChild(option);
+      });
+
+    }).catch(err => {
+      console.error("Neizdevās ielādēt datus:", err);
+    });
+
+    document.getElementById('methodForm').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const form = event.target;
+
+      const method = {
+        ID:        form.ID.value.trim(),
+        Kods:      form.Kods.value.trim() || form.ID.value.trim(),
+        Nosaukums: form.Nosaukums.value.trim(),
+        Apraksts:  form.Apraksts.value.trim(),
+        ParentID:  form.ParentID.value || null
+      };
+
+      try {
+        await createMethod(method);
+        window.location.href = '../Home/index.html';
+      } catch (error) {
+        window.alert(error.message);
+      }
+    });
+  </script>
+</body>
+</html>

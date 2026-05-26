@@ -104,20 +104,20 @@ html, body {
 }
 
 /* Taxonomy atkāpes pēc līmeņa */
-.taxonomy-item.t-level-0 { margin-left: 8px; }
-.taxonomy-item.t-level-1 { margin-left: 20px; }
-.taxonomy-item.t-level-2 { margin-left: 32px; }
-.taxonomy-item.t-level-3 { margin-left: 44px; }
-.taxonomy-item.t-level-4 { margin-left: 56px; }
-.taxonomy-item.t-level-5 { margin-left: 68px; }
+.taxonomy-item.t-level-0 { margin-left: 0px; }
+.taxonomy-item.t-level-1 { margin-left: 12px; }
+.taxonomy-item.t-level-2 { margin-left: 24px; }
+.taxonomy-item.t-level-3 { margin-left: 36px; }
+.taxonomy-item.t-level-4 { margin-left: 48px; }
+.taxonomy-item.t-level-5 { margin-left: 60px; }
 
 /* Methods atkāpes pēc līmeņa */
-.method-item.t-level-0 { margin-left: 8px; }
-.method-item.t-level-1 { margin-left: 20px; }
-.method-item.t-level-2 { margin-left: 32px; }
-.method-item.t-level-3 { margin-left: 44px; }
-.method-item.t-level-4 { margin-left: 56px; }
-.method-item.t-level-5 { margin-left: 68px; }
+.method-item.t-level-0 { margin-left: 0px; }
+.method-item.t-level-1 { margin-left: 12px; }
+.method-item.t-level-2 { margin-left: 24px; }
+.method-item.t-level-3 { margin-left: 36px; }
+.method-item.t-level-4 { margin-left: 48px; }
+.method-item.t-level-5 { margin-left: 60px; }
 
 
 .item-label{

@@ -1,24 +1,22 @@
 ﻿/**
  * renderers.js — DOM renderēšanas funkcijas.
- * Atjaunināts jaunajiem lauku nosaukumiem: ID, ParentID, Nosaukums,
- * Autori (masīvs), Gads, Apraksts, GrupasID.
  */
 
 function renderTaxonomyNode(parent, level, activeIds, hasSel, isSourcePanel, taxonomy = getAllTaxonomy()) {
   taxonomy
     .filter(t => t.ParentID === parent)
     .forEach(t => {
-      const isActive = activeIds.has(t.ID);
+      const isActive    = activeIds.has(t.ID);
       if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive) {
         renderTaxonomyNode(t.ID, level + 1, activeIds, hasSel, isSourcePanel, taxonomy);
         return;
       }
-      const activeClass  = isActive ? "active" : "";
-      const dimmedClass  = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive) ? "dimmed" : "";
+      const activeClass = isActive ? "active" : "";
+      const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive) ? "dimmed" : "";
       $("#taxonomy").append(`
         <div class="taxonomy-item ${activeClass} ${dimmedClass} t-level-${level}" data-id="${t.ID}">
           <span class="item-label">${t.ID} ${t.Nosaukums}</span>
-          ${renderItemActions("taxonomy", t.ID, t.ParentID !== null)}
+          ${renderItemActions("taxonomy", t.ID, true)}
         </div>
       `);
       renderTaxonomyNode(t.ID, level + 1, activeIds, hasSel, isSourcePanel, taxonomy);
@@ -29,7 +27,7 @@ function renderMethodsNode(parent, level, activeIds, hasSel, isSourcePanel, meth
   methods
     .filter(t => t.ParentID === parent)
     .forEach(t => {
-      const isActive = activeIds.has(t.ID);
+      const isActive    = activeIds.has(t.ID);
       if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive) {
         renderMethodsNode(t.ID, level + 1, activeIds, hasSel, isSourcePanel, methods);
         return;
@@ -39,7 +37,7 @@ function renderMethodsNode(parent, level, activeIds, hasSel, isSourcePanel, meth
       $("#methods").append(`
         <div class="method-item ${activeClass} ${dimmedClass} t-level-${level}" data-id="${t.ID}">
           <span class="item-label">${t.ID} ${t.Nosaukums}</span>
-          ${renderItemActions("method", t.ID, t.ParentID !== null)}
+          ${renderItemActions("method", t.ID, true)}
         </div>
       `);
       renderMethodsNode(t.ID, level + 1, activeIds, hasSel, isSourcePanel, methods);
@@ -49,6 +47,7 @@ function renderMethodsNode(parent, level, activeIds, hasSel, isSourcePanel, meth
 function renderItemActions(type, id, canAddChild) {
   if (editMode !== "enable") return "";
   let buttons = "";
+
   if (canAddChild) {
     buttons += `
       <button type="button" class="item-action" data-action="add-child" data-type="${type}" data-id="${id}" title="Add child">
@@ -65,18 +64,13 @@ function renderItemActions(type, id, canAddChild) {
   return `<span class="item-actions">${buttons}</span>`;
 }
 
-/**
- * Renderē requirements sarakstu.
- * Grupē pēc GrupasID → grupas Nosaukums (no GROUPS keša).
- */
 function renderRequirements(activeReqIds, isSourcePanel) {
-  const container = $("#requirements");
+  const container   = $("#requirements");
   container.empty();
   const requirements = getAllRequirements();
-  const reqTaxLinks  = getAllRequirementTaxonomyLinks(); // { ReqID, TaxID }
-  const hasSel = activeReqIds !== null;
+  const reqTaxLinks  = getAllRequirementTaxonomyLinks();
+  const hasSel       = activeReqIds !== null;
 
-  // Sagrupē pēc grupas nosaukuma
   const groups = {};
   requirements.forEach(r => {
     const groupName = getGroupName(r.GrupasID) || getReqPrefix(r.ID);
@@ -91,8 +85,8 @@ function renderRequirements(activeReqIds, isSourcePanel) {
     container.append(`<div class="req-group-header">${groupName}</div>`);
 
     reqs.forEach(r => {
-      const isActive      = hasSel ? activeReqIds.has(r.ID) : selected.requirements.has(r.ID);
-      const isWithoutTax  = reqTaxLinks.some(rt => rt.ReqID === r.ID) ? "" : "withouttax";
+      const isActive     = hasSel ? activeReqIds.has(r.ID) : selected.requirements.has(r.ID);
+      const isWithoutTax = reqTaxLinks.some(rt => rt.ReqID === r.ID) ? "" : "withouttax";
       if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive) return;
 
       const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive) ? "dimmed" : "";
@@ -115,10 +109,6 @@ function renderTaxonomy(activeElements, isSourcePanel) {
   renderTaxonomyNode(null, 0, activeIds, hasSel, isSourcePanel || false, getAllTaxonomy());
 }
 
-/**
- * Renderē paperu sarakstu.
- * Autori ir masīvs — parāda kā komatu atdalītu sarakstu.
- */
 function renderPapers(activePaperIds, isSourcePanel) {
   const container = $("#papers");
   container.empty();

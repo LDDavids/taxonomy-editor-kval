@@ -6,38 +6,63 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="../../style.css">
-  <script src="../../data/data.js"></script>
+  <script src="../../js/dataService.js"></script>
   <script src="../../js/services/papersService.js"></script>
+  <script src="../../js/services/taxonomyService.js"></script>
+  <script src="../../js/services/methodsService.js"></script>
 </head>
 <body class="container-fluid py-4">
   <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
       <h1 class="h4 mb-0">Update Paper</h1>
-      <p class="text-muted mb-0">Atjauno esošu rakstu.</p>
+      <p class="text-muted mb-0">Atjauno esošu zinātnisko rakstu.</p>
     </div>
-    <a href="../Home/index.html" class="btn btn-outline-secondary">Atpakaļ uz Home</a>
+    <a href="../Home/index.html" class="btn btn-outline-secondary">Atpakaļ</a>
   </div>
 
   <form id="paperForm" class="row g-3">
-    <div class="col-12 col-md-6">
+    <div class="col-12 col-md-4">
       <label for="paperId" class="form-label">ID</label>
-      <input type="text" class="form-control" id="paperId" name="id" readonly>
-      <div class="form-text">Raksta ID nevar mainīt.</div>
+      <input type="text" class="form-control" id="paperId" name="ID" readonly>
+      <div class="form-text">Paper ID nevar mainīt.</div>
     </div>
 
-    <div class="col-12 col-md-6">
-      <label for="paperAuthors" class="form-label">Authors</label>
-      <input type="text" class="form-control" id="paperAuthors" name="authors" required>
+    <div class="col-12 col-md-4">
+      <label for="paperGads" class="form-label">Gads</label>
+      <input type="number" class="form-control" id="paperGads" name="Gads" min="1900" max="2100" required>
     </div>
 
-    <div class="col-12 col-md-6">
-      <label for="paperTitle" class="form-label">Title</label>
-      <input type="text" class="form-control" id="paperTitle" name="title" required>
+    <div class="col-12 col-md-4">
+      <label for="paperURL" class="form-label">URL</label>
+      <input type="url" class="form-control" id="paperURL" name="URL" placeholder="https://...">
     </div>
 
+    <div class="col-12">
+      <label for="paperNosaukums" class="form-label">Nosaukums</label>
+      <input type="text" class="form-control" id="paperNosaukums" name="Nosaukums" required>
+    </div>
+
+    <!-- Autori — dinamiski pievienojami lauki -->
+    <div class="col-12">
+      <label class="form-label">Autori</label>
+      <div id="autoriContainer"></div>
+      <button type="button" class="btn btn-outline-secondary btn-sm" onclick="addAutors()">+ Pievienot autoru</button>
+    </div>
+
+    <!-- Taxonomy multiselect -->
     <div class="col-12 col-md-6">
-      <label for="paperYear" class="form-label">Year</label>
-      <input type="text" class="form-control" id="paperYear" name="year" required>
+      <label for="paperTaxonomy" class="form-label">Taxonomy saites</label>
+      <select class="form-select" id="paperTaxonomy" name="TaxIDs" multiple size="8">
+      </select>
+      <div class="form-text">Turi Ctrl lai izvēlētos vairākus.</div>
+    </div>
+
+    <!-- Methods multiselect -->
+    <div class="col-12 col-md-6">
+      <label for="paperMethods" class="form-label">Method saites</label>
+      <select class="form-select" id="paperMethods" name="MethodIDs" multiple size="8">
+      </select>
+      <div class="form-text">Turi Ctrl lai izvēlētos vairākus.</div>
     </div>
 
     <div class="col-12 d-flex gap-2">
@@ -47,40 +72,105 @@
   </form>
 
   <script>
-    function getQueryParams() {
-      return Object.fromEntries(new URLSearchParams(window.location.search));
+    function addAutors(value = '') {
+      const container = document.getElementById('autoriContainer');
+      const div = document.createElement('div');
+      div.className = 'input-group mb-2';
+      div.innerHTML = `
+        <input type="text" class="form-control autors-input" placeholder="Vārds Uzvārds" value="${value}">
+        <button type="button" class="btn btn-outline-danger" onclick="removeAutors(this)">✕</button>
+      `;
+      container.appendChild(div);
     }
 
-    const params = getQueryParams();
-    if (!params.id) {
-      window.alert('Paper id is missing from the URL.');
-    } else {
-      const paper = getPaperById(params.id);
-      if (!paper) {
-        window.alert(`Paper with id '${params.id}' not found.`);
+    function removeAutors(btn) {
+      const container = document.getElementById('autoriContainer');
+      if (container.children.length > 1) {
+        btn.parentElement.remove();
       } else {
-        document.getElementById('paperId').value = paper.id;
-        document.getElementById('paperAuthors').value = paper.authors || '';
-        document.getElementById('paperTitle').value = paper.title || '';
-        document.getElementById('paperYear').value = paper.year || '';
+        btn.previousElementSibling.value = '';
       }
     }
 
-    document.getElementById('paperForm').addEventListener('submit', function(event) {
+    const params = Object.fromEntries(new URLSearchParams(window.location.search));
+
+    initData().then(() => {
+      if (!params.id) {
+        window.alert("Nav norādīts paper ID.");
+        return;
+      }
+
+      const paper = getPaperById(params.id);
+      if (!paper) {
+        window.alert(`Paper '${params.id}' nav atrasts.`);
+        return;
+      }
+
+      // Aizpilda pamatlaukus
+      document.getElementById('paperId').value        = paper.ID        || '';
+      document.getElementById('paperNosaukums').value = paper.Nosaukums || '';
+      document.getElementById('paperURL').value       = paper.URL       || '';
+      document.getElementById('paperGads').value      = paper.Gads      || '';
+
+      // Aizpilda autoru laukus
+      const autori = Array.isArray(paper.Autori) ? paper.Autori : [];
+      if (autori.length === 0) {
+        addAutors();
+      } else {
+        autori.forEach(a => addAutors(a));
+      }
+
+      // Esošās taxonomy saites šim paperam
+      const existingTaxIds = getPaperTaxonomyIds(paper.ID); // Set
+
+      // Aizpilda taxonomy multiselect
+      const taxSelect = document.getElementById('paperTaxonomy');
+      getAllTaxonomy().forEach(t => {
+        const option = document.createElement('option');
+        option.value = t.ID;
+        option.textContent = `${t.ID} — ${t.Nosaukums}`;
+        if (existingTaxIds.has(t.ID)) option.selected = true;
+        taxSelect.appendChild(option);
+      });
+
+      // Aizpilda methods multiselect
+      const methodSelect = document.getElementById('paperMethods');
+      getAllMethods().forEach(m => {
+        const option = document.createElement('option');
+        option.value = m.ID;
+        option.textContent = `${m.ID} — ${m.Nosaukums}`;
+        if (existingTaxIds.has(m.ID)) option.selected = true;
+        methodSelect.appendChild(option);
+      });
+
+    }).catch(err => {
+      console.error("Neizdevās ielādēt datus:", err);
+      window.alert("Kļūda ielādējot datus.");
+    });
+
+    document.getElementById('paperForm').addEventListener('submit', async function (event) {
       event.preventDefault();
       const form = event.target;
-      const formData = new FormData(form);
+      const id = form.ID.value.trim();
+
+      const autori = [...document.querySelectorAll('.autors-input')]
+        .map(i => i.value.trim())
+        .filter(v => v !== '');
+
+      const taxIds    = [...document.getElementById('paperTaxonomy').selectedOptions].map(o => o.value);
+      const methodIds = [...document.getElementById('paperMethods').selectedOptions].map(o => o.value);
+      const allTaxIds = [...taxIds, ...methodIds];
+
       const updates = {
-        authors: (formData.get('authors') || '').trim() || null,
-        title: (formData.get('title') || '').trim() || null,
-        year: (formData.get('year') || '').trim() || null
+        Nosaukums: form.Nosaukums.value.trim(),
+        URL:       form.URL.value.trim() || null,
+        Autori:    autori,
+        Gads:      parseInt(form.Gads.value) || null
       };
 
       try {
-        const updated = updatePaper(params.id, updates);
-        if (!updated) {
-          throw new Error(`Paper with id '${params.id}' not found.`);
-        }
+        await updatePaper(id, updates);
+        await setPaperTaxonomyIds(id, new Set(allTaxIds));
         window.location.href = '../Home/index.html';
       } catch (error) {
         window.alert(error.message);

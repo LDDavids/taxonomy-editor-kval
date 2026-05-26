@@ -13,11 +13,6 @@ function getTaxonomyById(id) {
   return TAXONOMY.find(t => t.ID === id) || null;
 }
 
-// Palīgfunkcija — nepieciešama filters.js un renderers.js
-function isSolutionMethodId(tid) {
-  return typeof tid === "string" && (tid === "SM" || tid.startsWith("SM"));
-}
-
 async function createTaxonomyItem(item) {
   const res = await fetch(`${API}/taxonomy`, {
     method: "POST",
