@@ -1,10 +1,3 @@
-/**
- * seed.js — Datu sākotnējā ielādēšana MongoDB datubāzē.
- * Izveido savienojumu ar MongoDB, iztīra kolekcijas un ielādē datus no JSON failiem.
- * Palaiž ar `node seed.js` server mapē.
- * Pārliecinies, ka MongoDB serveris ir palaists un datubāze ir savienota index.js failā.
- */
-
 const { MongoClient } = require('mongodb');
 const fs = require('fs');
 const path = require('path');
@@ -23,6 +16,7 @@ const collections = [
   { name: "paper_tax",    file: "paper_tax.json"    },
   { name: "method_tax",   file: "method_tax.json"   },
   { name: "req_tax",      file: "req_tax.json"      },
+  { name: "paper_method", file: "paper_method.json" },
 ];
 
 async function seed() {

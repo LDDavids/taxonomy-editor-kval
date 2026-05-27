@@ -131,7 +131,7 @@
       // Savāc izvēlētos taxonomy un method ID
       const taxIds = [...document.getElementById('paperTaxonomy').selectedOptions].map(o => o.value);
       const methodIds = [...document.getElementById('paperMethods').selectedOptions].map(o => o.value);
-      const allTaxIds = [...taxIds, ...methodIds];
+      
 
       const paper = {
         ID:        form.ID.value.trim(),
@@ -145,7 +145,8 @@
         await createPaper(paper);
         // Saglabā taxonomy saites
         if (allTaxIds.length > 0) {
-          await setPaperTaxonomyIds(paper.ID, new Set(allTaxIds));
+          await setPaperTaxonomyIds(paper.ID, new Set(taxIds));
+        if (methodIds.length > 0) await setPaperMethodIds(paper.ID, new Set(methodIds));
         }
         window.location.href = '../Home/index.html';
       } catch (error) {

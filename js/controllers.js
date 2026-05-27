@@ -1,9 +1,7 @@
 /**
  * controllers.js — Skata kontrolieri.
- * Atbild par datu iegūšanu no servisiem un to nodošanu renderēšanas funkcijām.
  */
 
-// Atjauno skatu, pamatojoties uz pašreizējo atlasi un režīmiem
 function updateView() {
   if (selected.papers.size > 0)       return updateFromPaperSelection();
   if (selected.requirements.size > 0) return updateFromRequirementSelection();
@@ -12,7 +10,6 @@ function updateView() {
   showAllView();
 }
 
-// Rāda visu bez atlases (izmanto, kad nav nekas izvēlēts vai ir iztīrīta atlase)
 function showAllView() {
   renderRequirements(null, true);
   renderTaxonomy([], true);
@@ -20,16 +17,16 @@ function showAllView() {
   renderMethods([], true);
 }
 
-// Atjauno skatu, pamatojoties uz papīru atlasi
+// Papers izvēle — paper_tax → taxonomy, paper_method → methods
 function updateFromPaperSelection() {
   const taxIds    = new Set();
   const methodIds = new Set();
 
   getAllPaperTaxonomyLinks().forEach(pt => {
-    if (selected.papers.has(pt.PaperID)) {
-      methodIds.add(pt.TaxID);
-      taxIds.add(pt.TaxID);
-    }
+    if (selected.papers.has(pt.PaperID)) taxIds.add(pt.TaxID);
+  });
+  getAllPaperMethodLinks().forEach(pm => {
+    if (selected.papers.has(pm.PaperID)) methodIds.add(pm.MethodID);
   });
   const reqIds = getReqIdsFromTaxIds(taxIds);
 
@@ -39,10 +36,9 @@ function updateFromPaperSelection() {
   renderRequirements(reqIds, false);
 }
 
-// Atjauno skatu, pamatojoties uz prasības atlasi
+// Requirements izvēle — req_tax → taxonomy → paper_tax → papers → paper_method → methods
 function updateFromRequirementSelection() {
   const taxIds = new Set();
-
   getAllRequirementTaxonomyLinks().forEach(rt => {
     if (selected.requirements.has(rt.ReqID)) taxIds.add(rt.TaxID);
   });
@@ -55,10 +51,9 @@ function updateFromRequirementSelection() {
   renderMethods(methodIds, false);
 }
 
-// Atjauno skatu, pamatojoties uz taxonomy atlasi
+// Taxonomy izvēle — req_tax → requirements, paper_tax → papers, paper_method → methods
 function updateFromTaxonomySelection() {
   const reqIds = new Set();
-
   getAllRequirementTaxonomyLinks().forEach(rt => {
     if (selected.taxonomy.has(rt.TaxID)) reqIds.add(rt.ReqID);
   });
@@ -71,7 +66,7 @@ function updateFromTaxonomySelection() {
   renderMethods(methodIds, false);
 }
 
-// Atjauno skatu, pamatojoties uz metožu atlasi
+// Methods izvēle — paper_method → papers → paper_tax → taxonomy → req_tax → requirements
 function updateFromMethodSelection() {
   const paperIds = filterPaperIdsByMethodIds(selected.methods);
   const taxIds   = getTaxIdsFromPaperIds(paperIds);

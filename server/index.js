@@ -26,13 +26,14 @@ async function start() {
   requirements: db.collection('requirements'),
   paperTax:    db.collection('paper_tax'),    
   methodTax:   db.collection('method_tax'),   
-  reqTax:      db.collection('req_tax'),   
+  reqTax:      db.collection('req_tax'), 
+  paperMethod:  db.collection('paper_method')  
   };
 
   // ── GET ALL (bulk load for frontend cache) ────────────────────────────────
   app.get('/api/data', async (req, res) => {
     try {
-      const [taxonomy, methods, papers, groups, requirements, paperTax, methodTax, reqTax] =
+      const [taxonomy, methods, papers, groups, requirements, paperTax, methodTax, reqTax, paperMethod] =
         await Promise.all([
           col.taxonomy.find({}, { projection: { _id: 0 } }).toArray(),
           col.methods.find({}, { projection: { _id: 0 } }).toArray(),
@@ -42,8 +43,9 @@ async function start() {
           col.paperTax.find({}, { projection: { _id: 0 } }).toArray(),
           col.methodTax.find({}, { projection: { _id: 0 } }).toArray(),
           col.reqTax.find({}, { projection: { _id: 0 } }).toArray(),
+          col.paperMethod.find({}, { projection: { _id: 0 } }).toArray(),
         ]);
-      res.json({ taxonomy, methods, papers, groups, requirements, paperTax, methodTax, reqTax });
+      res.json({ taxonomy, methods, papers, groups, requirements, paperTax, methodTax, reqTax, paperMethod });
     } catch (err) {
       console.error("Error fetching data:", err);
       res.status(500).json({ error: err.message });
@@ -101,6 +103,7 @@ async function start() {
       if (deletedCount === 0) return res.status(404).json({ error: "Taxonomy item not found" });
       await col.paperTax.deleteMany({ TaxID: { $in: ids } });
       await col.reqTax.deleteMany({ TaxID: { $in: ids } });
+      await col.methodTax.deleteMany({ TaxID: { $in: ids } });
       res.json({ success: true, removed: ids });
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
@@ -154,8 +157,8 @@ async function start() {
       const ids = [...toRemove];
       const { deletedCount } = await col.methods.deleteMany({ ID: { $in: ids } });
       if (deletedCount === 0) return res.status(404).json({ error: "Method not found" });
-      await col.paperTax.deleteMany({ TaxID: { $in: ids } });
       await col.methodTax.deleteMany({ MethodID: { $in: ids } });
+      await col.paperMethod.deleteMany({ MethodID: { $in: ids } });
       res.json({ success: true, removed: ids });
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
@@ -180,8 +183,7 @@ async function start() {
       if (!paper.ID) return res.status(400).json({ error: "ID is required" });
       if (await col.papers.findOne({ ID: paper.ID }))
         return res.status(409).json({ error: `Paper '${paper.ID}' already exists` });
-      if (paper.Autori && !Array.isArray(paper.Autori))
-        paper.Autori = [paper.Autori]; // always store as array
+      if (paper.Autori && !Array.isArray(paper.Autori)) paper.Autori = [paper.Autori];
       await col.papers.insertOne(paper);
       res.status(201).json(paper);
     } catch (err) { res.status(500).json({ error: err.message }); }
@@ -190,8 +192,7 @@ async function start() {
   app.put('/api/papers/:id', async (req, res) => {
     try {
       const updates = req.body;
-      if (updates.Autori && !Array.isArray(updates.Autori))
-        updates.Autori = [updates.Autori];
+      if (updates.Autori && !Array.isArray(updates.Autori)) updates.Autori = [updates.Autori];
       const result = await col.papers.findOneAndUpdate(
         { ID: req.params.id },
         { $set: updates },
@@ -208,6 +209,7 @@ async function start() {
       const { deletedCount } = await col.papers.deleteOne({ ID: id });
       if (deletedCount === 0) return res.status(404).json({ error: "Paper not found" });
       await col.paperTax.deleteMany({ PaperID: id });
+      await col.paperMethod.deleteMany({ PaperID: id });
       res.json({ success: true, id });
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
@@ -217,15 +219,7 @@ async function start() {
     try { res.json(await col.groups.find({}, { projection: { _id: 0 } }).toArray()); }
     catch (err) { res.status(500).json({ error: err.message }); }
   });
-
-  app.get('/api/groups/:id', async (req, res) => {
-    try {
-      const group = await col.groups.findOne({ ID: req.params.id }, { projection: { _id: 0 } });
-      if (!group) return res.status(404).json({ error: "Group not found" });
-      res.json(group);
-    } catch (err) { res.status(500).json({ error: err.message }); }
-  });
-
+ 
   app.post('/api/groups', async (req, res) => {
     try {
       const group = req.body;
@@ -311,19 +305,37 @@ async function start() {
       res.json(links.map(l => l.TaxID));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
-
-  // Replace all taxonomy links for a paper
+ 
   app.put('/api/paper-tax/:paperId', async (req, res) => {
     try {
       const { paperId } = req.params;
-      const { taxIds } = req.body; // array of TaxID strings
+      const { taxIds } = req.body;
       await col.paperTax.deleteMany({ PaperID: paperId });
       if (taxIds && taxIds.length > 0)
         await col.paperTax.insertMany(taxIds.map(tid => ({ PaperID: paperId, TaxID: tid })));
       res.json({ success: true, PaperID: paperId, taxIds });
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
-
+ 
+  // ── PAPER_METHOD links ────────────────────────────────────────────────────
+  app.get('/api/paper-method/:paperId', async (req, res) => {
+    try {
+      const links = await col.paperMethod.find({ PaperID: req.params.paperId }, { projection: { _id: 0 } }).toArray();
+      res.json(links.map(l => l.MethodID));
+    } catch (err) { res.status(500).json({ error: err.message }); }
+  });
+ 
+  app.put('/api/paper-method/:paperId', async (req, res) => {
+    try {
+      const { paperId } = req.params;
+      const { methodIds } = req.body;
+      await col.paperMethod.deleteMany({ PaperID: paperId });
+      if (methodIds && methodIds.length > 0)
+        await col.paperMethod.insertMany(methodIds.map(mid => ({ PaperID: paperId, MethodID: mid })));
+      res.json({ success: true, PaperID: paperId, methodIds });
+    } catch (err) { res.status(500).json({ error: err.message }); }
+  });
+ 
   // ── METHOD_TAX links ──────────────────────────────────────────────────────
   app.get('/api/method-tax/:methodId', async (req, res) => {
     try {

@@ -121,7 +121,8 @@
       }
 
       // Esošās taxonomy saites šim paperam
-      const existingTaxIds = getPaperTaxonomyIds(paper.ID); // Set
+      const existingTaxIds = getPaperTaxonomyIds(paper.ID);
+      const existingMethodIds = getPaperMethodIds(paper.ID); // Set
 
       // Aizpilda taxonomy multiselect
       const taxSelect = document.getElementById('paperTaxonomy');
@@ -139,7 +140,7 @@
         const option = document.createElement('option');
         option.value = m.ID;
         option.textContent = `${m.ID} — ${m.Nosaukums}`;
-        if (existingTaxIds.has(m.ID)) option.selected = true;
+        if (existingMethodIds.has(m.ID)) option.selected = true;
         methodSelect.appendChild(option);
       });
 
@@ -159,7 +160,7 @@
 
       const taxIds    = [...document.getElementById('paperTaxonomy').selectedOptions].map(o => o.value);
       const methodIds = [...document.getElementById('paperMethods').selectedOptions].map(o => o.value);
-      const allTaxIds = [...taxIds, ...methodIds];
+      
 
       const updates = {
         Nosaukums: form.Nosaukums.value.trim(),
@@ -170,7 +171,8 @@
 
       try {
         await updatePaper(id, updates);
-        await setPaperTaxonomyIds(id, new Set(allTaxIds));
+        await setPaperTaxonomyIds(id, new Set(taxIds));
+        await setPaperMethodIds(id, new Set(methodIds));
         window.location.href = '../Home/index.html';
       } catch (error) {
         window.alert(error.message);
