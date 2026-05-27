@@ -1,0 +1,152 @@
+/**
+ * linkPanels.js — Kopīgas funkcijas saišu paneļiem.
+ * Izmanto visās create/update lapās.
+ */
+
+// ── Checkbox elements ─────────────────────────────────────────────────────────
+// Pievienots jauns parametrs 'itemClass' (piemēram, 'taxonomy-item' vai 'method-item')
+function makeCheckbox(panelId, id, labelHtml, isChecked = false, level = 0, itemClass = '') {
+  const div = document.createElement('div');
+  
+  // Saliekam klases precīzi pēc style.css struktūras: [itemClass].t-level-[X]
+  // Ja itemClass nav padots (piemēram, requirements/papers), izmantojam noklusēto 'link-item'
+  const baseClass = itemClass || 'link-item';
+  div.className = `${baseClass} t-level-${level} ${isChecked ? 'checked' : ''}`;
+  div.dataset.panel = panelId;
+  div.style.cursor = 'pointer';
+  
+  div.innerHTML = `
+    <input type="checkbox" class="form-check-input link-check flex-shrink-0 me-2"
+           id="chk-${panelId}-${id}" value="${id}" ${isChecked ? 'checked' : ''}>
+    <label for="chk-${panelId}-${id}" class="w-100 d-block m-0" style="cursor:pointer; user-select:none;">
+      ${labelHtml}
+    </label>
+  `;
+
+  // Globālais klikšķu apstrādātājs visam rindas konteineram
+  div.addEventListener('click', function (e) {
+    // Novēršam dubulto klikšķi, ja trāpīts uz input, label vai label iekšējā teksta (span/strong)
+    if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'LABEL' && e.target.parentElement.tagName !== 'LABEL') {
+      const chk = div.querySelector('input');
+      chk.checked = !chk.checked;
+      chk.dispatchEvent(new Event('change'));
+    }
+  });
+
+  // Stāvokļa vizuāla pārslēgšana, kad checkbox mainās
+  div.querySelector('input').addEventListener('change', function () {
+    div.classList.toggle('checked', this.checked);
+  });
+
+  return div;
+}
+
+// ── Rekursīvs koka renderētājs (taxonomy / methods) ──────────────────────────
+// Pievienots 'itemClass', lai to pārsūtītu uz makeCheckbox
+function renderTree(panelId, parent, level, items, checkedIds, container, itemClass) {
+  items
+    .filter(t => t.ParentID === parent)
+    .forEach(t => {
+      const isChecked = checkedIds.has(t.ID);
+      
+      // Izveido elementu, padodot attiecīgā paneļa CSS klases nosaukumu
+      container.appendChild(makeCheckbox(
+        panelId, t.ID,
+        `<span class="fw-bold text-secondary me-1 small">${t.ID}</span> <span>${t.Nosaukums}</span>`,
+        isChecked, level, itemClass
+      ));
+      
+      // Rekursīvi tūlīt ielādē bērnus dziļumā
+      renderTree(panelId, t.ID, level + 1, items, checkedIds, container, itemClass);
+    });
+}
+
+// ── Requirements saraksts ar grupām ──────────────────────────────────────────
+function renderRequirementsList(containerId, checkedIds = new Set()) {
+  const container = document.getElementById(containerId);
+  const groups = {};
+  getAllRequirements().forEach(r => {
+    const g = getGroupName(r.GrupasID) || r.ID.split('-')[0];
+    if (!groups[g]) groups[g] = [];
+    groups[g].push(r);
+  });
+  Object.entries(groups).forEach(([groupName, reqs]) => {
+    const header = document.createElement('div');
+    header.className = 'req-group-header';
+    header.textContent = groupName;
+    container.appendChild(header);
+    reqs.forEach(r => {
+      // Šeit izmanto standarta requirement-item klasi, ja nepieciešams, vai atstāj tukšu
+      container.appendChild(makeCheckbox(
+        'requirements', r.ID,
+        `<strong>${r.Kods}</strong> <span class="text-muted small">${r.Apraksts}</span>`,
+        checkedIds.has(r.ID), 0, 'requirement-item'
+      ));
+    });
+  });
+}
+
+// ── Papers saraksts ───────────────────────────────────────────────────────────
+function renderPapersList(containerId, checkedIds = new Set()) {
+  const container = document.getElementById(containerId);
+  getAllPapers().forEach(p => {
+    const autori = Array.isArray(p.Autori) ? p.Autori.join(', ') : (p.Autori || '');
+    container.appendChild(makeCheckbox(
+      'papers', p.ID,
+      `<span>
+        <small class="text-muted">${autori}</small><br>
+        <strong>${p.Nosaukums}</strong>
+        <small class="text-muted">(${p.Gads})</small>
+      </span>`,
+      checkedIds.has(p.ID), 0, 'paper-item'
+    ));
+  });
+}
+
+// ── Taxonomy koks ─────────────────────────────────────────────────────────────
+function renderTaxonomyList(containerId, checkedIds = new Set()) {
+  const container = document.getElementById(containerId);
+  const items = getAllTaxonomy();
+  
+  // Padodam klasi 'taxonomy-item', lai aktivizētu .taxonomy-item.t-level-X no style.css
+  renderTree('taxonomy', null, 0, items, checkedIds, container, 'taxonomy-item');
+  renderTree('taxonomy', "", 0, items, checkedIds, container, 'taxonomy-item');
+}
+
+// ── Methods koks ──────────────────────────────────────────────────────────────
+function renderMethodsList(containerId, checkedIds = new Set()) {
+  const container = document.getElementById(containerId);
+  const items = getAllMethods();
+  
+  // Padodam klasi 'method-item', lai aktivizētu .method-item.t-level-X no style.css
+  renderTree('methods', null, 0, items, checkedIds, container, 'method-item');
+  renderTree('methods', "", 0, items, checkedIds, container, 'method-item');
+}
+
+// ── Palīgfunkcijas ─────────────────────────────────────────────────────────────
+function getChecked(panelId) {
+  return [...document.querySelectorAll(`[data-panel="${panelId}"] input.link-check:checked`)]
+    .map(c => c.value);
+}
+
+function selectAll(panelId) {
+  document.querySelectorAll(`[data-panel="${panelId}"] input.link-check`).forEach(c => {
+    c.checked = true;
+    // Atrod tuvāko vecāku neatkarīgi no tā, vai tā klase ir taxonomy-item, method-item vai link-item
+    const item = c.closest('[data-panel]');
+    if (item) item.classList.add('checked');
+  });
+}
+
+function clearAll(panelId) {
+  document.querySelectorAll(`[data-panel="${panelId}"] input.link-check`).forEach(c => {
+    c.checked = false;
+    const item = c.closest('[data-panel]');
+    if (item) item.classList.remove('checked');
+  });
+}
+
+// Req_tax keša uzmeklēšana
+function getReqTaxIds(reqId) {
+  return new Set(REQ_TAX.filter(r => r.ReqID === reqId).map(r => r.TaxID));
+}

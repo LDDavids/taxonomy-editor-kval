@@ -10,63 +10,82 @@
   <script src="../../js/services/papersService.js"></script>
   <script src="../../js/services/taxonomyService.js"></script>
   <script src="../../js/services/methodsService.js"></script>
+  <script src="../../js/linkPanels.js"></script>
 </head>
 <body class="container-fluid py-4">
+
   <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
       <h1 class="h4 mb-0">Update Paper</h1>
-      <p class="text-muted mb-0">Atjauno esošu zinātnisko rakstu.</p>
+      <p class="text-muted mb-0">Atjauno esošu zinātnisko rakstu un tā saites.</p>
     </div>
     <a href="../Home/index.html" class="btn btn-outline-secondary">Atpakaļ</a>
   </div>
 
-  <form id="paperForm" class="row g-3">
+  <form id="mainForm" class="row g-3">
+
     <div class="col-12 col-md-4">
-      <label for="paperId" class="form-label">ID</label>
-      <input type="text" class="form-control" id="paperId" name="ID" readonly>
+      <label class="form-label fw-semibold">ID</label>
+      <input type="text" class="form-control bg-light" name="ID" id="fieldId" readonly>
       <div class="form-text">Paper ID nevar mainīt.</div>
     </div>
 
     <div class="col-12 col-md-4">
-      <label for="paperGads" class="form-label">Gads</label>
-      <input type="number" class="form-control" id="paperGads" name="Gads" min="1900" max="2100" required>
+      <label class="form-label fw-semibold">Gads</label>
+      <input type="number" class="form-control" name="Gads" id="fieldGads" min="1900" max="2100" required>
     </div>
 
     <div class="col-12 col-md-4">
-      <label for="paperURL" class="form-label">URL</label>
-      <input type="url" class="form-control" id="paperURL" name="URL" placeholder="https://...">
+      <label class="form-label fw-semibold">URL</label>
+      <input type="url" class="form-control" name="URL" id="fieldURL" placeholder="https://...">
     </div>
 
     <div class="col-12">
-      <label for="paperNosaukums" class="form-label">Nosaukums</label>
-      <input type="text" class="form-control" id="paperNosaukums" name="Nosaukums" required>
+      <label class="form-label fw-semibold">Nosaukums</label>
+      <input type="text" class="form-control" name="Nosaukums" id="fieldNosaukums" required>
     </div>
 
-    <!-- Autori — dinamiski pievienojami lauki -->
     <div class="col-12">
-      <label class="form-label">Autori</label>
+      <label class="form-label fw-semibold">Autori</label>
       <div id="autoriContainer"></div>
       <button type="button" class="btn btn-outline-secondary btn-sm" onclick="addAutors()">+ Pievienot autoru</button>
     </div>
 
-    <!-- Taxonomy multiselect -->
-    <div class="col-12 col-md-6">
-      <label for="paperTaxonomy" class="form-label">Taxonomy saites</label>
-      <select class="form-select" id="paperTaxonomy" name="TaxIDs" multiple size="8">
-      </select>
-      <div class="form-text">Turi Ctrl lai izvēlētos vairākus.</div>
-    </div>
+    <div class="col-12 mt-2">
+      <h5 class="mb-3">Saites</h5>
+      <div class="row gx-2">
 
-    <!-- Methods multiselect -->
-    <div class="col-12 col-md-6">
-      <label for="paperMethods" class="form-label">Method saites</label>
-      <select class="form-select" id="paperMethods" name="MethodIDs" multiple size="8">
-      </select>
-      <div class="form-text">Turi Ctrl lai izvēlētos vairākus.</div>
+        <div class="col-lg-6 col-md-6 mb-3">
+          <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between py-2">
+              <span class="fw-semibold">Taxonomy</span>
+              <div class="d-flex gap-1">
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectAll('taxonomy')">Visi</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('taxonomy')">Notīrīt</button>
+              </div>
+            </div>
+            <div class="card-body p-1 panel-scroll"><div id="taxonomy-list"></div></div>
+          </div>
+        </div>
+
+        <div class="col-lg-6 col-md-6 mb-3">
+          <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between py-2">
+              <span class="fw-semibold">Methods</span>
+              <div class="d-flex gap-1">
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectAll('methods')">Visi</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('methods')">Notīrīt</button>
+              </div>
+            </div>
+            <div class="card-body p-1 panel-scroll"><div id="methods-list"></div></div>
+          </div>
+        </div>
+
+      </div>
     </div>
 
     <div class="col-12 d-flex gap-2">
-      <button type="submit" class="btn btn-primary">Saglabāt izmaiņas</button>
+      <button type="submit" class="btn btn-primary px-4">Saglabāt izmaiņas</button>
       <a href="../Home/index.html" class="btn btn-outline-secondary">Atcelt</a>
     </div>
   </form>
@@ -78,89 +97,47 @@
       div.className = 'input-group mb-2';
       div.innerHTML = `
         <input type="text" class="form-control autors-input" placeholder="Vārds Uzvārds" value="${value}">
-        <button type="button" class="btn btn-outline-danger" onclick="removeAutors(this)">✕</button>
-      `;
+        <button type="button" class="btn btn-outline-danger" onclick="removeAutors(this)">✕</button>`;
       container.appendChild(div);
     }
 
     function removeAutors(btn) {
       const container = document.getElementById('autoriContainer');
-      if (container.children.length > 1) {
-        btn.parentElement.remove();
-      } else {
-        btn.previousElementSibling.value = '';
-      }
+      if (container.children.length > 1) btn.parentElement.remove();
+      else btn.previousElementSibling.value = '';
     }
 
     const params = Object.fromEntries(new URLSearchParams(window.location.search));
 
     initData().then(() => {
-      if (!params.id) {
-        window.alert("Nav norādīts paper ID.");
-        return;
-      }
-
+      if (!params.id) { window.alert("Nav norādīts paper ID."); return; }
       const paper = getPaperById(params.id);
-      if (!paper) {
-        window.alert(`Paper '${params.id}' nav atrasts.`);
-        return;
-      }
+      if (!paper) { window.alert(`Paper '${params.id}' nav atrasts.`); return; }
 
-      // Aizpilda pamatlaukus
-      document.getElementById('paperId').value        = paper.ID        || '';
-      document.getElementById('paperNosaukums').value = paper.Nosaukums || '';
-      document.getElementById('paperURL').value       = paper.URL       || '';
-      document.getElementById('paperGads').value      = paper.Gads      || '';
+      document.getElementById('fieldId').value        = paper.ID        || '';
+      document.getElementById('fieldNosaukums').value = paper.Nosaukums || '';
+      document.getElementById('fieldURL').value       = paper.URL       || '';
+      document.getElementById('fieldGads').value      = paper.Gads      || '';
 
-      // Aizpilda autoru laukus
       const autori = Array.isArray(paper.Autori) ? paper.Autori : [];
-      if (autori.length === 0) {
-        addAutors();
-      } else {
-        autori.forEach(a => addAutors(a));
-      }
+      if (autori.length === 0) addAutors();
+      else autori.forEach(a => addAutors(a));
 
-      // Esošās taxonomy saites šim paperam
-      const existingTaxIds = getPaperTaxonomyIds(paper.ID);
-      const existingMethodIds = getPaperMethodIds(paper.ID); // Set
+      const linkedTax     = getPaperTaxonomyIds(paper.ID);
+      const linkedMethods = getPaperMethodIds(paper.ID);
 
-      // Aizpilda taxonomy multiselect
-      const taxSelect = document.getElementById('paperTaxonomy');
-      getAllTaxonomy().forEach(t => {
-        const option = document.createElement('option');
-        option.value = t.ID;
-        option.textContent = `${t.ID} — ${t.Nosaukums}`;
-        if (existingTaxIds.has(t.ID)) option.selected = true;
-        taxSelect.appendChild(option);
-      });
+      renderTaxonomyList('taxonomy-list', linkedTax);
+      renderMethodsList('methods-list', linkedMethods);
 
-      // Aizpilda methods multiselect
-      const methodSelect = document.getElementById('paperMethods');
-      getAllMethods().forEach(m => {
-        const option = document.createElement('option');
-        option.value = m.ID;
-        option.textContent = `${m.ID} — ${m.Nosaukums}`;
-        if (existingMethodIds.has(m.ID)) option.selected = true;
-        methodSelect.appendChild(option);
-      });
+    }).catch(err => alert("Kļūda ielādējot datus: " + err.message));
 
-    }).catch(err => {
-      console.error("Neizdevās ielādēt datus:", err);
-      window.alert("Kļūda ielādējot datus.");
-    });
-
-    document.getElementById('paperForm').addEventListener('submit', async function (event) {
-      event.preventDefault();
-      const form = event.target;
+    document.getElementById('mainForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const form = e.target;
       const id = form.ID.value.trim();
 
       const autori = [...document.querySelectorAll('.autors-input')]
-        .map(i => i.value.trim())
-        .filter(v => v !== '');
-
-      const taxIds    = [...document.getElementById('paperTaxonomy').selectedOptions].map(o => o.value);
-      const methodIds = [...document.getElementById('paperMethods').selectedOptions].map(o => o.value);
-      
+        .map(i => i.value.trim()).filter(v => v !== '');
 
       const updates = {
         Nosaukums: form.Nosaukums.value.trim(),
@@ -169,14 +146,15 @@
         Gads:      parseInt(form.Gads.value) || null
       };
 
+      const selectedTax     = getChecked('taxonomy');
+      const selectedMethods = getChecked('methods');
+
       try {
         await updatePaper(id, updates);
-        await setPaperTaxonomyIds(id, new Set(taxIds));
-        await setPaperMethodIds(id, new Set(methodIds));
+        await setPaperTaxonomyIds(id, new Set(selectedTax));
+        await setPaperMethodIds(id, new Set(selectedMethods));
         window.location.href = '../Home/index.html';
-      } catch (error) {
-        window.alert(error.message);
-      }
+      } catch (err) { window.alert(err.message); }
     });
   </script>
 </body>

@@ -30,7 +30,7 @@ function getAllPaperIds() {
   return new Set(getAllPapers().map(p => p.ID));
 }
 
-// Filtrē paperu ID pēc taxonomy ID kopas — izmanto PAPER_TAX
+// Filtrē papīru ID pēc taxonomy ID kopas — izmanto PAPER_TAX
 function filterPaperIdsByTaxIds(taxIds) {
   if (!taxIds || taxIds.size === 0) return getAllPaperIds();
   const paperIds = new Set();
@@ -48,7 +48,7 @@ function filterPaperIdsByTaxIds(taxIds) {
   return paperIds;
 }
 
-// Filtrē paperu ID pēc method ID kopas — izmanto PAPER_METHOD
+// Filtrē papīru ID pēc method ID kopas — izmanto PAPER_METHOD
 function filterPaperIdsByMethodIds(methodIds) {
   if (!methodIds || methodIds.size === 0) return getAllPaperIds();
   const paperIds = new Set();
@@ -66,7 +66,7 @@ function filterPaperIdsByMethodIds(methodIds) {
   return paperIds;
 }
 
-// No paperu ID kopas iegūst saistītos taxonomy ID — caur PAPER_TAX
+// No papīru ID kopas iegūst saistītos taxonomy ID — caur PAPER_TAX
 function getTaxIdsFromPaperIds(paperIds) {
   const taxIds = new Set();
   getAllPaperTaxonomyLinks().forEach(pt => {
@@ -75,7 +75,7 @@ function getTaxIdsFromPaperIds(paperIds) {
   return taxIds;
 }
 
-// No paperu ID kopas iegūst saistītos method ID — caur PAPER_METHOD
+// No papīru ID kopas iegūst saistītos method ID — caur PAPER_METHOD
 function getMethodIdsFromPaperIds(paperIds) {
   const methodIds = new Set();
   getAllPaperMethodLinks().forEach(pm => {

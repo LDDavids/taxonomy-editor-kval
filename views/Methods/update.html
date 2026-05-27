@@ -8,47 +8,80 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../../js/dataService.js"></script>
   <script src="../../js/services/methodsService.js"></script>
+  <script src="../../js/services/taxonomyService.js"></script>
+  <script src="../../js/services/papersService.js"></script>
+  <script src="../../js/linkPanels.js"></script>
 </head>
 <body class="container-fluid py-4">
+
   <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
       <h1 class="h4 mb-0">Update Method</h1>
-      <p class="text-muted mb-0">Atjauno esošu risinājuma metodi.</p>
+      <p class="text-muted mb-0">Atjauno esošu risinājuma metodi un tās saites.</p>
     </div>
     <a href="../Home/index.html" class="btn btn-outline-secondary">Atpakaļ</a>
   </div>
 
-  <form id="methodForm" class="row g-3">
+  <form id="mainForm" class="row g-3">
+
     <div class="col-12 col-md-6">
-      <label for="methodId" class="form-label">ID</label>
-      <input type="text" class="form-control" id="methodId" name="ID" readonly>
+      <label class="form-label fw-semibold">ID</label>
+      <input type="text" class="form-control bg-light" name="ID" id="fieldId" readonly>
       <div class="form-text">Method ID nevar mainīt.</div>
     </div>
 
     <div class="col-12 col-md-6">
-      <label for="methodKods" class="form-label">Kods</label>
-      <input type="text" class="form-control" id="methodKods" name="Kods">
+      <label class="form-label fw-semibold">Nosaukums</label>
+      <input type="text" class="form-control" name="Nosaukums" id="fieldNosaukums" required>
     </div>
 
     <div class="col-12 col-md-6">
-      <label for="methodNosaukums" class="form-label">Nosaukums</label>
-      <input type="text" class="form-control" id="methodNosaukums" name="Nosaukums" required>
-    </div>
-
-    <div class="col-12 col-md-6">
-      <label for="methodParent" class="form-label">Vecāks (Parent)</label>
-      <select class="form-select" id="methodParent" name="ParentID">
-        <option value="">— Nav vecāka (saknes elements) —</option>
+      <label class="form-label fw-semibold">Vecāks (Parent)</label>
+      <select class="form-select" name="ParentID" id="parentSelect">
+        <option value="">— Nav vecāka —</option>
       </select>
     </div>
 
-    <div class="col-12">
-      <label for="methodApraksts" class="form-label">Apraksts</label>
-      <textarea class="form-control" id="methodApraksts" name="Apraksts" rows="3"></textarea>
+    <div class="col-12 col-md-6">
+      <label class="form-label fw-semibold">Apraksts</label>
+      <textarea class="form-control" name="Apraksts" id="fieldApraksts" rows="2"></textarea>
+    </div>
+
+    <div class="col-12 mt-2">
+      <h5 class="mb-3">Saites</h5>
+      <div class="row gx-2">
+
+        <div class="col-lg-6 col-md-6 mb-3">
+          <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between py-2">
+              <span class="fw-semibold">Taxonomy</span>
+              <div class="d-flex gap-1">
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectAll('taxonomy')">Visi</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('taxonomy')">Notīrīt</button>
+              </div>
+            </div>
+            <div class="card-body p-1 panel-scroll"><div id="taxonomy-list"></div></div>
+          </div>
+        </div>
+
+        <div class="col-lg-6 col-md-6 mb-3">
+          <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between py-2">
+              <span class="fw-semibold">Papers</span>
+              <div class="d-flex gap-1">
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectAll('papers')">Visi</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('papers')">Notīrīt</button>
+              </div>
+            </div>
+            <div class="card-body p-1 panel-scroll"><div id="papers-list"></div></div>
+          </div>
+        </div>
+
+      </div>
     </div>
 
     <div class="col-12 d-flex gap-2">
-      <button type="submit" class="btn btn-primary">Saglabāt izmaiņas</button>
+      <button type="submit" class="btn btn-primary px-4">Saglabāt izmaiņas</button>
       <a href="../Home/index.html" class="btn btn-outline-secondary">Atcelt</a>
     </div>
   </form>
@@ -57,58 +90,57 @@
     const params = Object.fromEntries(new URLSearchParams(window.location.search));
 
     initData().then(() => {
-      if (!params.id) {
-        window.alert("Nav norādīts metodes ID.");
-        return;
-      }
-
+      if (!params.id) { window.alert("Nav norādīts metodes ID."); return; }
       const method = getMethodById(params.id);
-      if (!method) {
-        window.alert(`Metode '${params.id}' nav atrasta.`);
-        return;
-      }
+      if (!method) { window.alert(`Metode '${params.id}' nav atrasta.`); return; }
 
-      // Aizpilda formu
-      document.getElementById('methodId').value        = method.ID        || '';
-      document.getElementById('methodKods').value      = method.Kods      || '';
-      document.getElementById('methodNosaukums').value = method.Nosaukums || '';
-      document.getElementById('methodApraksts').value  = method.Apraksts  || '';
+      document.getElementById('fieldId').value        = method.ID        || '';
+      document.getElementById('fieldNosaukums').value = method.Nosaukums || '';
+      document.getElementById('fieldApraksts').value  = method.Apraksts  || '';
 
-      // Aizpilda parent dropdown — izslēdz pašu elementu
-      const select = document.getElementById('methodParent');
-      getAllMethods()
-        .filter(m => m.ID !== method.ID)
-        .forEach(m => {
-          const option = document.createElement('option');
-          option.value = m.ID;
-          option.textContent = `${m.ID} — ${m.Nosaukums}`;
-          if (m.ID === method.ParentID) option.selected = true;
-          select.appendChild(option);
-        });
+      const select = document.getElementById('parentSelect');
+      getAllMethods().filter(m => m.ID !== method.ID).forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.ID;
+        opt.textContent = `${m.ID} — ${m.Nosaukums}`;
+        if (m.ID === method.ParentID) opt.selected = true;
+        select.appendChild(opt);
+      });
 
-    }).catch(err => {
-      console.error("Neizdevās ielādēt datus:", err);
-      window.alert("Kļūda ielādējot datus.");
-    });
+      const linkedTax    = getMethodTaxonomyIds(method.ID);
+      const linkedPapers = new Set(PAPER_METHOD.filter(l => l.MethodID === method.ID).map(l => l.PaperID));
 
-    document.getElementById('methodForm').addEventListener('submit', async function (event) {
-      event.preventDefault();
-      const form = event.target;
+      renderTaxonomyList('taxonomy-list', linkedTax);
+      renderPapersList('papers-list', linkedPapers);
+
+    }).catch(err => alert("Kļūda ielādējot datus: " + err.message));
+
+    document.getElementById('mainForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const form = e.target;
       const id = form.ID.value.trim();
 
       const updates = {
-        Kods:      form.Kods.value.trim() || id,
         Nosaukums: form.Nosaukums.value.trim(),
         Apraksts:  form.Apraksts.value.trim(),
         ParentID:  form.ParentID.value || null
       };
 
+      const selectedTax    = getChecked('taxonomy');
+      const selectedPapers = getChecked('papers');
+
       try {
         await updateMethod(id, updates);
+        await setMethodTaxonomyIds(id, new Set(selectedTax));
+
+        for (const p of getAllPapers()) {
+          const cur = getPaperMethodIds(p.ID);
+          selectedPapers.includes(p.ID) ? cur.add(id) : cur.delete(id);
+          await setPaperMethodIds(p.ID, cur);
+        }
+
         window.location.href = '../Home/index.html';
-      } catch (error) {
-        window.alert(error.message);
-      }
+      } catch (err) { window.alert(err.message); }
     });
   </script>
 </body>

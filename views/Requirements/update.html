@@ -9,93 +9,98 @@
   <script src="../../js/dataService.js"></script>
   <script src="../../js/services/requirementsService.js"></script>
   <script src="../../js/services/taxonomyService.js"></script>
+  <script src="../../js/linkPanels.js"></script>
 </head>
 <body class="container-fluid py-4">
+
   <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
       <h1 class="h4 mb-0">Update Requirement</h1>
-      <p class="text-muted mb-0">Atjauno esošu prasību.</p>
+      <p class="text-muted mb-0">Atjauno esošu prasību un tās taxonomy saites.</p>
     </div>
-    <a href="../Home/index.html" class="btn btn-outline-secondary">Atpakaļ uz Home</a>
+    <a href="../Home/index.html" class="btn btn-outline-secondary">Atpakaļ</a>
   </div>
 
-  <form id="requirementForm" class="row g-3">
+  <form id="mainForm" class="row g-3">
+
     <div class="col-12 col-md-6">
-      <label for="reqId" class="form-label">ID</label>
-      <input type="text" class="form-control" id="reqId" name="ID" readonly>
+      <label class="form-label fw-semibold">ID</label>
+      <input type="text" class="form-control bg-light" name="ID" id="fieldId" readonly>
       <div class="form-text">Prasības ID nevar mainīt.</div>
     </div>
 
     <div class="col-12 col-md-6">
-      <label for="reqGroup" class="form-label">Grupa</label>
-      <select class="form-select" id="reqGroup" name="GrupasID" required>
-        <option value="" disabled selected>Ielādē grupas...</option>
+      <label class="form-label fw-semibold">Kods</label>
+      <input type="text" class="form-control" name="Kods" id="fieldKods">
+    </div>
+
+    <div class="col-12 col-md-6">
+      <label class="form-label fw-semibold">Grupa</label>
+      <select class="form-select" name="GrupasID" id="groupSelect" required>
+        <option value="" disabled>Izvēlies grupu...</option>
       </select>
     </div>
 
     <div class="col-12 col-md-6">
-      <label for="reqKods" class="form-label">Kods</label>
-      <input type="text" class="form-control" id="reqKods" name="Kods">
+      <label class="form-label fw-semibold">Apraksts</label>
+      <textarea class="form-control" name="Apraksts" id="fieldApraksts" rows="2" required></textarea>
     </div>
 
-    <div class="col-12">
-      <label for="reqDescription" class="form-label">Apraksts</label>
-      <textarea class="form-control" id="reqDescription" name="Apraksts" rows="4" required></textarea>
+    <div class="col-12 mt-2">
+      <h5 class="mb-3">Saites</h5>
+      <div class="row gx-2">
+
+        <div class="col-12 mb-3">
+          <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between py-2">
+              <span class="fw-semibold">Taxonomy</span>
+              <div class="d-flex gap-1">
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectAll('taxonomy')">Visi</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('taxonomy')">Notīrīt</button>
+              </div>
+            </div>
+            <div class="card-body p-1 panel-scroll"><div id="taxonomy-list"></div></div>
+          </div>
+        </div>
+
+      </div>
     </div>
 
     <div class="col-12 d-flex gap-2">
-      <button type="submit" class="btn btn-primary">Saglabāt izmaiņas</button>
+      <button type="submit" class="btn btn-primary px-4">Saglabāt izmaiņas</button>
       <a href="../Home/index.html" class="btn btn-outline-secondary">Atcelt</a>
     </div>
   </form>
 
   <script>
-    function getQueryParams() {
-      return Object.fromEntries(new URLSearchParams(window.location.search));
-    }
+    const params = Object.fromEntries(new URLSearchParams(window.location.search));
 
     initData().then(() => {
-      // Aizpilda grupu dropdown
-      const select = document.getElementById('reqGroup');
-      select.innerHTML = '<option value="" disabled>Izvēlies grupu...</option>';
+      if (!params.id) { window.alert("Nav norādīts prasības ID."); return; }
+      const req = getRequirementById(params.id);
+      if (!req) { window.alert(`Prasība '${params.id}' nav atrasta.`); return; }
+
+      document.getElementById('fieldId').value       = req.ID       || '';
+      document.getElementById('fieldKods').value     = req.Kods     || '';
+      document.getElementById('fieldApraksts').value = req.Apraksts || '';
+
+      const select = document.getElementById('groupSelect');
       getAllGroups().forEach(g => {
-        const option = document.createElement('option');
-        option.value = g.ID;
-        option.textContent = g.Nosaukums;
-        select.appendChild(option);
+        const opt = document.createElement('option');
+        opt.value = g.ID;
+        opt.textContent = g.Nosaukums;
+        if (g.ID === req.GrupasID) opt.selected = true;
+        select.appendChild(opt);
       });
 
-      // Ielādē esošos requirement datus
-      const params = getQueryParams();
-      if (!params.id) {
-        window.alert("Nav norādīts prasības ID.");
-        return;
-      }
+      const linkedTax = new Set(REQ_TAX.filter(r => r.ReqID === req.ID).map(r => r.TaxID));
+      renderTaxonomyList('taxonomy-list', linkedTax);
 
-      const requirement = getRequirementById(params.id);
-      if (!requirement) {
-        window.alert(`Prasība ar ID '${params.id}' nav atrasta.`);
-        return;
-      }
+    }).catch(err => alert("Kļūda ielādējot datus: " + err.message));
 
-      // Aizpilda formu ar esošajiem datiem
-      document.getElementById('reqId').value          = requirement.ID    || '';
-      document.getElementById('reqKods').value        = requirement.Kods  || '';
-      document.getElementById('reqDescription').value = requirement.Apraksts || '';
-
-      // Iestata pareizo grupu dropdown
-      if (requirement.GrupasID) {
-        select.value = requirement.GrupasID;
-      }
-
-    }).catch(err => {
-      console.error("Neizdevās ielādēt datus:", err);
-      window.alert("Kļūda ielādējot datus.");
-    });
-
-    document.getElementById('requirementForm').addEventListener('submit', async function (event) {
-      event.preventDefault();
-      const form = event.target;
+    document.getElementById('mainForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const form = e.target;
       const id = form.ID.value.trim();
 
       const updates = {
@@ -104,12 +109,13 @@
         Apraksts: form.Apraksts.value.trim()
       };
 
+      const selectedTax = getChecked('taxonomy');
+
       try {
         await updateRequirement(id, updates);
+        await setRequirementTaxonomyIds(id, new Set(selectedTax));
         window.location.href = '../Home/index.html';
-      } catch (error) {
-        window.alert(error.message);
-      }
+      } catch (err) { window.alert(err.message); }
     });
   </script>
 </body>

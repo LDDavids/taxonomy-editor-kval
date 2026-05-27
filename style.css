@@ -149,13 +149,3 @@ html, body {
   height: 0.65rem; 
   display: block;
 }
-
-.add-icon { 
-  color: green;
-}
-.edit-icon { 
-  color: yellow;
-}
-.delete-icon { 
-  color: red;
-}

@@ -8,47 +8,94 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../../js/dataService.js"></script>
   <script src="../../js/services/taxonomyService.js"></script>
+  <script src="../../js/services/papersService.js"></script>
+  <script src="../../js/services/requirementsService.js"></script>
+  <script src="../../js/services/methodsService.js"></script>
+  <script src="../../js/linkPanels.js"></script>
 </head>
 <body class="container-fluid py-4">
+
   <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
       <h1 class="h4 mb-0">Update Taxonomy Item</h1>
-      <p class="text-muted mb-0">Atjauno esošu taxonomy elementu.</p>
+      <p class="text-muted mb-0">Atjauno esošu taxonomy elementu un tā saites.</p>
     </div>
     <a href="../Home/index.html" class="btn btn-outline-secondary">Atpakaļ</a>
   </div>
 
-  <form id="taxonomyForm" class="row g-3">
+  <form id="mainForm" class="row g-3">
+
     <div class="col-12 col-md-6">
-      <label for="taxId" class="form-label">ID</label>
-      <input type="text" class="form-control" id="taxId" name="ID" readonly>
+      <label class="form-label fw-semibold">ID</label>
+      <input type="text" class="form-control bg-light" name="ID" id="fieldId" readonly>
       <div class="form-text">Taxonomy ID nevar mainīt.</div>
     </div>
 
     <div class="col-12 col-md-6">
-      <label for="taxKods" class="form-label">Kods</label>
-      <input type="text" class="form-control" id="taxKods" name="Kods">
+      <label class="form-label fw-semibold">Nosaukums</label>
+      <input type="text" class="form-control" name="Nosaukums" id="fieldNosaukums" required>
     </div>
 
     <div class="col-12 col-md-6">
-      <label for="taxNosaukums" class="form-label">Nosaukums</label>
-      <input type="text" class="form-control" id="taxNosaukums" name="Nosaukums" required>
-    </div>
-
-    <div class="col-12 col-md-6">
-      <label for="taxParent" class="form-label">Vecāks (Parent)</label>
-      <select class="form-select" id="taxParent" name="ParentID">
-        <option value="">— Nav vecāka (saknes elements) —</option>
+      <label class="form-label fw-semibold">Vecāks (Parent)</label>
+      <select class="form-select" name="ParentID" id="parentSelect">
+        <option value="">— Nav vecāka —</option>
       </select>
     </div>
 
-    <div class="col-12">
-      <label for="taxApraksts" class="form-label">Apraksts</label>
-      <textarea class="form-control" id="taxApraksts" name="Apraksts" rows="3"></textarea>
+    <div class="col-12 col-md-6">
+      <label class="form-label fw-semibold">Apraksts</label>
+      <textarea class="form-control" name="Apraksts" id="fieldApraksts" rows="2"></textarea>
+    </div>
+
+    <div class="col-12 mt-2">
+      <h5 class="mb-3">Saites</h5>
+      <div class="row gx-2">
+
+        <div class="col-lg-4 col-md-6 mb-3">
+          <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between py-2">
+              <span class="fw-semibold">Requirements</span>
+              <div class="d-flex gap-1">
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectAll('requirements')">Visi</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('requirements')">Notīrīt</button>
+              </div>
+            </div>
+            <div class="card-body p-1 panel-scroll"><div id="requirements-list"></div></div>
+          </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-3">
+          <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between py-2">
+              <span class="fw-semibold">Papers</span>
+              <div class="d-flex gap-1">
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectAll('papers')">Visi</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('papers')">Notīrīt</button>
+              </div>
+            </div>
+            <div class="card-body p-1 panel-scroll"><div id="papers-list"></div></div>
+          </div>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mb-3">
+          <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between py-2">
+              <span class="fw-semibold">Methods</span>
+              <div class="d-flex gap-1">
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectAll('methods')">Visi</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('methods')">Notīrīt</button>
+              </div>
+            </div>
+            <div class="card-body p-1 panel-scroll"><div id="methods-list"></div></div>
+          </div>
+        </div>
+
+      </div>
     </div>
 
     <div class="col-12 d-flex gap-2">
-      <button type="submit" class="btn btn-primary">Saglabāt izmaiņas</button>
+      <button type="submit" class="btn btn-primary px-4">Saglabāt izmaiņas</button>
       <a href="../Home/index.html" class="btn btn-outline-secondary">Atcelt</a>
     </div>
   </form>
@@ -57,58 +104,74 @@
     const params = Object.fromEntries(new URLSearchParams(window.location.search));
 
     initData().then(() => {
-      if (!params.id) {
-        window.alert("Nav norādīts taxonomy ID.");
-        return;
-      }
-
+      if (!params.id) { window.alert("Nav norādīts taxonomy ID."); return; }
       const item = getTaxonomyById(params.id);
-      if (!item) {
-        window.alert(`Taxonomy elements '${params.id}' nav atrasts.`);
-        return;
-      }
+      if (!item) { window.alert(`Taxonomy '${params.id}' nav atrasts.`); return; }
 
-      // Aizpilda formu
-      document.getElementById('taxId').value        = item.ID        || '';
-      document.getElementById('taxKods').value      = item.Kods      || '';
-      document.getElementById('taxNosaukums').value = item.Nosaukums || '';
-      document.getElementById('taxApraksts').value  = item.Apraksts  || '';
+      document.getElementById('fieldId').value        = item.ID        || '';
+      document.getElementById('fieldNosaukums').value = item.Nosaukums || '';
+      document.getElementById('fieldApraksts').value  = item.Apraksts  || '';
 
-      // Aizpilda parent dropdown — izslēdz pašu elementu un tā bērnus
-      const select = document.getElementById('taxParent');
-      getAllTaxonomy()
-        .filter(t => t.ID !== item.ID) // nevar būt pats sev vecāks
-        .forEach(t => {
-          const option = document.createElement('option');
-          option.value = t.ID;
-          option.textContent = `${t.ID} — ${t.Nosaukums}`;
-          if (t.ID === item.ParentID) option.selected = true;
-          select.appendChild(option);
-        });
+      // Parent dropdown — izslēdz pašu elementu
+      const select = document.getElementById('parentSelect');
+      getAllTaxonomy().filter(t => t.ID !== item.ID).forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t.ID;
+        opt.textContent = `${t.ID} — ${t.Nosaukums}`;
+        if (t.ID === item.ParentID) opt.selected = true;
+        select.appendChild(opt);
+      });
 
-    }).catch(err => {
-      console.error("Neizdevās ielādēt datus:", err);
-      window.alert("Kļūda ielādējot datus.");
-    });
+      // Esošās saites
+      const linkedReqs    = new Set(REQ_TAX.filter(r => r.TaxID === item.ID).map(r => r.ReqID));
+      const linkedPapers  = new Set(PAPER_TAX.filter(p => p.TaxID === item.ID).map(p => p.PaperID));
+      const linkedMethods = new Set(METHOD_TAX.filter(m => m.TaxID === item.ID).map(m => m.MethodID));
 
-    document.getElementById('taxonomyForm').addEventListener('submit', async function (event) {
-      event.preventDefault();
-      const form = event.target;
+      renderRequirementsList('requirements-list', linkedReqs);
+      renderPapersList('papers-list', linkedPapers);
+      renderMethodsList('methods-list', linkedMethods);
+
+    }).catch(err => alert("Kļūda ielādējot datus: " + err.message));
+
+    document.getElementById('mainForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const form = e.target;
       const id = form.ID.value.trim();
 
       const updates = {
-        Kods:      form.Kods.value.trim() || id,
         Nosaukums: form.Nosaukums.value.trim(),
         Apraksts:  form.Apraksts.value.trim(),
         ParentID:  form.ParentID.value || null
       };
 
+      const selectedPapers  = getChecked('papers');
+      const selectedMethods = getChecked('methods');
+      const selectedReqs    = getChecked('requirements');
+
       try {
         await updateTaxonomyItem(id, updates);
+
+        // Atjauno paper_tax saites
+        for (const p of getAllPapers()) {
+          const cur = getPaperTaxonomyIds(p.ID);
+          selectedPapers.includes(p.ID) ? cur.add(id) : cur.delete(id);
+          await setPaperTaxonomyIds(p.ID, cur);
+        }
+        // Atjauno method_tax saites
+        for (const m of getAllMethods()) {
+          const cur = getMethodTaxonomyIds(m.ID);
+          selectedMethods.includes(m.ID) ? cur.add(id) : cur.delete(id);
+          await setMethodTaxonomyIds(m.ID, cur);
+        }
+        // Atjauno req_tax saites
+        for (const r of getAllRequirements()) {
+          const cur = getReqTaxIds(r.ID);
+          selectedReqs.includes(r.ID) ? cur.add(id) : cur.delete(id);
+          await setRequirementTaxonomyIds(r.ID, cur);
+        }
+
         window.location.href = '../Home/index.html';
-      } catch (error) {
-        window.alert(error.message);
-      }
+      } catch (err) { window.alert(err.message); }
     });
   </script>
 </body>

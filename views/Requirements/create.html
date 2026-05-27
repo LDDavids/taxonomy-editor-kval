@@ -9,80 +9,106 @@
   <script src="../../js/dataService.js"></script>
   <script src="../../js/services/requirementsService.js"></script>
   <script src="../../js/services/taxonomyService.js"></script>
+  <script src="../../js/linkPanels.js"></script>
 </head>
 <body class="container-fluid py-4">
+
   <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
       <h1 class="h4 mb-0">Create Requirement</h1>
-      <p class="text-muted mb-0">Pievieno jaunu prasību.</p>
+      <p class="text-muted mb-0">Pievieno jaunu prasību un tās taxonomy saites.</p>
     </div>
     <a href="../Home/index.html" class="btn btn-outline-secondary">Atpakaļ</a>
   </div>
 
-  <form id="requirementForm" class="row g-3">
+  <form id="mainForm" class="row g-3">
+
     <div class="col-12 col-md-6">
-      <label for="reqId" class="form-label">ID</label>
-      <input type="text" class="form-control" id="reqId" name="ID" placeholder="VS-001" required>
-      <div class="form-text">Piemēram, VS-001, LS-001 vai P-001.</div>
+      <label class="form-label fw-semibold">ID</label>
+      <input type="text" class="form-control" name="ID" placeholder="VS-001" required>
+      <div class="form-text">Piemēram, VS-001, LS-001.</div>
     </div>
 
     <div class="col-12 col-md-6">
-      <label for="reqGroup" class="form-label">Grupa</label>
-      <select class="form-select" id="reqGroup" name="GrupasID" required>
+      <label class="form-label fw-semibold">Kods</label>
+      <input type="text" class="form-control" name="Kods" placeholder="VS-001">
+      <div class="form-text">Atstāj tukšu, ja sakrīt ar ID.</div>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <label class="form-label fw-semibold">Grupa</label>
+      <select class="form-select" name="GrupasID" id="groupSelect" required>
         <option value="" disabled selected>Ielādē grupas...</option>
       </select>
     </div>
 
     <div class="col-12 col-md-6">
-      <label for="reqKods" class="form-label">Kods</label>
-      <input type="text" class="form-control" id="reqKods" name="Kods" placeholder="VS-001">
-      <div class="form-text">Atstāj tukšu, ja sakrīt ar ID.</div>
+      <label class="form-label fw-semibold">Apraksts</label>
+      <textarea class="form-control" name="Apraksts" rows="2" required></textarea>
     </div>
 
-    <div class="col-12">
-      <label for="reqDescription" class="form-label">Apraksts</label>
-      <textarea class="form-control" id="reqDescription" name="Apraksts" rows="4" required></textarea>
+    <div class="col-12 mt-2">
+      <h5 class="mb-3">Saites</h5>
+      <div class="row gx-2">
+
+        <div class="col-12 mb-3">
+          <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between py-2">
+              <span class="fw-semibold">Taxonomy</span>
+              <div class="d-flex gap-1">
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectAll('taxonomy')">Visi</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('taxonomy')">Notīrīt</button>
+              </div>
+            </div>
+            <div class="card-body p-1 panel-scroll"><div id="taxonomy-list"></div></div>
+          </div>
+        </div>
+
+      </div>
     </div>
 
     <div class="col-12 d-flex gap-2">
-      <button type="submit" class="btn btn-primary">Saglabāt</button>
+      <button type="submit" class="btn btn-primary px-4">Saglabāt</button>
       <a href="../Home/index.html" class="btn btn-outline-secondary">Atcelt</a>
     </div>
   </form>
 
   <script>
-    // Ielādē grupas un aizpilda dropdown
     initData().then(() => {
-      const select = document.getElementById('reqGroup');
+      const select = document.getElementById('groupSelect');
       select.innerHTML = '<option value="" disabled selected>Izvēlies grupu...</option>';
-
       getAllGroups().forEach(g => {
-        const option = document.createElement('option');
-        option.value = g.ID;
-        option.textContent = g.Nosaukums;
-        select.appendChild(option);
+        const opt = document.createElement('option');
+        opt.value = g.ID;
+        opt.textContent = g.Nosaukums;
+        select.appendChild(opt);
       });
-    }).catch(err => {
-      console.error("Neizdevās ielādēt grupas:", err);
-    });
 
-    document.getElementById('requirementForm').addEventListener('submit', async function (event) {
-      event.preventDefault();
-      const form = event.target;
+      renderTaxonomyList('taxonomy-list');
+
+    }).catch(err => alert("Kļūda ielādējot datus: " + err.message));
+
+    document.getElementById('mainForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const form = e.target;
+      const reqId = form.ID.value.trim();
 
       const requirement = {
-        ID:       form.ID.value.trim(),
-        Kods:     form.Kods.value.trim() || form.ID.value.trim(),
+        ID:       reqId,
+        Kods:     form.Kods.value.trim() || reqId,
         GrupasID: form.GrupasID.value,
         Apraksts: form.Apraksts.value.trim()
       };
 
+      const selectedTax = getChecked('taxonomy');
+
       try {
         await createRequirement(requirement);
+        if (selectedTax.length > 0) {
+          await setRequirementTaxonomyIds(reqId, new Set(selectedTax));
+        }
         window.location.href = '../Home/index.html';
-      } catch (error) {
-        window.alert(error.message);
-      }
+      } catch (err) { window.alert(err.message); }
     });
   </script>
 </body>

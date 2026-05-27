@@ -11,28 +11,7 @@
   <script src="../../js/services/papersService.js"></script>
   <script src="../../js/services/requirementsService.js"></script>
   <script src="../../js/services/methodsService.js"></script>
-  <style>
-    .link-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 4px 6px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 0.85rem;
-    }
-    .link-item:hover { background: var(--bs-light); }
-    .link-item input[type="checkbox"] { margin-top: 3px; flex-shrink: 0; }
-    .link-item.checked { background: #d1e7ff; }
-    .req-group-header {
-      font-weight: 600;
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      color: #6c757d;
-      padding: 6px 6px 2px;
-    }
-    .panel-scroll { max-height: 340px; overflow-y: auto; }
-  </style>
+  <script src="../../js/linkPanels.js"></script>
 </head>
 <body class="container-fluid py-4">
 
@@ -44,34 +23,27 @@
     <a href="../Home/index.html" class="btn btn-outline-secondary">Atpakaļ</a>
   </div>
 
-  <form id="taxonomyForm" class="row g-3">
+  <form id="mainForm" class="row g-3">
 
-    <!-- Pamata lauki -->
-    <div class="col-12 col-md-3">
-      <label class="form-label">ID</label>
+    <div class="col-12 col-md-6">
+      <label class="form-label fw-semibold">ID</label>
       <input type="text" class="form-control" name="ID" placeholder="BM1" required>
     </div>
 
-    <div class="col-12 col-md-3">
-      <label class="form-label">Kods</label>
-      <input type="text" class="form-control" name="Kods" placeholder="BM1">
-      <div class="form-text">Atstāj tukšu, ja sakrīt ar ID.</div>
-    </div>
-
     <div class="col-12 col-md-6">
-      <label class="form-label">Nosaukums</label>
+      <label class="form-label fw-semibold">Nosaukums</label>
       <input type="text" class="form-control" name="Nosaukums" placeholder="Base Model 1" required>
     </div>
 
     <div class="col-12 col-md-6">
-      <label class="form-label">Vecāks (Parent)</label>
-      <select class="form-select" name="ParentID" id="taxParent">
-        <option value="">— Nav vecāka (saknes elements) —</option>
+      <label class="form-label fw-semibold">Vecāks (Parent)</label>
+      <select class="form-select" name="ParentID" id="parentSelect">
+        <option value="">— Nav vecāka —</option>
       </select>
     </div>
 
     <div class="col-12 col-md-6">
-      <label class="form-label">Apraksts</label>
+      <label class="form-label fw-semibold">Apraksts</label>
       <textarea class="form-control" name="Apraksts" rows="2"></textarea>
     </div>
 
@@ -80,7 +52,6 @@
       <h5 class="mb-3">Saites</h5>
       <div class="row gx-2">
 
-        <!-- Requirements -->
         <div class="col-lg-4 col-md-6 mb-3">
           <div class="card h-100">
             <div class="card-header d-flex align-items-center justify-content-between py-2">
@@ -90,13 +61,10 @@
                 <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('requirements')">Notīrīt</button>
               </div>
             </div>
-            <div class="card-body p-1 panel-scroll">
-              <div id="requirements-list"></div>
-            </div>
+            <div class="card-body p-1 panel-scroll"><div id="requirements-list"></div></div>
           </div>
         </div>
 
-        <!-- Papers -->
         <div class="col-lg-4 col-md-6 mb-3">
           <div class="card h-100">
             <div class="card-header d-flex align-items-center justify-content-between py-2">
@@ -106,13 +74,10 @@
                 <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('papers')">Notīrīt</button>
               </div>
             </div>
-            <div class="card-body p-1 panel-scroll">
-              <div id="papers-list"></div>
-            </div>
+            <div class="card-body p-1 panel-scroll"><div id="papers-list"></div></div>
           </div>
         </div>
 
-        <!-- Methods -->
         <div class="col-lg-4 col-md-6 mb-3">
           <div class="card h-100">
             <div class="card-header d-flex align-items-center justify-content-between py-2">
@@ -122,9 +87,7 @@
                 <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('methods')">Notīrīt</button>
               </div>
             </div>
-            <div class="card-body p-1 panel-scroll">
-              <div id="methods-list"></div>
-            </div>
+            <div class="card-body p-1 panel-scroll"><div id="methods-list"></div></div>
           </div>
         </div>
 
@@ -132,59 +95,17 @@
     </div>
 
     <div class="col-12 d-flex gap-2">
-      <button type="submit" class="btn btn-primary">Saglabāt</button>
+      <button type="submit" class="btn btn-primary px-4">Saglabāt</button>
       <a href="../Home/index.html" class="btn btn-outline-secondary">Atcelt</a>
     </div>
   </form>
 
   <script>
-    // ── Palīgfunkcijas checkbox paneļiem ──────────────────────────────────────
-    function makeCheckbox(panelId, id, labelHtml) {
-      const div = document.createElement('div');
-      div.className = 'link-item';
-      div.dataset.panel = panelId;
-      div.innerHTML = `
-        <input type="checkbox" class="form-check-input link-check" id="chk-${panelId}-${id}" value="${id}">
-        <label for="chk-${panelId}-${id}" style="cursor:pointer">${labelHtml}</label>
-      `;
-      div.addEventListener('click', function (e) {
-        if (e.target.tagName !== 'INPUT') {
-          const chk = div.querySelector('input');
-          chk.checked = !chk.checked;
-        }
-        div.classList.toggle('checked', div.querySelector('input').checked);
-      });
-      div.querySelector('input').addEventListener('change', function () {
-        div.classList.toggle('checked', this.checked);
-      });
-      return div;
-    }
-
-    function getChecked(panelId) {
-      return [...document.querySelectorAll(`[data-panel="${panelId}"] input.link-check:checked`)]
-        .map(c => c.value);
-    }
-
-    function selectAll(panelId) {
-      document.querySelectorAll(`[data-panel="${panelId}"] input.link-check`).forEach(c => {
-        c.checked = true;
-        c.closest('.link-item').classList.add('checked');
-      });
-    }
-
-    function clearAll(panelId) {
-      document.querySelectorAll(`[data-panel="${panelId}"] input.link-check`).forEach(c => {
-        c.checked = false;
-        c.closest('.link-item').classList.remove('checked');
-      });
-    }
-
-    // ── Ielāde ────────────────────────────────────────────────────────────────
     initData().then(() => {
       const params = Object.fromEntries(new URLSearchParams(window.location.search));
 
       // Parent dropdown
-      const select = document.getElementById('taxParent');
+      const select = document.getElementById('parentSelect');
       getAllTaxonomy().forEach(t => {
         const opt = document.createElement('option');
         opt.value = t.ID;
@@ -193,91 +114,48 @@
         select.appendChild(opt);
       });
 
-      // Requirements saraksts — grupēts
-      const reqList = document.getElementById('requirements-list');
-      const groups = {};
-      getAllRequirements().forEach(r => {
-        const g = getGroupName(r.GrupasID) || r.ID.split('-')[0];
-        if (!groups[g]) groups[g] = [];
-        groups[g].push(r);
-      });
-      Object.entries(groups).forEach(([groupName, reqs]) => {
-        const header = document.createElement('div');
-        header.className = 'req-group-header';
-        header.textContent = groupName;
-        reqList.appendChild(header);
-        reqs.forEach(r => {
-          reqList.appendChild(makeCheckbox('requirements', r.ID,
-            `<strong>${r.Kods}</strong> <span class="text-muted">${r.Apraksts}</span>`));
-        });
-      });
+      renderRequirementsList('requirements-list');
+      renderPapersList('papers-list');
+      renderMethodsList('methods-list');
 
-      // Papers saraksts
-      const paperList = document.getElementById('papers-list');
-      getAllPapers().forEach(p => {
-        const autori = Array.isArray(p.Autori) ? p.Autori.join(', ') : (p.Autori || '');
-        paperList.appendChild(makeCheckbox('papers', p.ID,
-          `<span><small class="text-muted">${autori}</small><br><strong>${p.Nosaukums}</strong> <small>(${p.Gads})</small></span>`));
-      });
+    }).catch(err => alert("Kļūda ielādējot datus: " + err.message));
 
-      // Methods saraksts
-      const methodList = document.getElementById('methods-list');
-      getAllMethods().forEach(m => {
-        methodList.appendChild(makeCheckbox('methods', m.ID,
-          `<strong>${m.ID}</strong> ${m.Nosaukums}`));
-      });
-
-    }).catch(err => {
-      console.error("Neizdevās ielādēt datus:", err);
-      alert("Kļūda ielādējot datus: " + err.message);
-    });
-
-    // ── Saglabāšana ───────────────────────────────────────────────────────────
-    document.getElementById('taxonomyForm').addEventListener('submit', async function (event) {
-      event.preventDefault();
-      const form = event.target;
-
+    document.getElementById('mainForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const form = e.target;
       const item = {
         ID:        form.ID.value.trim(),
-        Kods:      form.Kods.value.trim() || form.ID.value.trim(),
         Nosaukums: form.Nosaukums.value.trim(),
         Apraksts:  form.Apraksts.value.trim(),
         ParentID:  form.ParentID.value || null
       };
 
-      const selectedPapers  = getChecked('papers');
+      const selectedPapers = getChecked('papers');
       const selectedMethods = getChecked('methods');
-      const selectedReqs    = getChecked('requirements');
+      const selectedReqs   = getChecked('requirements');
 
       try {
         await createTaxonomyItem(item);
 
-        // Pievieno paper_tax saites (paperi + metodes)
-        const allPaperTax = [...selectedPapers, ...selectedMethods];
-        for (const paperId of allPaperTax) {
-          const current = getPaperTaxonomyIds(paperId);
-          current.add(item.ID);
-          await setPaperTaxonomyIds(paperId, current);
+        for (const paperId of selectedPapers) {
+          const cur = getPaperTaxonomyIds(paperId);
+          cur.add(item.ID);
+          await setPaperTaxonomyIds(paperId, cur);
         }
-
-        // Pievieno req_tax saites
+        for (const methodId of selectedMethods) {
+          const cur = getMethodTaxonomyIds(methodId);
+          cur.add(item.ID);
+          await setMethodTaxonomyIds(methodId, cur);
+        }
         for (const reqId of selectedReqs) {
-          await setRequirementTaxonomyIds(reqId, new Set([
-            ...getReqTaxIds(reqId),
-            item.ID
-          ]));
+          const cur = getReqTaxIds(reqId);
+          cur.add(item.ID);
+          await setRequirementTaxonomyIds(reqId, cur);
         }
 
         window.location.href = '../Home/index.html';
-      } catch (error) {
-        window.alert(error.message);
-      }
+      } catch (err) { window.alert(err.message); }
     });
-
-    // Iegūst esošos req_tax ID dotajai prasībai no keša
-    function getReqTaxIds(reqId) {
-      return new Set(REQ_TAX.filter(r => r.ReqID === reqId).map(r => r.TaxID));
-    }
   </script>
 </body>
 </html>
