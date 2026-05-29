@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="lv">
 <head>
   <meta charset="utf-8">
@@ -36,7 +36,7 @@
 
     <div class="col-12 col-md-6">
       <label class="form-label fw-semibold">Grupa</label>
-      <select class="form-select" name="GrupasID" id="groupSelect" required>
+      <select class="form-select" name="GrupasID" id="groupSelect">
         <option value="" disabled>Izvēlies grupu...</option>
       </select>
     </div>
@@ -85,6 +85,13 @@
       document.getElementById('fieldApraksts').value = req.Apraksts || '';
 
       const select = document.getElementById('groupSelect');
+      // "No group" opcija
+      const noGroupOpt = document.createElement('option');
+      noGroupOpt.value = '__no_group__';
+      noGroupOpt.textContent = 'No group';
+      if (!req.GrupasID) noGroupOpt.selected = true;
+      select.appendChild(noGroupOpt);
+
       getAllGroups().forEach(g => {
         const opt = document.createElement('option');
         opt.value = g.ID;
@@ -103,9 +110,10 @@
       const form = e.target;
       const id = form.ID.value.trim();
 
+      const grupasVal = form.GrupasID.value;
       const updates = {
         Kods:     form.Kods.value.trim() || id,
-        GrupasID: form.GrupasID.value,
+        GrupasID: (grupasVal === '__no_group__') ? null : grupasVal,
         Apraksts: form.Apraksts.value.trim()
       };
 

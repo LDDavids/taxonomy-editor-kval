@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <title>Create Group</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../../style.css">
+  <script src="../../js/dataService.js"></script>
+  <script src="../../js/services/groupService.js"></script>
+  <script src="../../js/linkPanels.js"></script>
+</head>
+<body class="container-fluid py-4">
+
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h1 class="h4 mb-0">Create Group</h1>
+      <p class="text-muted mb-0">Pievieno jaunu grupus.</p>
+    </div>
+    <a href="../Home/index.html" class="btn btn-outline-secondary">Atpakaļ</a>
+  </div>
+
+  <form id="mainForm" class="row g-3">
+
+    <div class="col-12 col-md-6">
+      <label class="form-label fw-semibold">ID</label>
+      <input type="text" class="form-control" name="ID" placeholder="GRP-1" required>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <label class="form-label fw-semibold">Nosaukums</label>
+      <input type="text" class="form-control" name="Nosaukums" placeholder="General" required>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <label class="form-label fw-semibold">Apraksts</label>
+      <textarea class="form-control" name="Apraksts" rows="2"></textarea>
+    </div>
+
+    <div class="col-12 d-flex gap-2">
+      <button type="submit" class="btn btn-primary px-4">Saglabāt</button>
+      <a href="../Home/index.html" class="btn btn-outline-secondary">Atcelt</a>
+    </div>
+  </form>
+
+  <script>
+    initData().then(() => {
+      const params = Object.fromEntries(new URLSearchParams(window.location.search));
+
+      const select = document.getElementById('parentSelect');
+      getAllGroups().forEach(g => {
+        const opt = document.createElement('option');
+        opt.value = g.ID;
+        opt.textContent = `${g.ID} — ${g.Nosaukums}`;
+      });
+
+    }).catch(err => alert("Kļūda ielādējot datus: " + err.message));
+
+    document.getElementById('mainForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const form = e.target;
+      const groupId = form.ID.value.trim();
+
+      const group = {
+        ID:        groupId,
+        Nosaukums: form.Nosaukums.value.trim(),
+        Apraksts:  form.Apraksts.value.trim(),
+      };
+
+      try {
+        await createGroup(group);
+
+        window.location.href = '../Home/index.html';
+      } catch (err) { window.alert(err.message); }
+    });
+  </script>
+</body>
+</html>

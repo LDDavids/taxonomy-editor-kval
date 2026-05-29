@@ -1,3 +1,9 @@
+/*
+* index.js – Express serveris ar MongoDB datubāzes savienojumu.
+* Nodrošina REST API CRUD operācijas priekš taxonomy, methods, papers, groups un requirements kolekcijām.
+* Iekļauj kaskādes dzēšanu saistītajiem ierakstiem (piemēram, dzēšot taxonomy, tiek dzēsti arī paper_tax un method_tax ieraksti).
+*/
+
 const express = require('express');
 const cors = require('cors');
 const { MongoClient } = require('mongodb');
@@ -19,21 +25,22 @@ async function start() {
   const db = client.db('Test1');  
 
   const col = {
-  taxonomy:    db.collection('taxonomy'),
-  methods:     db.collection('methods'),
-  papers:      db.collection('papers'),
-  groups:      db.collection('groups'),
-  requirements: db.collection('requirements'),
-  paperTax:    db.collection('paper_tax'),    
-  methodTax:   db.collection('method_tax'),   
-  reqTax:      db.collection('req_tax'), 
-  paperMethod:  db.collection('paper_method')  
+    taxonomy:     db.collection('taxonomy'),
+    methods:      db.collection('methods'),
+    papers:       db.collection('papers'),
+    groups:       db.collection('groups'),
+    requirements: db.collection('requirements'),
+    paperTax:     db.collection('paper_tax'),
+    paperMethod:  db.collection('paper_method'),
+    methodTax:    db.collection('method_tax'),
+    reqTax:       db.collection('req_tax'),
   };
 
-  // ── GET ALL (bulk load for frontend cache) ────────────────────────────────
+  // ── GET ALL ────────────────────────────────────────────────────────────────
   app.get('/api/data', async (req, res) => {
     try {
-      const [taxonomy, methods, papers, groups, requirements, paperTax, methodTax, reqTax, paperMethod] =
+      const [taxonomy, methods, papers, groups, requirements,
+             paperTax, paperMethod, methodTax, reqTax] =
         await Promise.all([
           col.taxonomy.find({}, { projection: { _id: 0 } }).toArray(),
           col.methods.find({}, { projection: { _id: 0 } }).toArray(),
@@ -41,11 +48,12 @@ async function start() {
           col.groups.find({}, { projection: { _id: 0 } }).toArray(),
           col.requirements.find({}, { projection: { _id: 0 } }).toArray(),
           col.paperTax.find({}, { projection: { _id: 0 } }).toArray(),
+          col.paperMethod.find({}, { projection: { _id: 0 } }).toArray(),
           col.methodTax.find({}, { projection: { _id: 0 } }).toArray(),
           col.reqTax.find({}, { projection: { _id: 0 } }).toArray(),
-          col.paperMethod.find({}, { projection: { _id: 0 } }).toArray(),
         ]);
-      res.json({ taxonomy, methods, papers, groups, requirements, paperTax, methodTax, reqTax, paperMethod });
+      res.json({ taxonomy, methods, papers, groups, requirements,
+                 paperTax, paperMethod, methodTax, reqTax });
     } catch (err) {
       console.error("Error fetching data:", err);
       res.status(500).json({ error: err.message });
@@ -89,6 +97,7 @@ async function start() {
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
+  // Taxonomy delete: kaskāde uz bērniem + paper_tax + method_tax + req_tax
   app.delete('/api/taxonomy/:id', async (req, res) => {
     try {
       const all = await col.taxonomy.find({}, { projection: { _id: 0 } }).toArray();
@@ -99,11 +108,12 @@ async function start() {
       }
       collect(req.params.id);
       const ids = [...toRemove];
+
       const { deletedCount } = await col.taxonomy.deleteMany({ ID: { $in: ids } });
       if (deletedCount === 0) return res.status(404).json({ error: "Taxonomy item not found" });
       await col.paperTax.deleteMany({ TaxID: { $in: ids } });
-      await col.reqTax.deleteMany({ TaxID: { $in: ids } });
       await col.methodTax.deleteMany({ TaxID: { $in: ids } });
+      await col.reqTax.deleteMany({ TaxID: { $in: ids } });
       res.json({ success: true, removed: ids });
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
@@ -145,6 +155,7 @@ async function start() {
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
+  // Methods delete: kaskāde uz bērniem + method_tax + paper_method
   app.delete('/api/methods/:id', async (req, res) => {
     try {
       const all = await col.methods.find({}, { projection: { _id: 0 } }).toArray();
@@ -155,6 +166,7 @@ async function start() {
       }
       collect(req.params.id);
       const ids = [...toRemove];
+
       const { deletedCount } = await col.methods.deleteMany({ ID: { $in: ids } });
       if (deletedCount === 0) return res.status(404).json({ error: "Method not found" });
       await col.methodTax.deleteMany({ MethodID: { $in: ids } });
@@ -203,6 +215,7 @@ async function start() {
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
+  // Papers delete: kaskāde uz paper_tax + paper_method
   app.delete('/api/papers/:id', async (req, res) => {
     try {
       const { id } = req.params;
@@ -219,7 +232,15 @@ async function start() {
     try { res.json(await col.groups.find({}, { projection: { _id: 0 } }).toArray()); }
     catch (err) { res.status(500).json({ error: err.message }); }
   });
- 
+
+  app.get('/api/groups/:id', async (req, res) => {
+    try {
+      const group = await col.groups.findOne({ ID: req.params.id }, { projection: { _id: 0 } });
+      if (!group) return res.status(404).json({ error: "Group not found" });
+      res.json(group);
+    } catch (err) { res.status(500).json({ error: err.message }); }
+  });
+
   app.post('/api/groups', async (req, res) => {
     try {
       const group = req.body;
@@ -243,12 +264,37 @@ async function start() {
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
+  // Groups delete: pārceļ requirements uz "no group" (GrupasID = null)
   app.delete('/api/groups/:id', async (req, res) => {
     try {
-      const { deletedCount } = await col.groups.deleteOne({ ID: req.params.id });
-      if (deletedCount === 0) return res.status(404).json({ error: "Group not found" });
-      res.json({ success: true });
-    } catch (err) { res.status(500).json({ error: err.message }); }
+      const { id } = req.params;
+
+      // 1. Pārbaudām, vai grupa eksistē
+      const group = await col.groups.findOne({ ID: id }, { projection: { _id: 0 } });
+
+      if (!group) {
+        return res.status(404).json({ error: "Group not found" });
+      }
+
+      // 2. Pārceļam visus requirements no šīs grupas uz "no group" (GrupasID = null)
+      const updateResult = await col.requirements.updateMany(
+        { GrupasID: id },
+        { $set: { GrupasID: null } }
+      );
+
+      // 3. Dzēšam grupu
+      await col.groups.deleteOne({ ID: id });
+
+      res.json({
+        success: true,
+        deletedGroup: id,
+        movedRequirements: updateResult.modifiedCount
+      });
+
+    } catch (err) {
+      console.error("Error deleting group:", err);
+      res.status(500).json({ error: err.message });
+    }
   });
 
   // ── REQUIREMENTS ──────────────────────────────────────────────────────────
@@ -288,6 +334,7 @@ async function start() {
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
+  // Requirements delete: kaskāde uz req_tax
   app.delete('/api/requirements/:id', async (req, res) => {
     try {
       const { id } = req.params;

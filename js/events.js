@@ -27,43 +27,41 @@ $(function () {
   $(document).on("click", ".item-action", function (event) {
     event.stopPropagation();
     if (editMode !== "enable") return;
-
+ 
     const action = $(this).data("action");
     const type   = $(this).data("type");
     const id     = $(this).data("id");
     if (!action || !type || !id) return;
-
+ 
     if (action === "add-child" || action === "edit") {
       navigateToView(type, action, id);
       return;
     }
-
+ 
     if (action === "delete") {
-      if (!window.confirm(`Dzēst ${id}${type === "taxonomy" || type === "method" ? " un visus tā pēcnācējus" : ""}?`)) return;
-
-      let deleteFn;
-      let clearSet;
-
-      // Nosaka, kuru dzēšanas funkciju un atlases kopu izmantot, pamatojoties uz tipu
-      if (type === "method") {
-        deleteFn = deleteMethod;
-        clearSet = selected.methods;
-      } else if (type === "taxonomy") {
-        deleteFn = deleteTaxonomyItem;
-        clearSet = selected.taxonomy;
-      } else if (type === "paper") {
-        deleteFn = deletePaper;
-        clearSet = selected.papers;
-      } else if (type === "requirement") {
-        deleteFn = deleteRequirement;
-        clearSet = selected.requirements;
-      }
-
+      const labels = {
+        taxonomy:    "taxonomy elementu un visus tā pēcnācējus",
+        method:      "metodi un visus tās pēcnācējus",
+        paper:       "rakstu",
+        requirement: "prasību",
+        group:       "grupu (prasības netiek dzēstas)"
+      };
+      if (!window.confirm(`Dzēst ${labels[type] || id} '${id}'?`)) return;
+ 
+      const actions = {
+        method:      { fn: deleteMethod,       clear: selected.methods },
+        taxonomy:    { fn: deleteTaxonomyItem, clear: selected.taxonomy },
+        paper:       { fn: deletePaper,        clear: selected.papers },
+        requirement: { fn: deleteRequirement,  clear: selected.requirements },
+        group:       { fn: deleteGroup,        clear: null }
+      };
+ 
+      const { fn: deleteFn, clear: clearSet } = actions[type] || {};
       if (!deleteFn) return;
-
+ 
       deleteFn(id)
         .then(() => {
-          clearSet.clear();
+          if (clearSet) clearSet.clear();
           updateView();
         })
         .catch(err => {
@@ -122,7 +120,8 @@ function getViewDirectory(type) {
     taxonomy:    "Taxonomy",
     requirement: "Requirements",
     paper:       "Papers",
-    method:      "Methods"
+    method:      "Methods",
+    group:       "Groups"
   };
   return map[type] || null;
 }

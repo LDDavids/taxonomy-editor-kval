@@ -1,7 +1,5 @@
 /**
  * requirementsService.js — Requirements CRUD un Req_Tax saišu pārvaldība.
- * Lasīšana — no globālā keša (REQUIREMENTS / REQ_TAX / GROUPS).
- * Rakstīšana — caur API, pēc tam refreshCache().
  */
 
 function getAllRequirements() {

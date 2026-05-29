@@ -1,4 +1,4 @@
-﻿/**
+/**
  * renderers.js — DOM renderēšanas funkcijas.
  */
 
@@ -64,25 +64,65 @@ function renderItemActions(type, id, canAddChild) {
   return `<span class="item-actions">${buttons}</span>`;
 }
 
+function renderGroupActions(groupId) {
+  if (editMode !== "enable") return "";
+  return `
+    <span class="item-actions">
+      <button type="button" class="item-action" data-action="edit" data-type="group" data-id="${groupId}" title="Edit group">
+        <img src="../../icons/edit.svg" alt="Edit" class="edit-icon">
+      </button>
+      <button type="button" class="item-action" data-action="delete" data-type="group" data-id="${groupId}" title="Delete group">
+        <img src="../../icons/cross.svg" alt="Delete" class="delete-icon">
+      </button>
+    </span>`;
+}
+
 function renderRequirements(activeReqIds, isSourcePanel) {
   const container   = $("#requirements");
   container.empty();
   const requirements = getAllRequirements();
   const reqTaxLinks  = getAllRequirementTaxonomyLinks();
   const hasSel       = activeReqIds !== null;
+  const allGroups    = getAllGroups();
 
+  // Grupējam prasības pēc grupas nosaukuma
   const groups = {};
+  const NO_GROUP_KEY = "__no_group__";
+
   requirements.forEach(r => {
-    const groupName = getGroupName(r.GrupasID) || getReqPrefix(r.ID);
-    if (!groups[groupName]) groups[groupName] = [];
-    groups[groupName].push(r);
+    const groupObj = r.GrupasID ? allGroups.find(g => g.ID === r.GrupasID) : null;
+    if (groupObj) {
+      const groupName = groupObj.Nosaukums;
+      if (!groups[groupName]) groups[groupName] = [];
+      groups[groupName].push(r);
+    } else {
+      // Prasības bez grupas vai ar neeksistējošu grupu
+      if (!groups[NO_GROUP_KEY]) groups[NO_GROUP_KEY] = [];
+      groups[NO_GROUP_KEY].push(r);
+    }
   });
 
-  Object.entries(groups).forEach(([groupName, reqs]) => {
+  // Grupas bez prasībām arī jārāda (ja ir grupas bez requirements)
+  allGroups.forEach(g => {
+    if (!groups[g.Nosaukums]) groups[g.Nosaukums] = [];
+  });
+
+  // Renderējam grupas ar nosaukumiem (izņemot "no group")
+  Object.entries(groups).forEach(([groupKey, reqs]) => {
+    if (groupKey === NO_GROUP_KEY) return; // renderēs beigās
+
     const groupHasActive = hasSel && reqs.some(r => activeReqIds.has(r.ID));
     if (!isSourcePanel && displayMode === "filter" && hasSel && !groupHasActive) return;
 
-    container.append(`<div class="req-group-header">${groupName}</div>`);
+    const groupObj = allGroups.find(g => g.Nosaukums === groupKey);
+    const groupId  = groupObj ? groupObj.ID : null;
+
+    container.append(`
+      <div class="req-group-header d-flex align-items-center justify-content-between">
+        <span>${groupKey}</span>
+        ${groupId ? renderGroupActions(groupId) : ""}
+      </div>
+    `);
 
     reqs.forEach(r => {
       const isActive     = hasSel ? activeReqIds.has(r.ID) : selected.requirements.has(r.ID);
@@ -100,6 +140,35 @@ function renderRequirements(activeReqIds, isSourcePanel) {
       `);
     });
   });
+
+  // Renderējam "No group" beigās, ja ir ungrupētas prasības
+  const noGroupReqs = groups[NO_GROUP_KEY] || [];
+  if (noGroupReqs.length > 0) {
+    const groupHasActive = hasSel && noGroupReqs.some(r => activeReqIds.has(r.ID));
+    if (isSourcePanel || displayMode !== "filter" || !hasSel || groupHasActive) {
+      container.append(`
+        <div class="req-group-header d-flex align-items-center justify-content-between" style="opacity: 0.7; font-style: italic;">
+          <span>No group</span>
+        </div>
+      `);
+
+      noGroupReqs.forEach(r => {
+        const isActive     = hasSel ? activeReqIds.has(r.ID) : selected.requirements.has(r.ID);
+        const isWithoutTax = reqTaxLinks.some(rt => rt.ReqID === r.ID) ? "" : "withouttax";
+        if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive) return;
+
+        const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive) ? "dimmed" : "";
+        const activeClass = isActive ? "active" : "";
+
+        container.append(`
+          <div class="requirement-item ${activeClass} ${dimmedClass} ${isWithoutTax}" data-id="${r.ID}">
+            <span class="item-label"><strong>${r.Kods}</strong> <small>${r.Apraksts}</small></span>
+            ${renderItemActions("requirement", r.ID, false)}
+          </div>
+        `);
+      });
+    }
+  }
 }
 
 function renderTaxonomy(activeElements, isSourcePanel) {

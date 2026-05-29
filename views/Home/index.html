@@ -14,6 +14,7 @@
   <script src="../../js/services/methodsService.js"></script>
   <script src="../../js/services/papersService.js"></script>
   <script src="../../js/services/requirementsService.js"></script>
+  <script src="../../js/services/groupService.js"></script>
   <script src="../../js/filters.js"></script>
   <script src="../../js/renderers.js"></script>
   <script src="../../js/controllers.js"></script>
@@ -60,7 +61,10 @@
     <div class="card h-100">
       <div class="card-header d-flex align-items-center justify-content-between">
         <h4 class="card-title mb-0">Requirements</h4>
-        <a href="../Requirements/create.html" class="btn btn-sm btn-outline-primary edit-only-btn">Add</a>
+        <div class="d-flex gap-1">
+          <a href="../Requirements/create.html" class="btn btn-sm btn-outline-primary edit-only-btn">Add</a>
+          <a href="../Groups/create.html" class="btn btn-sm btn-outline-secondary edit-only-btn">+ Group</a>
+        </div>
       </div>
       <div class="card-body overflow-auto p-1">
         <div id="requirements"></div>
@@ -122,12 +126,9 @@
     initData()
       .then(() => {
         $("#loadingIndicator").hide();
-
-        // Sinhronizē visus režīmus ar pārlūka saglabāto radio stāvokli
-        filterMode  = $("#filterMode input[name='mode']:checked").val()     || filterMode;
-        displayMode = $("#displayMode input[name='display']:checked").val()  || displayMode;
-        editMode    = $("#editMode input[name='edit']:checked").val()        || editMode;
-
+        filterMode  = $("#filterMode input[name='mode']:checked").val()    || filterMode;
+        displayMode = $("#displayMode input[name='display']:checked").val() || displayMode;
+        editMode    = $("#editMode input[name='edit']:checked").val()       || editMode;
         syncEditModeButtons();
         updateView();
       })
