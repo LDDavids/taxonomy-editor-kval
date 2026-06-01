@@ -37,6 +37,11 @@
       <textarea class="form-control" name="Apraksts" rows="2"></textarea>
     </div>
 
+    <div class="col-12 col-md-6">
+      <label class="form-label fw-semibold">Bērnu kodu prefikss</label>
+      <input type="text" class="form-control" name="BernuKodaPrefikss" placeholder="VS-">
+    </div>
+
     <div class="col-12 d-flex gap-2">
       <button type="submit" class="btn btn-primary px-4">Saglabāt</button>
       <a href="../Home/index.html" class="btn btn-outline-secondary">Atcelt</a>
@@ -54,6 +59,7 @@
         Kods:      form.Kods.value.trim(),
         Nosaukums: form.Nosaukums.value.trim(),
         Apraksts:  form.Apraksts.value.trim(),
+        BernuKodaPrefikss: form.BernuKodaPrefikss.value.trim()
       };
 
       try {

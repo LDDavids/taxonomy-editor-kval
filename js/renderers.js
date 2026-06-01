@@ -68,6 +68,9 @@ function renderGroupActions(groupId) {
   if (editMode !== "enable") return "";
   return `
     <span class="item-actions">
+      <button type="button" class="item-action" data-action="add-requirement" data-type="group" data-id="${groupId}" title="Add requirement">
+        <img src="../../icons/plus.svg" alt="Add" class="add-icon">
+      </button>
       <button type="button" class="item-action" data-action="edit" data-type="group" data-id="${groupId}" title="Edit group">
         <img src="../../icons/edit.svg" alt="Edit" class="edit-icon">
       </button>
@@ -201,7 +204,6 @@ function renderPapers(activePaperIds, isSourcePanel) {
       <div class="paper-item ${activeClass} ${dimmedClass}" data-id="${p.ID}">
         <span class="item-label">
           <small>${autori}</small>
-          <small>${p.Kods}</small>
           <a ${url}><strong>${p.Nosaukums}</strong></a>
           <small>(${p.Gads})</small>
         </span>

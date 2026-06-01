@@ -32,7 +32,12 @@ $(function () {
     const type   = $(this).data("type");
     const id     = $(this).data("id");
     if (!action || !type || !id) return;
- 
+
+    if (action === "add-requirement") {
+      window.location.href = `../Requirements/create.html?groupId=${encodeURIComponent(id)}`;
+      return;
+    }
+
     if (action === "add-child" || action === "edit") {
       navigateToView(type, action, id);
       return;

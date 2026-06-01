@@ -23,14 +23,13 @@ function makeCheckbox(panelId, id, labelHtml, isChecked = false, level = 0, item
     </label>
   `;
 
-  // Globālais klikšķu apstrādātājs visam rindas konteineram
+  // Klikšķis jebkur rindā pārslēdz checkbox; input pats apstrādā savu klikšķi.
   div.addEventListener('click', function (e) {
-    // Novēršam dubulto klikšķi, ja trāpīts uz input, label vai label iekšējā teksta (span/strong)
-    if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'LABEL' && e.target.parentElement.tagName !== 'LABEL') {
-      const chk = div.querySelector('input');
-      chk.checked = !chk.checked;
-      chk.dispatchEvent(new Event('change'));
-    }
+    if (e.target.tagName === 'INPUT') return;
+    e.preventDefault();
+    const chk = div.querySelector('input');
+    chk.checked = !chk.checked;
+    chk.dispatchEvent(new Event('change'));
   });
 
   // Stāvokļa vizuāla pārslēgšana, kad checkbox mainās

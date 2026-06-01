@@ -10,6 +10,7 @@
   <script src="../../js/services/methodsService.js"></script>
   <script src="../../js/services/taxonomyService.js"></script>
   <script src="../../js/services/papersService.js"></script>
+  <script src="../../js/codeSuggestions.js"></script>
   <script src="../../js/linkPanels.js"></script>
 </head>
 <body class="container-fluid py-4">
@@ -45,6 +46,11 @@
     <div class="col-12 col-md-6">
       <label class="form-label fw-semibold">Apraksts</label>
       <textarea class="form-control" name="Apraksts" rows="2"></textarea>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <label class="form-label fw-semibold">Bērnu kodu prefikss</label>
+      <input type="text" class="form-control" name="BernuKodaPrefikss" placeholder="SM2">
     </div>
 
     <div class="col-12 mt-2">
@@ -91,6 +97,11 @@
       const params = Object.fromEntries(new URLSearchParams(window.location.search));
 
       const select = document.getElementById('parentSelect');
+      const codeInput = document.querySelector('[name="Kods"]');
+      const updateCodeSuggestion = bindAutoCode(codeInput, () =>
+        suggestChildCode(getAllMethods(), select.value || null)
+      );
+
       getAllMethods().forEach(m => {
         const opt = document.createElement('option');
         opt.value = m.ID;
@@ -98,6 +109,8 @@
         if (params.parentId === m.ID) opt.selected = true;
         select.appendChild(opt);
       });
+      select.addEventListener('change', () => updateCodeSuggestion(true));
+      updateCodeSuggestion(true);
 
       renderTaxonomyList('taxonomy-list');
       renderPapersList('papers-list');
@@ -112,7 +125,8 @@
         Kods:      form.Kods.value.trim(),
         Nosaukums: form.Nosaukums.value.trim(),
         Apraksts:  form.Apraksts.value.trim(),
-        ParentID:  form.ParentID.value || null
+        ParentID:  form.ParentID.value || null,
+        BernuKodaPrefikss: form.BernuKodaPrefikss.value.trim()
       };
 
       const selectedTax    = getChecked('taxonomy');

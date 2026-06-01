@@ -10,6 +10,7 @@
   <script src="../../js/services/requirementsService.js"></script>
   <script src="../../js/services/taxonomyService.js"></script>
   <script src="../../js/services/papersService.js"></script>
+  <script src="../../js/codeSuggestions.js"></script>
   <script src="../../js/linkPanels.js"></script>
 </head>
 <body class="container-fluid py-4">
@@ -83,14 +84,23 @@
 
   <script>
     initData().then(() => {
+      const params = Object.fromEntries(new URLSearchParams(window.location.search));
       const select = document.getElementById('groupSelect');
-      select.innerHTML = '<option value="__no_group__" selected>No group</option>';
+      const codeInput = document.querySelector('[name="Kods"]');
+      const updateCodeSuggestion = bindAutoCode(codeInput, () =>
+        suggestRequirementCode(select.value)
+      );
+
+      select.innerHTML = `<option value="__no_group__" ${params.groupId ? '' : 'selected'}>No group</option>`;
       getAllGroups().forEach(g => {
         const opt = document.createElement('option');
         opt.value = g.ID;
         opt.textContent = g.Nosaukums;
+        if (params.groupId === g.ID) opt.selected = true;
         select.appendChild(opt);
       });
+      select.addEventListener('change', () => updateCodeSuggestion(true));
+      updateCodeSuggestion(true);
 
       renderTaxonomyList('taxonomy-list');
       renderPapersList('papers-list');
