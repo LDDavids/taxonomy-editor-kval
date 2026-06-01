@@ -23,8 +23,8 @@
   <form id="mainForm" class="row g-3">
 
     <div class="col-12 col-md-6">
-      <label class="form-label fw-semibold">ID</label>
-      <input type="text" class="form-control" name="ID" placeholder="GRP-1" required>
+      <label class="form-label fw-semibold">Kods</label>
+      <input type="text" class="form-control" name="Kods" placeholder="GRP-1" required>
     </div>
 
     <div class="col-12 col-md-6">
@@ -44,25 +44,14 @@
   </form>
 
   <script>
-    initData().then(() => {
-      const params = Object.fromEntries(new URLSearchParams(window.location.search));
-
-      const select = document.getElementById('parentSelect');
-      getAllGroups().forEach(g => {
-        const opt = document.createElement('option');
-        opt.value = g.ID;
-        opt.textContent = `${g.ID} — ${g.Nosaukums}`;
-      });
-
-    }).catch(err => alert("Kļūda ielādējot datus: " + err.message));
+    initData().catch(err => alert("Kļūda ielādējot datus: " + err.message));
 
     document.getElementById('mainForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       const form = e.target;
-      const groupId = form.ID.value.trim();
 
       const group = {
-        ID:        groupId,
+        Kods:      form.Kods.value.trim(),
         Nosaukums: form.Nosaukums.value.trim(),
         Apraksts:  form.Apraksts.value.trim(),
       };

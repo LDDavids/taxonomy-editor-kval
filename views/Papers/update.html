@@ -26,9 +26,8 @@
   <form id="mainForm" class="row g-3">
 
     <div class="col-12 col-md-4">
-      <label class="form-label fw-semibold">ID</label>
-      <input type="text" class="form-control bg-light" name="ID" id="fieldId" readonly>
-      <div class="form-text">Paper ID nevar mainīt.</div>
+      <label class="form-label fw-semibold">Kods</label>
+      <input type="text" class="form-control" name="Kods" id="fieldKods" required>
     </div>
 
     <div class="col-12 col-md-4">
@@ -128,7 +127,7 @@
       const paper = getPaperById(params.id);
       if (!paper) { window.alert(`Paper '${params.id}' nav atrasts.`); return; }
 
-      document.getElementById('fieldId').value        = paper.ID        || '';
+      document.getElementById('fieldKods').value      = paper.Kods      || '';
       document.getElementById('fieldNosaukums').value = paper.Nosaukums || '';
       document.getElementById('fieldURL').value       = paper.URL       || '';
       document.getElementById('fieldGads').value      = paper.Gads      || '';
@@ -150,12 +149,13 @@
     document.getElementById('mainForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       const form = e.target;
-      const id = form.ID.value.trim();
+      const id = params.id;
 
       const autori = [...document.querySelectorAll('.autors-input')]
         .map(i => i.value.trim()).filter(v => v !== '');
 
       const updates = {
+        Kods:      form.Kods.value.trim(),
         Nosaukums: form.Nosaukums.value.trim(),
         URL:       form.URL.value.trim() || null,
         Autori:    autori,

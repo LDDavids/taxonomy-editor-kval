@@ -6,7 +6,7 @@
 
 const express = require('express');
 const cors = require('cors');
-const { MongoClient } = require('mongodb');
+const { MongoClient, ObjectId } = require('mongodb');
 
 const app = express();
 const PORT = 3000;
@@ -16,6 +16,46 @@ app.use(express.json());
 
 const uri = "mongodb://localhost:27017";
 const client = new MongoClient(uri);
+
+function idQuery(id) {
+  return ObjectId.isValid(id) ? { _id: new ObjectId(id) } : { ID: id };
+}
+
+function toClient(doc) {
+  if (!doc) return null;
+  const { _id, ID: oldId, ...rest } = doc;
+  return {
+    ...rest,
+    ID: String(_id),
+    Kods: rest.Kods || oldId || ''
+  };
+}
+
+function buildLegacyIdMap(items) {
+  return new Map(items.map(item => [item._legacyId, item.ID]).filter(([oldId]) => oldId));
+}
+
+function translateId(value, map) {
+  if (value === null || value === undefined || value === '') return value;
+  return map.get(value) || String(value);
+}
+
+function translateLinks(links, fieldMaps) {
+  return links.map(link => {
+    const translated = { ...link };
+    delete translated._id;
+    Object.entries(fieldMaps).forEach(([field, map]) => {
+      translated[field] = translateId(link[field], map);
+    });
+    return translated;
+  });
+}
+
+function cleanWrite(body) {
+  const item = { ...body };
+  delete item.ID;
+  return item;
+}
 
 async function start() {
   await client.connect();
@@ -39,19 +79,52 @@ async function start() {
   // ── GET ALL ────────────────────────────────────────────────────────────────
   app.get('/api/data', async (req, res) => {
     try {
-      const [taxonomy, methods, papers, groups, requirements,
-             paperTax, paperMethod, paperReq, reqTax] =
+      const [taxonomyRaw, methodsRaw, papersRaw, groupsRaw, requirementsRaw,
+             paperTaxRaw, paperMethodRaw, paperReqRaw, reqTaxRaw] =
         await Promise.all([
-          col.taxonomy.find({}, { projection: { _id: 0 } }).toArray(),
-          col.methods.find({}, { projection: { _id: 0 } }).toArray(),
-          col.papers.find({}, { projection: { _id: 0 } }).toArray(),
-          col.groups.find({}, { projection: { _id: 0 } }).toArray(),
-          col.requirements.find({}, { projection: { _id: 0 } }).toArray(),
-          col.paperTax.find({}, { projection: { _id: 0 } }).toArray(),
-          col.paperMethod.find({}, { projection: { _id: 0 } }).toArray(),
-          col.paperReq.find({}, { projection: { _id: 0 } }).toArray(),
-          col.reqTax.find({}, { projection: { _id: 0 } }).toArray(),
+          col.taxonomy.find({}).toArray(),
+          col.methods.find({}).toArray(),
+          col.papers.find({}).toArray(),
+          col.groups.find({}).toArray(),
+          col.requirements.find({}).toArray(),
+          col.paperTax.find({}).toArray(),
+          col.paperMethod.find({}).toArray(),
+          col.paperReq.find({}).toArray(),
+          col.reqTax.find({}).toArray(),
         ]);
+
+      const taxonomy = taxonomyRaw.map(d => ({ ...toClient(d), _legacyId: d.ID }));
+      const methods = methodsRaw.map(d => ({ ...toClient(d), _legacyId: d.ID }));
+      const papers = papersRaw.map(d => ({ ...toClient(d), _legacyId: d.ID }));
+      const groups = groupsRaw.map(d => ({ ...toClient(d), _legacyId: d.ID }));
+      const requirements = requirementsRaw.map(d => ({ ...toClient(d), _legacyId: d.ID }));
+
+      const taxMap = buildLegacyIdMap(taxonomy);
+      const methodMap = buildLegacyIdMap(methods);
+      const paperMap = buildLegacyIdMap(papers);
+      const groupMap = buildLegacyIdMap(groups);
+      const reqMap = buildLegacyIdMap(requirements);
+
+      taxonomy.forEach(t => {
+        t.ParentID = translateId(t.ParentID, taxMap);
+        delete t._legacyId;
+      });
+      methods.forEach(m => {
+        m.ParentID = translateId(m.ParentID, methodMap);
+        delete m._legacyId;
+      });
+      requirements.forEach(r => {
+        r.GrupasID = translateId(r.GrupasID, groupMap);
+        delete r._legacyId;
+      });
+      papers.forEach(p => delete p._legacyId);
+      groups.forEach(g => delete g._legacyId);
+
+      const paperTax = translateLinks(paperTaxRaw, { PaperID: paperMap, TaxID: taxMap });
+      const paperMethod = translateLinks(paperMethodRaw, { PaperID: paperMap, MethodID: methodMap });
+      const paperReq = translateLinks(paperReqRaw, { PaperID: paperMap, ReqID: reqMap });
+      const reqTax = translateLinks(reqTaxRaw, { ReqID: reqMap, TaxID: taxMap });
+
       res.json({ taxonomy, methods, papers, groups, requirements,
                  paperTax, paperMethod, paperReq, reqTax });
     } catch (err) {
@@ -62,45 +135,46 @@ async function start() {
 
   // ── TAXONOMY ──────────────────────────────────────────────────────────────
   app.get('/api/taxonomy', async (req, res) => {
-    try { res.json(await col.taxonomy.find({}, { projection: { _id: 0 } }).toArray()); }
+    try { res.json((await col.taxonomy.find({}).toArray()).map(toClient)); }
     catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.get('/api/taxonomy/:id', async (req, res) => {
     try {
-      const item = await col.taxonomy.findOne({ ID: req.params.id }, { projection: { _id: 0 } });
+      const item = await col.taxonomy.findOne(idQuery(req.params.id));
       if (!item) return res.status(404).json({ error: "Taxonomy item not found" });
-      res.json(item);
+      res.json(toClient(item));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.post('/api/taxonomy', async (req, res) => {
     try {
-      const item = req.body;
-      if (!item.ID) return res.status(400).json({ error: "ID is required" });
-      if (await col.taxonomy.findOne({ ID: item.ID }))
-        return res.status(409).json({ error: `Taxonomy '${item.ID}' already exists` });
-      await col.taxonomy.insertOne(item);
-      res.status(201).json(item);
+      const item = cleanWrite(req.body);
+      if (!item.Kods) return res.status(400).json({ error: "Kods is required" });
+      if (await col.taxonomy.findOne({ Kods: item.Kods }))
+        return res.status(409).json({ error: `Taxonomy '${item.Kods}' already exists` });
+      const result = await col.taxonomy.insertOne(item);
+      res.status(201).json(toClient({ ...item, _id: result.insertedId }));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.put('/api/taxonomy/:id', async (req, res) => {
     try {
+      const updates = cleanWrite(req.body);
       const result = await col.taxonomy.findOneAndUpdate(
-        { ID: req.params.id },
-        { $set: req.body },
-        { returnDocument: 'after', projection: { _id: 0 } }
+        idQuery(req.params.id),
+        { $set: updates },
+        { returnDocument: 'after' }
       );
       if (!result) return res.status(404).json({ error: "Taxonomy item not found" });
-      res.json(result);
+      res.json(toClient(result));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   // Taxonomy delete: kaskāde uz bērniem + paper_tax + req_tax
   app.delete('/api/taxonomy/:id', async (req, res) => {
     try {
-      const all = await col.taxonomy.find({}, { projection: { _id: 0 } }).toArray();
+      const all = (await col.taxonomy.find({}).toArray()).map(toClient);
       const toRemove = new Set();
       function collect(tid) {
         toRemove.add(tid);
@@ -109,7 +183,8 @@ async function start() {
       collect(req.params.id);
       const ids = [...toRemove];
 
-      const { deletedCount } = await col.taxonomy.deleteMany({ ID: { $in: ids } });
+      const objectIds = ids.filter(ObjectId.isValid).map(id => new ObjectId(id));
+      const { deletedCount } = await col.taxonomy.deleteMany({ _id: { $in: objectIds } });
       if (deletedCount === 0) return res.status(404).json({ error: "Taxonomy item not found" });
       await col.paperTax.deleteMany({ TaxID: { $in: ids } });
       await col.reqTax.deleteMany({ TaxID: { $in: ids } });
@@ -119,45 +194,46 @@ async function start() {
 
   // ── METHODS ───────────────────────────────────────────────────────────────
   app.get('/api/methods', async (req, res) => {
-    try { res.json(await col.methods.find({}, { projection: { _id: 0 } }).toArray()); }
+    try { res.json((await col.methods.find({}).toArray()).map(toClient)); }
     catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.get('/api/methods/:id', async (req, res) => {
     try {
-      const item = await col.methods.findOne({ ID: req.params.id }, { projection: { _id: 0 } });
+      const item = await col.methods.findOne(idQuery(req.params.id));
       if (!item) return res.status(404).json({ error: "Method not found" });
-      res.json(item);
+      res.json(toClient(item));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.post('/api/methods', async (req, res) => {
     try {
-      const item = req.body;
-      if (!item.ID) return res.status(400).json({ error: "ID is required" });
-      if (await col.methods.findOne({ ID: item.ID }))
-        return res.status(409).json({ error: `Method '${item.ID}' already exists` });
-      await col.methods.insertOne(item);
-      res.status(201).json(item);
+      const item = cleanWrite(req.body);
+      if (!item.Kods) return res.status(400).json({ error: "Kods is required" });
+      if (await col.methods.findOne({ Kods: item.Kods }))
+        return res.status(409).json({ error: `Method '${item.Kods}' already exists` });
+      const result = await col.methods.insertOne(item);
+      res.status(201).json(toClient({ ...item, _id: result.insertedId }));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.put('/api/methods/:id', async (req, res) => {
     try {
+      const updates = cleanWrite(req.body);
       const result = await col.methods.findOneAndUpdate(
-        { ID: req.params.id },
-        { $set: req.body },
-        { returnDocument: 'after', projection: { _id: 0 } }
+        idQuery(req.params.id),
+        { $set: updates },
+        { returnDocument: 'after' }
       );
       if (!result) return res.status(404).json({ error: "Method not found" });
-      res.json(result);
+      res.json(toClient(result));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   // Methods delete: kaskāde uz bērniem + paper_method
   app.delete('/api/methods/:id', async (req, res) => {
     try {
-      const all = await col.methods.find({}, { projection: { _id: 0 } }).toArray();
+      const all = (await col.methods.find({}).toArray()).map(toClient);
       const toRemove = new Set();
       function collect(tid) {
         toRemove.add(tid);
@@ -166,7 +242,8 @@ async function start() {
       collect(req.params.id);
       const ids = [...toRemove];
 
-      const { deletedCount } = await col.methods.deleteMany({ ID: { $in: ids } });
+      const objectIds = ids.filter(ObjectId.isValid).map(id => new ObjectId(id));
+      const { deletedCount } = await col.methods.deleteMany({ _id: { $in: objectIds } });
       if (deletedCount === 0) return res.status(404).json({ error: "Method not found" });
       await col.paperMethod.deleteMany({ MethodID: { $in: ids } });
       res.json({ success: true, removed: ids });
@@ -175,41 +252,42 @@ async function start() {
 
   // ── PAPERS ────────────────────────────────────────────────────────────────
   app.get('/api/papers', async (req, res) => {
-    try { res.json(await col.papers.find({}, { projection: { _id: 0 } }).toArray()); }
+    try { res.json((await col.papers.find({}).toArray()).map(toClient)); }
     catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.get('/api/papers/:id', async (req, res) => {
     try {
-      const paper = await col.papers.findOne({ ID: req.params.id }, { projection: { _id: 0 } });
+      const paper = await col.papers.findOne(idQuery(req.params.id));
       if (!paper) return res.status(404).json({ error: "Paper not found" });
-      res.json(paper);
+      res.json(toClient(paper));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.post('/api/papers', async (req, res) => {
     try {
-      const paper = req.body;
-      if (!paper.ID) return res.status(400).json({ error: "ID is required" });
-      if (await col.papers.findOne({ ID: paper.ID }))
-        return res.status(409).json({ error: `Paper '${paper.ID}' already exists` });
+      const paper = cleanWrite(req.body);
+      if (!paper.Kods) return res.status(400).json({ error: "Kods is required" });
+      if (await col.papers.findOne({ Kods: paper.Kods }))
+        return res.status(409).json({ error: `Paper '${paper.Kods}' already exists` });
       if (paper.Autori && !Array.isArray(paper.Autori)) paper.Autori = [paper.Autori];
-      await col.papers.insertOne(paper);
-      res.status(201).json(paper);
+      const result = await col.papers.insertOne(paper);
+      res.status(201).json(toClient({ ...paper, _id: result.insertedId }));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.put('/api/papers/:id', async (req, res) => {
     try {
       const updates = req.body;
+      delete updates.ID;
       if (updates.Autori && !Array.isArray(updates.Autori)) updates.Autori = [updates.Autori];
       const result = await col.papers.findOneAndUpdate(
-        { ID: req.params.id },
+        idQuery(req.params.id),
         { $set: updates },
-        { returnDocument: 'after', projection: { _id: 0 } }
+        { returnDocument: 'after' }
       );
       if (!result) return res.status(404).json({ error: "Paper not found" });
-      res.json(result);
+      res.json(toClient(result));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
@@ -217,7 +295,7 @@ async function start() {
   app.delete('/api/papers/:id', async (req, res) => {
     try {
       const { id } = req.params;
-      const { deletedCount } = await col.papers.deleteOne({ ID: id });
+      const { deletedCount } = await col.papers.deleteOne(idQuery(id));
       if (deletedCount === 0) return res.status(404).json({ error: "Paper not found" });
       await col.paperTax.deleteMany({ PaperID: id });
       await col.paperMethod.deleteMany({ PaperID: id });
@@ -228,38 +306,39 @@ async function start() {
 
   // ── GROUPS ────────────────────────────────────────────────────────────────
   app.get('/api/groups', async (req, res) => {
-    try { res.json(await col.groups.find({}, { projection: { _id: 0 } }).toArray()); }
+    try { res.json((await col.groups.find({}).toArray()).map(toClient)); }
     catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.get('/api/groups/:id', async (req, res) => {
     try {
-      const group = await col.groups.findOne({ ID: req.params.id }, { projection: { _id: 0 } });
+      const group = await col.groups.findOne(idQuery(req.params.id));
       if (!group) return res.status(404).json({ error: "Group not found" });
-      res.json(group);
+      res.json(toClient(group));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.post('/api/groups', async (req, res) => {
     try {
-      const group = req.body;
-      if (!group.ID) return res.status(400).json({ error: "ID is required" });
-      if (await col.groups.findOne({ ID: group.ID }))
-        return res.status(409).json({ error: `Group '${group.ID}' already exists` });
-      await col.groups.insertOne(group);
-      res.status(201).json(group);
+      const group = cleanWrite(req.body);
+      if (!group.Kods) return res.status(400).json({ error: "Kods is required" });
+      if (await col.groups.findOne({ Kods: group.Kods }))
+        return res.status(409).json({ error: `Group '${group.Kods}' already exists` });
+      const result = await col.groups.insertOne(group);
+      res.status(201).json(toClient({ ...group, _id: result.insertedId }));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.put('/api/groups/:id', async (req, res) => {
     try {
+      const updates = cleanWrite(req.body);
       const result = await col.groups.findOneAndUpdate(
-        { ID: req.params.id },
-        { $set: req.body },
-        { returnDocument: 'after', projection: { _id: 0 } }
+        idQuery(req.params.id),
+        { $set: updates },
+        { returnDocument: 'after' }
       );
       if (!result) return res.status(404).json({ error: "Group not found" });
-      res.json(result);
+      res.json(toClient(result));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
@@ -269,7 +348,7 @@ async function start() {
       const { id } = req.params;
 
       // 1. Pārbaudām, vai grupa eksistē
-      const group = await col.groups.findOne({ ID: id }, { projection: { _id: 0 } });
+      const group = await col.groups.findOne(idQuery(id));
 
       if (!group) {
         return res.status(404).json({ error: "Group not found" });
@@ -282,7 +361,7 @@ async function start() {
       );
 
       // 3. Dzēšam grupu
-      await col.groups.deleteOne({ ID: id });
+      await col.groups.deleteOne(idQuery(id));
 
       res.json({
         success: true,
@@ -298,38 +377,39 @@ async function start() {
 
   // ── REQUIREMENTS ──────────────────────────────────────────────────────────
   app.get('/api/requirements', async (req, res) => {
-    try { res.json(await col.requirements.find({}, { projection: { _id: 0 } }).toArray()); }
+    try { res.json((await col.requirements.find({}).toArray()).map(toClient)); }
     catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.get('/api/requirements/:id', async (req, res) => {
     try {
-      const req_ = await col.requirements.findOne({ ID: req.params.id }, { projection: { _id: 0 } });
+      const req_ = await col.requirements.findOne(idQuery(req.params.id));
       if (!req_) return res.status(404).json({ error: "Requirement not found" });
-      res.json(req_);
+      res.json(toClient(req_));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.post('/api/requirements', async (req, res) => {
     try {
-      const requirement = req.body;
-      if (!requirement.ID) return res.status(400).json({ error: "ID is required" });
-      if (await col.requirements.findOne({ ID: requirement.ID }))
-        return res.status(409).json({ error: `Requirement '${requirement.ID}' already exists` });
-      await col.requirements.insertOne(requirement);
-      res.status(201).json(requirement);
+      const requirement = cleanWrite(req.body);
+      if (!requirement.Kods) return res.status(400).json({ error: "Kods is required" });
+      if (await col.requirements.findOne({ Kods: requirement.Kods }))
+        return res.status(409).json({ error: `Requirement '${requirement.Kods}' already exists` });
+      const result = await col.requirements.insertOne(requirement);
+      res.status(201).json(toClient({ ...requirement, _id: result.insertedId }));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.put('/api/requirements/:id', async (req, res) => {
     try {
+      const updates = cleanWrite(req.body);
       const result = await col.requirements.findOneAndUpdate(
-        { ID: req.params.id },
-        { $set: req.body },
-        { returnDocument: 'after', projection: { _id: 0 } }
+        idQuery(req.params.id),
+        { $set: updates },
+        { returnDocument: 'after' }
       );
       if (!result) return res.status(404).json({ error: "Requirement not found" });
-      res.json(result);
+      res.json(toClient(result));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
@@ -337,7 +417,7 @@ async function start() {
   app.delete('/api/requirements/:id', async (req, res) => {
     try {
       const { id } = req.params;
-      const { deletedCount } = await col.requirements.deleteOne({ ID: id });
+      const { deletedCount } = await col.requirements.deleteOne(idQuery(id));
       if (deletedCount === 0) return res.status(404).json({ error: "Requirement not found" });
       await col.reqTax.deleteMany({ ReqID: id });
       await col.paperReq.deleteMany({ ReqID: id });

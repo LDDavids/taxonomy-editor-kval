@@ -11,7 +11,7 @@ function getGroupById(id) {
 }
 
 async function createGroup(group) {
-  if (!group.ID) throw new Error("ID is required");
+  if (!group.Kods) throw new Error("Kods is required");
   const res = await fetch(`${API}/groups`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

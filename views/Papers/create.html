@@ -26,8 +26,8 @@
   <form id="mainForm" class="row g-3">
 
     <div class="col-12 col-md-4">
-      <label class="form-label fw-semibold">ID</label>
-      <input type="text" class="form-control" name="ID" placeholder="P-011" required>
+      <label class="form-label fw-semibold">Kods</label>
+      <input type="text" class="form-control" name="Kods" placeholder="P-011" required>
     </div>
 
     <div class="col-12 col-md-4">
@@ -139,7 +139,7 @@
         .map(i => i.value.trim()).filter(v => v !== '');
 
       const paper = {
-        ID:        form.ID.value.trim(),
+        Kods:      form.Kods.value.trim(),
         Nosaukums: form.Nosaukums.value.trim(),
         URL:       form.URL.value.trim() || null,
         Autori:    autori,
@@ -151,13 +151,13 @@
       const selectedReqs    = getChecked('requirements');
 
       try {
-        await createPaper(paper);
+        const created = await createPaper(paper);
         if (selectedTax.length > 0)
-          await setPaperTaxonomyIds(paper.ID, new Set(selectedTax));
+          await setPaperTaxonomyIds(created.ID, new Set(selectedTax));
         if (selectedMethods.length > 0)
-          await setPaperMethodIds(paper.ID, new Set(selectedMethods));
+          await setPaperMethodIds(created.ID, new Set(selectedMethods));
         if (selectedReqs.length > 0)
-          await setPaperRequirementIds(paper.ID, new Set(selectedReqs));
+          await setPaperRequirementIds(created.ID, new Set(selectedReqs));
         window.location.href = '../Home/index.html';
       } catch (err) { window.alert(err.message); }
     });

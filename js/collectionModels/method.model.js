@@ -1,0 +1,10 @@
+const mongoose = require('mongoose');
+
+const methodSchema = new mongoose.Schema({
+  Kods:        { type: String, required: true, unique: true },
+  Nosaukums:   { type: String, required: true },
+  Apraksts:    { type: String, default: '' },
+  ParentID:    { type: mongoose.Schema.Types.ObjectId, ref: 'Method', default: null }
+});
+
+module.exports = mongoose.model('Method', methodSchema);

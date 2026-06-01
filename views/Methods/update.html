@@ -25,9 +25,8 @@
   <form id="mainForm" class="row g-3">
 
     <div class="col-12 col-md-6">
-      <label class="form-label fw-semibold">ID</label>
-      <input type="text" class="form-control bg-light" name="ID" id="fieldId" readonly>
-      <div class="form-text">Method ID nevar mainīt.</div>
+      <label class="form-label fw-semibold">Kods</label>
+      <input type="text" class="form-control" name="Kods" id="fieldKods" required>
     </div>
 
     <div class="col-12 col-md-6">
@@ -94,7 +93,7 @@
       const method = getMethodById(params.id);
       if (!method) { window.alert(`Metode '${params.id}' nav atrasta.`); return; }
 
-      document.getElementById('fieldId').value        = method.ID        || '';
+      document.getElementById('fieldKods').value      = method.Kods      || '';
       document.getElementById('fieldNosaukums').value = method.Nosaukums || '';
       document.getElementById('fieldApraksts').value  = method.Apraksts  || '';
 
@@ -102,7 +101,7 @@
       getAllMethods().filter(m => m.ID !== method.ID).forEach(m => {
         const opt = document.createElement('option');
         opt.value = m.ID;
-        opt.textContent = `${m.ID} — ${m.Nosaukums}`;
+        opt.textContent = `${m.Kods} — ${m.Nosaukums}`;
         if (m.ID === method.ParentID) opt.selected = true;
         select.appendChild(opt);
       });
@@ -118,9 +117,10 @@
     document.getElementById('mainForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       const form = e.target;
-      const id = form.ID.value.trim();
+      const id = params.id;
 
       const updates = {
+        Kods:      form.Kods.value.trim(),
         Nosaukums: form.Nosaukums.value.trim(),
         Apraksts:  form.Apraksts.value.trim(),
         ParentID:  form.ParentID.value || null

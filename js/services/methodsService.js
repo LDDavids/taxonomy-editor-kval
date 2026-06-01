@@ -13,7 +13,7 @@ function getMethodById(id) {
 }
 
 async function createMethod(method) {
-  if (!method.ID) throw new Error("ID is required");
+  if (!method.Kods) throw new Error("Kods is required");
   const res = await fetch(`${API}/methods`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

@@ -26,8 +26,8 @@
   <form id="mainForm" class="row g-3">
 
     <div class="col-12 col-md-6">
-      <label class="form-label fw-semibold">ID</label>
-      <input type="text" class="form-control" name="ID" placeholder="BM1" required>
+      <label class="form-label fw-semibold">Kods</label>
+      <input type="text" class="form-control" name="Kods" placeholder="BM1" required>
     </div>
 
     <div class="col-12 col-md-6">
@@ -109,7 +109,7 @@
       getAllTaxonomy().forEach(t => {
         const opt = document.createElement('option');
         opt.value = t.ID;
-        opt.textContent = `${t.ID} — ${t.Nosaukums}`;
+        opt.textContent = `${t.Kods} — ${t.Nosaukums}`;
         if (params.parentId === t.ID) opt.selected = true;
         select.appendChild(opt);
       });
@@ -124,7 +124,7 @@
       e.preventDefault();
       const form = e.target;
       const item = {
-        ID:        form.ID.value.trim(),
+        Kods:      form.Kods.value.trim(),
         Nosaukums: form.Nosaukums.value.trim(),
         Apraksts:  form.Apraksts.value.trim(),
         ParentID:  form.ParentID.value || null
@@ -135,11 +135,11 @@
       const selectedReqs   = getChecked('requirements');
 
       try {
-        await createTaxonomyItem(item);
+        const created = await createTaxonomyItem(item);
 
         for (const paperId of selectedPapers) {
           const cur = getPaperTaxonomyIds(paperId);
-          cur.add(item.ID);
+          cur.add(created.ID);
           await setPaperTaxonomyIds(paperId, cur);
         }
         for (const paperId of selectedPapers) {
@@ -149,7 +149,7 @@
         }
         for (const reqId of selectedReqs) {
           const cur = getReqTaxIds(reqId);
-          cur.add(item.ID);
+          cur.add(created.ID);
           await setRequirementTaxonomyIds(reqId, cur);
         }
 

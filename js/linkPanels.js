@@ -52,7 +52,7 @@ function renderTree(panelId, parent, level, items, checkedIds, container, itemCl
       // Izveido elementu, padodot attiecīgā paneļa CSS klases nosaukumu
       container.appendChild(makeCheckbox(
         panelId, t.ID,
-        `<span class="fw-bold text-secondary me-1 small">${t.ID}</span> <span>${t.Nosaukums}</span>`,
+        `<span class="fw-bold text-secondary me-1 small">${t.Kods}</span> <span>${t.Nosaukums}</span>`,
         isChecked, level, itemClass
       ));
       
@@ -66,7 +66,7 @@ function renderRequirementsList(containerId, checkedIds = new Set()) {
   const container = document.getElementById(containerId);
   const groups = {};
   getAllRequirements().forEach(r => {
-    const g = getGroupName(r.GrupasID) || r.ID.split('-')[0];
+    const g = r.GrupasID ? getGroupName(r.GrupasID) : 'No group';
     if (!groups[g]) groups[g] = [];
     groups[g].push(r);
   });
@@ -93,9 +93,9 @@ function renderPapersList(containerId, checkedIds = new Set()) {
     const autori = Array.isArray(p.Autori) ? p.Autori.join(', ') : (p.Autori || '');
     container.appendChild(makeCheckbox(
       'papers', p.ID,
-      `<span>
-        <small class="text-muted">${autori}</small><br>
-        <strong>${p.Nosaukums}</strong>
+        `<span>
+          <small class="text-muted">${autori}</small><br>
+          <strong>${p.Nosaukums}</strong>
         <small class="text-muted">(${p.Gads})</small>
       </span>`,
       checkedIds.has(p.ID), 0, 'paper-item'

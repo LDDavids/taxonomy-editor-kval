@@ -15,7 +15,7 @@ function renderTaxonomyNode(parent, level, activeIds, hasSel, isSourcePanel, tax
       const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive) ? "dimmed" : "";
       $("#taxonomy").append(`
         <div class="taxonomy-item ${activeClass} ${dimmedClass} t-level-${level}" data-id="${t.ID}">
-          <span class="item-label">${t.ID} ${t.Nosaukums}</span>
+          <span class="item-label">${t.Kods} ${t.Nosaukums}</span>
           ${renderItemActions("taxonomy", t.ID, true)}
         </div>
       `);
@@ -36,7 +36,7 @@ function renderMethodsNode(parent, level, activeIds, hasSel, isSourcePanel, meth
       const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive) ? "dimmed" : "";
       $("#methods").append(`
         <div class="method-item ${activeClass} ${dimmedClass} t-level-${level}" data-id="${t.ID}">
-          <span class="item-label">${t.ID} ${t.Nosaukums}</span>
+          <span class="item-label">${t.Kods} ${t.Nosaukums}</span>
           ${renderItemActions("method", t.ID, true)}
         </div>
       `);
@@ -201,6 +201,7 @@ function renderPapers(activePaperIds, isSourcePanel) {
       <div class="paper-item ${activeClass} ${dimmedClass}" data-id="${p.ID}">
         <span class="item-label">
           <small>${autori}</small>
+          <small>${p.Kods}</small>
           <a ${url}><strong>${p.Nosaukums}</strong></a>
           <small>(${p.Gads})</small>
         </span>

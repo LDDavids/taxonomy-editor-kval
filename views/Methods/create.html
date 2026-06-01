@@ -25,8 +25,8 @@
   <form id="mainForm" class="row g-3">
 
     <div class="col-12 col-md-6">
-      <label class="form-label fw-semibold">ID</label>
-      <input type="text" class="form-control" name="ID" placeholder="SM2" required>
+      <label class="form-label fw-semibold">Kods</label>
+      <input type="text" class="form-control" name="Kods" placeholder="SM2" required>
       <div class="form-text">Sākas ar SM (piemēram, SM2, SM1.1).</div>
     </div>
 
@@ -94,7 +94,7 @@
       getAllMethods().forEach(m => {
         const opt = document.createElement('option');
         opt.value = m.ID;
-        opt.textContent = `${m.ID} — ${m.Nosaukums}`;
+        opt.textContent = `${m.Kods} — ${m.Nosaukums}`;
         if (params.parentId === m.ID) opt.selected = true;
         select.appendChild(opt);
       });
@@ -107,10 +107,9 @@
     document.getElementById('mainForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       const form = e.target;
-      const methodId = form.ID.value.trim();
 
       const method = {
-        ID:        methodId,
+        Kods:      form.Kods.value.trim(),
         Nosaukums: form.Nosaukums.value.trim(),
         Apraksts:  form.Apraksts.value.trim(),
         ParentID:  form.ParentID.value || null
@@ -120,14 +119,14 @@
       const selectedPapers = getChecked('papers');
 
       try {
-        await createMethod(method);
+        const created = await createMethod(method);
 
         const linkedPaperIds = getPaperIdsFromTaxonomyIds(selectedTax);
         selectedPapers.forEach(paperId => linkedPaperIds.add(paperId));
 
         for (const paperId of linkedPaperIds) {
           const cur = getPaperMethodIds(paperId);
-          cur.add(methodId);
+          cur.add(created.ID);
           await setPaperMethodIds(paperId, cur);
         }
 

@@ -23,9 +23,8 @@
   <form id="mainForm" class="row g-3">
 
     <div class="col-12 col-md-6">
-      <label class="form-label fw-semibold">ID</label>
-      <input type="text" class="form-control bg-light" name="ID" id="fieldId" readonly>
-      <div class="form-text">Group ID nevar mainīt.</div>
+      <label class="form-label fw-semibold">Kods</label>
+      <input type="text" class="form-control" name="Kods" id="fieldKods" required>
     </div>
 
     <div class="col-12 col-md-6">
@@ -52,7 +51,7 @@
       const group = getGroupById(params.id);
       if (!group) { window.alert(`Grupa '${params.id}' nav atrasta.`); return; }
 
-      document.getElementById('fieldId').value        = group.ID        || '';
+      document.getElementById('fieldKods').value      = group.Kods      || '';
       document.getElementById('fieldNosaukums').value = group.Nosaukums || '';
       document.getElementById('fieldApraksts').value  = group.Apraksts  || '';
 
@@ -61,12 +60,12 @@
     document.getElementById('mainForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       const form = e.target;
-      const id = form.ID.value.trim();
+      const id = params.id;
 
       const updates = {
+        Kods:      form.Kods.value.trim(),
         Nosaukums: form.Nosaukums.value.trim(),
         Apraksts:  form.Apraksts.value.trim(),
-        ParentID:  form.ParentID.value || null
       };
 
       try {

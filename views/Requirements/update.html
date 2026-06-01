@@ -25,14 +25,8 @@
   <form id="mainForm" class="row g-3">
 
     <div class="col-12 col-md-6">
-      <label class="form-label fw-semibold">ID</label>
-      <input type="text" class="form-control bg-light" name="ID" id="fieldId" readonly>
-      <div class="form-text">Prasības ID nevar mainīt.</div>
-    </div>
-
-    <div class="col-12 col-md-6">
       <label class="form-label fw-semibold">Kods</label>
-      <input type="text" class="form-control" name="Kods" id="fieldKods">
+      <input type="text" class="form-control" name="Kods" id="fieldKods" required>
     </div>
 
     <div class="col-12 col-md-6">
@@ -94,7 +88,6 @@
       const req = getRequirementById(params.id);
       if (!req) { window.alert(`Prasība '${params.id}' nav atrasta.`); return; }
 
-      document.getElementById('fieldId').value       = req.ID       || '';
       document.getElementById('fieldKods').value     = req.Kods     || '';
       document.getElementById('fieldApraksts').value = req.Apraksts || '';
 
@@ -124,11 +117,11 @@
     document.getElementById('mainForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       const form = e.target;
-      const id = form.ID.value.trim();
+      const id = params.id;
 
       const grupasVal = form.GrupasID.value;
       const updates = {
-        Kods:     form.Kods.value.trim() || id,
+        Kods:     form.Kods.value.trim(),
         GrupasID: (grupasVal === '__no_group__') ? null : grupasVal,
         Apraksts: form.Apraksts.value.trim()
       };

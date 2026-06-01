@@ -25,15 +25,9 @@
   <form id="mainForm" class="row g-3">
 
     <div class="col-12 col-md-6">
-      <label class="form-label fw-semibold">ID</label>
-      <input type="text" class="form-control" name="ID" placeholder="VS-001" required>
-      <div class="form-text">Piemēram, VS-001, LS-001.</div>
-    </div>
-
-    <div class="col-12 col-md-6">
       <label class="form-label fw-semibold">Kods</label>
-      <input type="text" class="form-control" name="Kods" placeholder="VS-001">
-      <div class="form-text">Atstāj tukšu, ja sakrīt ar ID.</div>
+      <input type="text" class="form-control" name="Kods" placeholder="VS-001" required>
+      <div class="form-text">Piemēram, VS-001, LS-001.</div>
     </div>
 
     <div class="col-12 col-md-6">
@@ -106,12 +100,10 @@
     document.getElementById('mainForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       const form = e.target;
-      const reqId = form.ID.value.trim();
 
       const grupasVal = form.GrupasID.value;
       const requirement = {
-        ID:       reqId,
-        Kods:     form.Kods.value.trim() || reqId,
+        Kods:     form.Kods.value.trim(),
         GrupasID: (grupasVal === '__no_group__') ? null : grupasVal,
         Apraksts: form.Apraksts.value.trim()
       };
@@ -120,13 +112,13 @@
       const selectedPapers = getChecked('papers');
 
       try {
-        await createRequirement(requirement);
+        const created = await createRequirement(requirement);
         if (selectedTax.length > 0) {
-          await setRequirementTaxonomyIds(reqId, new Set(selectedTax));
+          await setRequirementTaxonomyIds(created.ID, new Set(selectedTax));
         }
         for (const paperId of selectedPapers) {
           const cur = getPaperRequirementIds(paperId);
-          cur.add(reqId);
+          cur.add(created.ID);
           await setPaperRequirementIds(paperId, cur);
         }
         window.location.href = '../Home/index.html';
