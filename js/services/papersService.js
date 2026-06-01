@@ -19,6 +19,15 @@ function getPaperTaxonomyIds(paperId) {
   return new Set(PAPER_TAX.filter(l => l.PaperID === paperId).map(l => l.TaxID));
 }
 
+// Paper↔Requirement saites
+function getAllPaperRequirementLinks() {
+  return PAPER_REQ.slice(); // { PaperID, ReqID }
+}
+
+function getPaperRequirementIds(paperId) {
+  return new Set(PAPER_REQ.filter(l => l.PaperID === paperId).map(l => l.ReqID));
+}
+
 // Paper↔Method saites
 function getAllPaperMethodLinks() {
   return PAPER_METHOD.slice(); // { PaperID, MethodID }
@@ -26,6 +35,22 @@ function getAllPaperMethodLinks() {
 
 function getPaperMethodIds(paperId) {
   return new Set(PAPER_METHOD.filter(l => l.PaperID === paperId).map(l => l.MethodID));
+}
+
+function getPaperIdsFromTaxonomyIds(taxIds) {
+  const ids = new Set(taxIds || []);
+  if (ids.size === 0) return new Set();
+  return new Set(PAPER_TAX.filter(l => ids.has(l.TaxID)).map(l => l.PaperID));
+}
+
+function getTaxonomyIdsFromMethodId(methodId) {
+  const paperIds = new Set(PAPER_METHOD.filter(l => l.MethodID === methodId).map(l => l.PaperID));
+  return new Set(PAPER_TAX.filter(l => paperIds.has(l.PaperID)).map(l => l.TaxID));
+}
+
+function getMethodIdsFromPaperIds(paperIds) {
+  const ids = new Set(paperIds || []);
+  return new Set(PAPER_METHOD.filter(l => ids.has(l.PaperID)).map(l => l.MethodID));
 }
 
 async function createPaper(paper) {
@@ -83,4 +108,16 @@ async function setPaperMethodIds(paperId, methodIds) {
   if (!res.ok) throw new Error((await res.json()).error);
   await refreshCache();
   return getPaperMethodIds(paperId);
+}
+
+// Aizstāj visas requirement saites (paper_req)
+async function setPaperRequirementIds(paperId, reqIds) {
+  const res = await fetch(`${API}/paper-req/${encodeURIComponent(paperId)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ reqIds: [...reqIds] })
+  });
+  if (!res.ok) throw new Error((await res.json()).error);
+  await refreshCache();
+  return getPaperRequirementIds(paperId);
 }

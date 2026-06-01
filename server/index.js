@@ -1,7 +1,7 @@
 /*
 * index.js – Express serveris ar MongoDB datubāzes savienojumu.
 * Nodrošina REST API CRUD operācijas priekš taxonomy, methods, papers, groups un requirements kolekcijām.
-* Iekļauj kaskādes dzēšanu saistītajiem ierakstiem (piemēram, dzēšot taxonomy, tiek dzēsti arī paper_tax un method_tax ieraksti).
+* Iekļauj kaskādes dzēšanu saistītajiem ierakstiem (piemēram, dzēšot taxonomy, tiek dzēsti arī paper_tax un req_tax ieraksti).
 */
 
 const express = require('express');
@@ -32,7 +32,7 @@ async function start() {
     requirements: db.collection('requirements'),
     paperTax:     db.collection('paper_tax'),
     paperMethod:  db.collection('paper_method'),
-    methodTax:    db.collection('method_tax'),
+    paperReq:     db.collection('paper_req'),
     reqTax:       db.collection('req_tax'),
   };
 
@@ -40,7 +40,7 @@ async function start() {
   app.get('/api/data', async (req, res) => {
     try {
       const [taxonomy, methods, papers, groups, requirements,
-             paperTax, paperMethod, methodTax, reqTax] =
+             paperTax, paperMethod, paperReq, reqTax] =
         await Promise.all([
           col.taxonomy.find({}, { projection: { _id: 0 } }).toArray(),
           col.methods.find({}, { projection: { _id: 0 } }).toArray(),
@@ -49,11 +49,11 @@ async function start() {
           col.requirements.find({}, { projection: { _id: 0 } }).toArray(),
           col.paperTax.find({}, { projection: { _id: 0 } }).toArray(),
           col.paperMethod.find({}, { projection: { _id: 0 } }).toArray(),
-          col.methodTax.find({}, { projection: { _id: 0 } }).toArray(),
+          col.paperReq.find({}, { projection: { _id: 0 } }).toArray(),
           col.reqTax.find({}, { projection: { _id: 0 } }).toArray(),
         ]);
       res.json({ taxonomy, methods, papers, groups, requirements,
-                 paperTax, paperMethod, methodTax, reqTax });
+                 paperTax, paperMethod, paperReq, reqTax });
     } catch (err) {
       console.error("Error fetching data:", err);
       res.status(500).json({ error: err.message });
@@ -97,7 +97,7 @@ async function start() {
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
-  // Taxonomy delete: kaskāde uz bērniem + paper_tax + method_tax + req_tax
+  // Taxonomy delete: kaskāde uz bērniem + paper_tax + req_tax
   app.delete('/api/taxonomy/:id', async (req, res) => {
     try {
       const all = await col.taxonomy.find({}, { projection: { _id: 0 } }).toArray();
@@ -112,7 +112,6 @@ async function start() {
       const { deletedCount } = await col.taxonomy.deleteMany({ ID: { $in: ids } });
       if (deletedCount === 0) return res.status(404).json({ error: "Taxonomy item not found" });
       await col.paperTax.deleteMany({ TaxID: { $in: ids } });
-      await col.methodTax.deleteMany({ TaxID: { $in: ids } });
       await col.reqTax.deleteMany({ TaxID: { $in: ids } });
       res.json({ success: true, removed: ids });
     } catch (err) { res.status(500).json({ error: err.message }); }
@@ -155,7 +154,7 @@ async function start() {
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
-  // Methods delete: kaskāde uz bērniem + method_tax + paper_method
+  // Methods delete: kaskāde uz bērniem + paper_method
   app.delete('/api/methods/:id', async (req, res) => {
     try {
       const all = await col.methods.find({}, { projection: { _id: 0 } }).toArray();
@@ -169,7 +168,6 @@ async function start() {
 
       const { deletedCount } = await col.methods.deleteMany({ ID: { $in: ids } });
       if (deletedCount === 0) return res.status(404).json({ error: "Method not found" });
-      await col.methodTax.deleteMany({ MethodID: { $in: ids } });
       await col.paperMethod.deleteMany({ MethodID: { $in: ids } });
       res.json({ success: true, removed: ids });
     } catch (err) { res.status(500).json({ error: err.message }); }
@@ -215,7 +213,7 @@ async function start() {
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
-  // Papers delete: kaskāde uz paper_tax + paper_method
+  // Papers delete: kaskāde uz paper_tax + paper_method + paper_req
   app.delete('/api/papers/:id', async (req, res) => {
     try {
       const { id } = req.params;
@@ -223,6 +221,7 @@ async function start() {
       if (deletedCount === 0) return res.status(404).json({ error: "Paper not found" });
       await col.paperTax.deleteMany({ PaperID: id });
       await col.paperMethod.deleteMany({ PaperID: id });
+      await col.paperReq.deleteMany({ PaperID: id });
       res.json({ success: true, id });
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
@@ -334,13 +333,14 @@ async function start() {
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
-  // Requirements delete: kaskāde uz req_tax
+  // Requirements delete: kaskāde uz req_tax + paper_req
   app.delete('/api/requirements/:id', async (req, res) => {
     try {
       const { id } = req.params;
       const { deletedCount } = await col.requirements.deleteOne({ ID: id });
       if (deletedCount === 0) return res.status(404).json({ error: "Requirement not found" });
       await col.reqTax.deleteMany({ ReqID: id });
+      await col.paperReq.deleteMany({ ReqID: id });
       res.json({ success: true, id });
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
@@ -382,26 +382,25 @@ async function start() {
       res.json({ success: true, PaperID: paperId, methodIds });
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
+
+  // ── PAPER_REQ links ───────────────────────────────────────────────────────
+  app.get('/api/paper-req/:paperId', async (req, res) => {
+    try {
+      const links = await col.paperReq.find({ PaperID: req.params.paperId }, { projection: { _id: 0 } }).toArray();
+      res.json(links.map(l => l.ReqID));
+    } catch (err) { res.status(500).json({ error: err.message }); }
+  });
  
-  // ── METHOD_TAX links ──────────────────────────────────────────────────────
-  app.get('/api/method-tax/:methodId', async (req, res) => {
+  app.put('/api/paper-req/:paperId', async (req, res) => {
     try {
-      const links = await col.methodTax.find({ MethodID: req.params.methodId }, { projection: { _id: 0 } }).toArray();
-      res.json(links.map(l => l.TaxID));
+      const { paperId } = req.params;
+      const { reqIds } = req.body;
+      await col.paperReq.deleteMany({ PaperID: paperId });
+      if (reqIds && reqIds.length > 0)
+        await col.paperReq.insertMany(reqIds.map(rid => ({ PaperID: paperId, ReqID: rid })));
+      res.json({ success: true, PaperID: paperId, reqIds });
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
-
-  app.put('/api/method-tax/:methodId', async (req, res) => {
-    try {
-      const { methodId } = req.params;
-      const { taxIds } = req.body;
-      await col.methodTax.deleteMany({ MethodID: methodId });
-      if (taxIds && taxIds.length > 0)
-        await col.methodTax.insertMany(taxIds.map(tid => ({ MethodID: methodId, TaxID: tid })));
-      res.json({ success: true, MethodID: methodId, taxIds });
-    } catch (err) { res.status(500).json({ error: err.message }); }
-  });
-
   // ── REQ_TAX links ─────────────────────────────────────────────────────────
   app.get('/api/req-tax/:reqId', async (req, res) => {
     try {

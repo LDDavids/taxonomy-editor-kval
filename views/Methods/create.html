@@ -121,9 +121,11 @@
 
       try {
         await createMethod(method);
-        await setMethodTaxonomyIds(methodId, new Set(selectedTax));
 
-        for (const paperId of selectedPapers) {
+        const linkedPaperIds = getPaperIdsFromTaxonomyIds(selectedTax);
+        selectedPapers.forEach(paperId => linkedPaperIds.add(paperId));
+
+        for (const paperId of linkedPaperIds) {
           const cur = getPaperMethodIds(paperId);
           cur.add(methodId);
           await setPaperMethodIds(paperId, cur);

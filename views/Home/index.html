@@ -110,34 +110,8 @@
       </div>
     </div>
   </div>
-
 </div>
 
-<script>
-  function syncEditModeButtons() {
-    if (editMode === "enable") {
-      $(".edit-only-btn").show();
-    } else {
-      $(".edit-only-btn").hide();
-    }
-  }
-
-  $(function () {
-    initData()
-      .then(() => {
-        $("#loadingIndicator").hide();
-        filterMode  = $("#filterMode input[name='mode']:checked").val()    || filterMode;
-        displayMode = $("#displayMode input[name='display']:checked").val() || displayMode;
-        editMode    = $("#editMode input[name='edit']:checked").val()       || editMode;
-        syncEditModeButtons();
-        updateView();
-      })
-      .catch(err => {
-        $("#loadingIndicator").text("Kļūda ielādējot datus: " + err.message).addClass("text-danger");
-        console.error("initData failed:", err);
-      });
-  });
-</script>
 
 </body>
 </html>

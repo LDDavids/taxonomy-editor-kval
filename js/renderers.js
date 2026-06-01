@@ -1,4 +1,4 @@
-/**
+﻿/**
  * renderers.js — DOM renderēšanas funkcijas.
  */
 
@@ -215,4 +215,12 @@ function renderMethods(activeElements, isSourcePanel) {
   const activeIds = new Set(activeElements || []);
   const hasSel    = activeElements !== null;
   renderMethodsNode(null, 0, activeIds, hasSel, isSourcePanel || false, getAllMethods());
+}
+
+function syncEditModeButtons() {
+  if (editMode === "enable") {
+    $(".edit-only-btn").show();
+  } else {
+    $(".edit-only-btn").hide();
+  }
 }

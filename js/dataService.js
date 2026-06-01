@@ -13,9 +13,9 @@ let PAPERS      = [];
 let GROUPS      = [];
 let REQUIREMENTS = [];
 let PAPER_TAX   = [];   // { PaperID, TaxID }
-let METHOD_TAX  = [];   // { MethodID, TaxID }
 let REQ_TAX     = [];   // { ReqID, TaxID }
 let PAPER_METHOD = [];   // { PaperID, MethodID }
+let PAPER_REQ   = [];   // { PaperID, ReqID }
 
 async function initData() {
   const res = await fetch(`${API}/data`);
@@ -27,9 +27,9 @@ async function initData() {
   GROUPS       = d.groups       || [];
   REQUIREMENTS = d.requirements || [];
   PAPER_TAX    = d.paperTax     || [];
-  METHOD_TAX   = d.methodTax    || [];
   REQ_TAX      = d.reqTax       || [];
   PAPER_METHOD = d.paperMethod  || [];
+  PAPER_REQ    = d.paperReq     || [];
 }
 
 // Izsauc pēc jebkuras CRUD operācijas, lai atjaunotu kešu

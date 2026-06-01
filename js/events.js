@@ -114,6 +114,25 @@ $(function () {
 
 });
 
+// index.html ielādēšanas laikā iestata notikumu apstrādātājus un sākotnējo skatu
+$(function () {
+    initData()
+      .then(() => {
+        $("#loadingIndicator").hide();
+        filterMode  = $("#filterMode input[name='mode']:checked").val()    || filterMode;
+        displayMode = $("#displayMode input[name='display']:checked").val() || displayMode;
+        editMode    = $("#editMode input[name='edit']:checked").val()       || editMode;
+        syncEditModeButtons();
+        updateView();
+      })
+      .catch(err => {
+        $("#loadingIndicator").text("Kļūda ielādējot datus: " + err.message).addClass("text-danger");
+        console.error("initData failed:", err);
+      });
+  });
+
+
+
 // ── Navigācija uz CRUD skatiem ────────────────────────────────────────────────
 function getViewDirectory(type) {
   const map = {

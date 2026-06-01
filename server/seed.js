@@ -14,9 +14,9 @@ const collections = [
   { name: "groups",       file: "groups.json"       },
   { name: "requirements", file: "requirements.json" },
   { name: "paper_tax",    file: "paper_tax.json"    },
-  { name: "method_tax",   file: "method_tax.json"   },
   { name: "req_tax",      file: "req_tax.json"      },
   { name: "paper_method", file: "paper_method.json" },
+  { name: "paper_req",    file: "paper_req.json"    },
 ];
 
 async function seed() {

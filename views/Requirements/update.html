@@ -9,6 +9,7 @@
   <script src="../../js/dataService.js"></script>
   <script src="../../js/services/requirementsService.js"></script>
   <script src="../../js/services/taxonomyService.js"></script>
+  <script src="../../js/services/papersService.js"></script>
   <script src="../../js/linkPanels.js"></script>
 </head>
 <body class="container-fluid py-4">
@@ -50,7 +51,7 @@
       <h5 class="mb-3">Saites</h5>
       <div class="row gx-2">
 
-        <div class="col-12 mb-3">
+        <div class="col-lg-6 col-md-6 mb-3">
           <div class="card">
             <div class="card-header d-flex align-items-center justify-content-between py-2">
               <span class="fw-semibold">Taxonomy</span>
@@ -60,6 +61,19 @@
               </div>
             </div>
             <div class="card-body p-1 panel-scroll"><div id="taxonomy-list"></div></div>
+          </div>
+        </div>
+
+        <div class="col-lg-6 col-md-6 mb-3">
+          <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between py-2">
+              <span class="fw-semibold">Papers</span>
+              <div class="d-flex gap-1">
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectAll('papers')">Visi</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('papers')">Notīrīt</button>
+              </div>
+            </div>
+            <div class="card-body p-1 panel-scroll"><div id="papers-list"></div></div>
           </div>
         </div>
 
@@ -101,7 +115,9 @@
       });
 
       const linkedTax = new Set(REQ_TAX.filter(r => r.ReqID === req.ID).map(r => r.TaxID));
+      const linkedPapers = getRequirementPaperIds(req.ID);
       renderTaxonomyList('taxonomy-list', linkedTax);
+      renderPapersList('papers-list', linkedPapers);
 
     }).catch(err => alert("Kļūda ielādējot datus: " + err.message));
 
@@ -118,10 +134,16 @@
       };
 
       const selectedTax = getChecked('taxonomy');
+      const selectedPapers = getChecked('papers');
 
       try {
         await updateRequirement(id, updates);
         await setRequirementTaxonomyIds(id, new Set(selectedTax));
+        for (const p of getAllPapers()) {
+          const cur = getPaperRequirementIds(p.ID);
+          selectedPapers.includes(p.ID) ? cur.add(id) : cur.delete(id);
+          await setPaperRequirementIds(p.ID, cur);
+        }
         window.location.href = '../Home/index.html';
       } catch (err) { window.alert(err.message); }
     });

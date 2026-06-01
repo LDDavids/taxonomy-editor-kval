@@ -107,7 +107,7 @@
         select.appendChild(opt);
       });
 
-      const linkedTax    = getMethodTaxonomyIds(method.ID);
+      const linkedTax    = getTaxonomyIdsFromMethodId(method.ID);
       const linkedPapers = new Set(PAPER_METHOD.filter(l => l.MethodID === method.ID).map(l => l.PaperID));
 
       renderTaxonomyList('taxonomy-list', linkedTax);
@@ -131,11 +131,13 @@
 
       try {
         await updateMethod(id, updates);
-        await setMethodTaxonomyIds(id, new Set(selectedTax));
+
+        const linkedPaperIds = getPaperIdsFromTaxonomyIds(selectedTax);
+        selectedPapers.forEach(paperId => linkedPaperIds.add(paperId));
 
         for (const p of getAllPapers()) {
           const cur = getPaperMethodIds(p.ID);
-          selectedPapers.includes(p.ID) ? cur.add(id) : cur.delete(id);
+          linkedPaperIds.has(p.ID) ? cur.add(id) : cur.delete(id);
           await setPaperMethodIds(p.ID, cur);
         }
 

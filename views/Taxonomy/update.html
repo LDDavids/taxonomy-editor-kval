@@ -125,7 +125,7 @@
       // Esošās saites
       const linkedReqs    = new Set(REQ_TAX.filter(r => r.TaxID === item.ID).map(r => r.ReqID));
       const linkedPapers  = new Set(PAPER_TAX.filter(p => p.TaxID === item.ID).map(p => p.PaperID));
-      const linkedMethods = new Set(METHOD_TAX.filter(m => m.TaxID === item.ID).map(m => m.MethodID));
+      const linkedMethods = getMethodIdsFromPaperIds(linkedPapers);
 
       renderRequirementsList('requirements-list', linkedReqs);
       renderPapersList('papers-list', linkedPapers);
@@ -157,11 +157,14 @@
           selectedPapers.includes(p.ID) ? cur.add(id) : cur.delete(id);
           await setPaperTaxonomyIds(p.ID, cur);
         }
-        // Atjauno method_tax saites
-        for (const m of getAllMethods()) {
-          const cur = getMethodTaxonomyIds(m.ID);
-          selectedMethods.includes(m.ID) ? cur.add(id) : cur.delete(id);
-          await setMethodTaxonomyIds(m.ID, cur);
+        // Atjauno method saites caur paper_method tikai tiem papers, kas saistīti ar šo taxonomy.
+        for (const p of getAllPapers()) {
+          if (!selectedPapers.includes(p.ID)) continue;
+          const cur = getPaperMethodIds(p.ID);
+          getAllMethods().forEach(m => {
+            selectedMethods.includes(m.ID) ? cur.add(m.ID) : cur.delete(m.ID);
+          });
+          await setPaperMethodIds(p.ID, cur);
         }
         // Atjauno req_tax saites
         for (const r of getAllRequirements()) {

@@ -2,8 +2,8 @@
  * filters.js — Filtrēšanas loģika.
  * PAPER_TAX  — { PaperID, TaxID }    paper↔taxonomy
  * PAPER_METHOD — { PaperID, MethodID } paper↔method
- * METHOD_TAX — { MethodID, TaxID }   method↔taxonomy
  * REQ_TAX    — { ReqID, TaxID }      requirement↔taxonomy
+ * PAPER_REQ  — { PaperID, ReqID }    paper↔requirement
  */
 
 function buildTaxById() {
@@ -66,6 +66,24 @@ function filterPaperIdsByMethodIds(methodIds) {
   return paperIds;
 }
 
+// Filtrē papīru ID pēc requirement ID kopas — izmanto PAPER_REQ
+function filterPaperIdsByReqIds(reqIds) {
+  if (!reqIds || reqIds.size === 0) return getAllPaperIds();
+  const paperIds = new Set();
+  const links = getAllPaperRequirementLinks();
+  if (filterMode === "OR") {
+    links.forEach(pr => {
+      if (reqIds.has(pr.ReqID)) paperIds.add(pr.PaperID);
+    });
+  } else {
+    getAllPapers().forEach(p => {
+      if ([...reqIds].every(r => links.some(pr => pr.PaperID === p.ID && pr.ReqID === r)))
+        paperIds.add(p.ID);
+    });
+  }
+  return paperIds;
+}
+
 // No papīru ID kopas iegūst saistītos taxonomy ID — caur PAPER_TAX
 function getTaxIdsFromPaperIds(paperIds) {
   const taxIds = new Set();
@@ -82,6 +100,15 @@ function getMethodIdsFromPaperIds(paperIds) {
     if (paperIds.has(pm.PaperID)) methodIds.add(pm.MethodID);
   });
   return methodIds;
+}
+
+// No papīru ID kopas iegūst saistītos requirement ID — caur PAPER_REQ
+function getReqIdsFromPaperIds(paperIds) {
+  const reqIds = new Set();
+  getAllPaperRequirementLinks().forEach(pr => {
+    if (paperIds.has(pr.PaperID)) reqIds.add(pr.ReqID);
+  });
+  return reqIds;
 }
 
 // No taxonomy ID kopas iegūst saistīto requirement ID kopu — caur REQ_TAX

@@ -142,10 +142,10 @@
           cur.add(item.ID);
           await setPaperTaxonomyIds(paperId, cur);
         }
-        for (const methodId of selectedMethods) {
-          const cur = getMethodTaxonomyIds(methodId);
-          cur.add(item.ID);
-          await setMethodTaxonomyIds(methodId, cur);
+        for (const paperId of selectedPapers) {
+          const cur = getPaperMethodIds(paperId);
+          selectedMethods.forEach(methodId => cur.add(methodId));
+          await setPaperMethodIds(paperId, cur);
         }
         for (const reqId of selectedReqs) {
           const cur = getReqTaxIds(reqId);
