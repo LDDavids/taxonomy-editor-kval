@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../../style.css">
   <script src="../../js/dataService.js"></script>
   <script src="../../js/services/groupService.js"></script>
+  <script src="../../js/codeSuggestions.js"></script>
   <script src="../../js/sortUtils.js"></script>
   <script src="../../js/linkPanels.js"></script>
 </head>
@@ -39,8 +40,8 @@
     </div>
 
     <div class="col-12 col-md-6">
-      <label class="form-label fw-semibold">Bērnu kodu prefikss</label>
-      <input type="text" class="form-control" name="BernuKodaPrefikss" placeholder="VS-">
+      <label class="form-label fw-semibold">Koda prefikss</label>
+      <input type="text" class="form-control" name="KodaPrefiks" placeholder="VS-">
     </div>
 
     <div class="col-12 d-flex gap-2">
@@ -60,7 +61,7 @@
         Kods:      form.Kods.value.trim(),
         Nosaukums: form.Nosaukums.value.trim(),
         Apraksts:  form.Apraksts.value.trim(),
-        BernuKodaPrefikss: form.BernuKodaPrefikss.value.trim()
+        KodaPrefiks: normalizeKodaPrefiks(form.KodaPrefiks.value, form.Kods.value)
       };
 
       try {

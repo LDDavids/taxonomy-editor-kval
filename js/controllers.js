@@ -24,18 +24,15 @@ function addAll(target, source) {
 
 function getPaperIdsFromReqAndTaxIds(reqIds, taxIds) {
   const paperIds = new Set();
-  if (reqIds && reqIds.size > 0) addAll(paperIds, filterPaperIdsByReqIds(reqIds));
   if (taxIds && taxIds.size > 0) addAll(paperIds, filterPaperIdsByTaxIds(taxIds));
   return paperIds;
 }
 
 function getReqIdsFromPaperAndTaxIds(paperIds, taxIds) {
-  const reqIds = getReqIdsFromPaperIds(paperIds);
-  addAll(reqIds, getReqIdsFromTaxIds(taxIds));
-  return reqIds;
+  return getReqIdsFromTaxIds(taxIds);
 }
 
-// Papers izvēle — paper_tax → taxonomy, paper_method → methods, paper_req/req_tax → requirements
+// Papers izvēle — paper_tax → taxonomy, paper_method → methods, req_tax → requirements
 function updateFromPaperSelection() {
   const taxIds    = new Set();
   const methodIds = new Set();
@@ -54,7 +51,7 @@ function updateFromPaperSelection() {
   renderRequirements(reqIds, false);
 }
 
-// Requirements izvēle — req_tax → taxonomy, paper_req/paper_tax → papers → paper_method → methods
+// Requirements izvēle — req_tax → taxonomy, paper_tax → papers → paper_method → methods
 function updateFromRequirementSelection() {
   const taxIds = new Set();
   getAllRequirementTaxonomyLinks().forEach(rt => {
@@ -69,7 +66,7 @@ function updateFromRequirementSelection() {
   renderMethods(methodIds, false);
 }
 
-// Taxonomy izvēle — req_tax/paper_req → requirements, paper_tax → papers, paper_method → methods
+// Taxonomy izvēle — req_tax → requirements, paper_tax → papers, paper_method → methods
 function updateFromTaxonomySelection() {
   const paperIds  = filterPaperIdsByTaxIds(selected.taxonomy);
   const reqIds    = getReqIdsFromPaperAndTaxIds(paperIds, selected.taxonomy);
@@ -81,7 +78,7 @@ function updateFromTaxonomySelection() {
   renderMethods(methodIds, false);
 }
 
-// Methods izvēle — paper_method → papers → paper_tax → taxonomy, paper_req/req_tax → requirements
+// Methods izvēle — paper_method → papers → paper_tax → taxonomy, req_tax → requirements
 function updateFromMethodSelection() {
   const paperIds = filterPaperIdsByMethodIds(selected.methods);
   const taxIds   = getTaxIdsFromPaperIds(paperIds);

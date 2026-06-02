@@ -50,8 +50,8 @@
     </div>
 
     <div class="col-12 col-md-6">
-      <label class="form-label fw-semibold">Bērnu kodu prefikss</label>
-      <input type="text" class="form-control" name="BernuKodaPrefikss" id="fieldBernuKodaPrefikss">
+      <label class="form-label fw-semibold">Koda prefikss</label>
+      <input type="text" class="form-control" name="KodaPrefiks" id="fieldKodaPrefiks">
     </div>
 
     <div class="col-12 mt-2">
@@ -117,7 +117,7 @@
       document.getElementById('fieldKods').value      = item.Kods      || '';
       document.getElementById('fieldNosaukums').value = item.Nosaukums || '';
       document.getElementById('fieldApraksts').value  = item.Apraksts  || '';
-      document.getElementById('fieldBernuKodaPrefikss').value = item.BernuKodaPrefikss || '';
+      document.getElementById('fieldKodaPrefiks').value = item.KodaPrefiks || '';
 
       // Parent dropdown — izslēdz pašu elementu
       const select = document.getElementById('parentSelect');
@@ -150,7 +150,7 @@
         Nosaukums: form.Nosaukums.value.trim(),
         Apraksts:  form.Apraksts.value.trim(),
         ParentID:  form.ParentID.value || null,
-        BernuKodaPrefikss: form.BernuKodaPrefikss.value.trim()
+        KodaPrefiks: normalizeKodaPrefiks(form.KodaPrefiks.value, form.Kods.value)
       };
 
       const selectedPapers  = getChecked('papers');

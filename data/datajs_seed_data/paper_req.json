@@ -1,0 +1,5934 @@
+[
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "VS-004"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "LS-002"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "LS-002"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "LS-002"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "LS-002"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "LS-002"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "LS-002"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "LS-002"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "LS-002"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "LS-002"
+  },
+  {
+    "PaperID": "P-2024-Rodriguez",
+    "ReqID": "LS-002"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "LS-002"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "LS-002"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "LS-002"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "LS-002"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2024-Akbari",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2024-Xiong",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2025-Milinovic1",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2025-Hui",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2025-Zhao2",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "LS-003"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2024-Akbari",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2024-Xiong",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2025-Milinovic1",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2025-Hui",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2025-Zhao2",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2024-Rodriguez",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "LS-004"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "LS-005"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "LS-005"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "LS-006"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "LS-006"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "LS-007"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2024-Akbari",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2024-Xiong",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2025-Zhao2",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2024-Rodriguez",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2025-Milinovic1",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2025-Hui",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "OK-001"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "OK-002"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "OK-002"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "OK-002"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "OK-002"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "OK-002"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "OK-002"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "OK-002"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "OK-002"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "OK-002"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "OK-002"
+  },
+  {
+    "PaperID": "P-2024-Rodriguez",
+    "ReqID": "OK-002"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "OK-002"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "OK-002"
+  },
+  {
+    "PaperID": "P-2025-Milinovic1",
+    "ReqID": "OK-002"
+  },
+  {
+    "PaperID": "P-2025-Hui",
+    "ReqID": "OK-002"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "OK-002"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2024-Akbari",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "OK-003"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "OK-004"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2024-Rodriguez",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2024-Xiong",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2025-Milinovic1",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2025-Hui",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2025-Zhao2",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "P-002"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "P-003"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "P-005"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "P-006"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "P-007"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "P-007"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "P-007"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "P-007"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "P-008"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2024-Akbari",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2024-Xiong",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2025-Milinovic1",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2025-Hui",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2025-Zhao2",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2024-Rodriguez",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "P-009"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "P-010"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "P-010"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "P-014"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "P-014"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "N-002"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "N-006"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "ST-002"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "T-001"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "T-001"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2024-Akbari",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2024-Rodriguez",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2024-Xiong",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2025-Milinovic1",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2025-Hui",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2025-Zhao2",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "T-002"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2024-Akbari",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2024-Rodriguez",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2024-Xiong",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2025-Milinovic1",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2025-Hui",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2025-Zhao2",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "T-003"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2024-Rodriguez",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2024-Xiong",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2025-Milinovic1",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2025-Hui",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2025-Zhao2",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "T-005"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "T-006"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "T-007"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "T-008"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "T-008"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "T-008"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "T-008"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "T-008"
+  },
+  {
+    "PaperID": "P-2024-Xiong",
+    "ReqID": "T-008"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "T-008"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "T-012"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "T-019"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "T-019"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "T-019"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "T-019"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "T-019"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "T-019"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "T-019"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "T-019"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "T-019"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "T-019"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "T-019"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "T-019"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "T-019"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "T-019"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "T-019"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "T-019"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "T-019"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "T-019"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "T-019"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "T-019"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "T-019"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "T-020"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "T-020"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "T-020"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "T-020"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "T-020"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "T-020"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "T-020"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "T-021"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "T-021"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "T-022"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "T-022"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "T-023"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "T-023"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "T-023"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "T-023"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "T-023"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "T-023"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "T-023"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "T-023"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "T-023"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "T-023"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "T-023"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "T-023"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "T-023"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "T-023"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "T-023"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "T-023"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "T-023"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "T-023"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2024-Akbari",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2024-Rodriguez",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2024-Xiong",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2025-Milinovic1",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2025-Hui",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "T-024"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2024-Akbari",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2024-Rodriguez",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2025-Milinovic1",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "T-025"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "T-028"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2024-Akbari",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2024-Rodriguez",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2024-Xiong",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2025-Milinovic1",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2025-Hui",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2025-Zhao2",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "T-029"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "T-030"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "T-030"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "T-030"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "T-030"
+  },
+  {
+    "PaperID": "P-2025-Milinovic1",
+    "ReqID": "T-030"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "T-030"
+  },
+  {
+    "PaperID": "P-2025-Hui",
+    "ReqID": "T-030"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "T-030"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "T-030"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "T-030"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "T-031"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "T-031"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "T-031"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "T-031"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "T-031"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "T-031"
+  },
+  {
+    "PaperID": "P-2024-Akbari",
+    "ReqID": "T-031"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "T-031"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "T-031"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "T-031"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "T-031"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "T-031"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "T-031"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "T-031"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "T-031"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "T-031"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "T-031"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "T-031"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "T-031"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2024-Akbari",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2024-Rodriguez",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2025-Milinovic1",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "T-033"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2025-Milinovic1",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2025-Hui",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "T-034"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "T-035"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "T-035"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "T-035"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "T-035"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "T-036"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "T-036"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "T-036"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "T-036"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "T-037"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "U-002"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "U-003"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "U-004"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "U-005"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "U-005"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "U-005"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "U-005"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "U-005"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "U-005"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "U-005"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "U-005"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "U-005"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "U-005"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "U-006"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "U-009"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "U-009"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "U-009"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "U-009"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "U-009"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "U-010"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "U-010"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "U-011"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "U-011"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "U-012"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "U-012"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2024-Akbari",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "U-013"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2024-Akbari",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "U-014"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "U-015"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "U-015"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "U-015"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "U-015"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "R-005"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2024-Akbari",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2024-Rodriguez",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2024-Xiong",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2025-Milinovic1",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2025-Hui",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "R-007"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "R-022"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "R-022"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "BN-001"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "BN-002"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "BN-002"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "BN-002"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "BN-002"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "BN-003"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2024-Rodriguez",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2024-Xiong",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2025-Milinovic1",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2025-Hui",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2025-Zhao2",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "BN-004"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "BN-005"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "BN-006"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "BN-007"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2024-Rodriguez",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2024-Xiong",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2025-Milinovic1",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2025-Hui",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2025-Zhao2",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "BN-008"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "BN-010"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "BN-010"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2024-Akbari",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "BN-011"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "BN-012"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "BN-012"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "BN-012"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "BN-012"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "BN-012"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "BN-012"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "BN-012"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "BN-012"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "BN-012"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "BN-012"
+  },
+  {
+    "PaperID": "P-2024-Rodriguez",
+    "ReqID": "BN-012"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "BN-012"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "BN-012"
+  },
+  {
+    "PaperID": "P-2025-Milinovic1",
+    "ReqID": "BN-012"
+  },
+  {
+    "PaperID": "P-2025-Hui",
+    "ReqID": "BN-012"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "BN-012"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "BN-013"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "BN-013"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2014-Schneider",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2023-Agrali",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2023-Xiao",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2024-Akbari",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2024-Duman",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2024-Rodriguez",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2024-Souza",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2024-Xiong",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2025-Milinovic1",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2025-Hui",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2025-Zhao2",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "BN-016"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "BN-017"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "BN-017"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "BN-017"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "BN-017"
+  },
+  {
+    "PaperID": "P-2025-Milinovic1",
+    "ReqID": "BN-017"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "BN-017"
+  },
+  {
+    "PaperID": "P-2025-Hui",
+    "ReqID": "BN-017"
+  },
+  {
+    "PaperID": "P-2025-GilGala",
+    "ReqID": "BN-017"
+  },
+  {
+    "PaperID": "P-2025-Milinovic2",
+    "ReqID": "BN-017"
+  },
+  {
+    "PaperID": "P-2025-Yildiz",
+    "ReqID": "BN-017"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2024-Akbari",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "BN-018"
+  },
+  {
+    "PaperID": "P-2022-Sadati",
+    "ReqID": "BN-019"
+  },
+  {
+    "PaperID": "P-2024-Pena",
+    "ReqID": "BN-019"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "BN-019"
+  },
+  {
+    "PaperID": "P-2022-Jia",
+    "ReqID": "BN-023"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "BN-023"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "BN-023"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "BN-023"
+  },
+  {
+    "PaperID": "P-2023-Wang2",
+    "ReqID": "BN-023"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "BN-023"
+  },
+  {
+    "PaperID": "P-2024-Akbari",
+    "ReqID": "BN-023"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "BN-023"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "BN-023"
+  },
+  {
+    "PaperID": "P-2024-Woo",
+    "ReqID": "BN-023"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "BN-023"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "BN-023"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "BN-023"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "BN-023"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "BN-023"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "BN-023"
+  },
+  {
+    "PaperID": "P-2025-Meyer",
+    "ReqID": "BN-023"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "BN-023"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "BN-023"
+  },
+  {
+    "PaperID": "P-2022-Erdem",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2021-Xiao",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2015-Goeke",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2023-Amiri",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2023-Bezzi",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2023-Catay",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2023-Dong",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2023-Fan",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2023-Comert",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2023-Ma",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2023-Ren",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2023-Wang1",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2023-Wang3",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2023-Yao",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2024-Akbari",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2024-Fan",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2024-Islim",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2024-Longhitano",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2024-Ma",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2024-Qian",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2024-Xia",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2024-Xiao",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2024-Zhou1",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2024-Zhou2",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2025-Moradi",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2025-Ouyang",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2025-Yang",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2025-Xie",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2025-Xu",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2025-Li",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2025-Zhao",
+    "ReqID": "VK-002"
+  },
+  {
+    "PaperID": "P-2025-Tran",
+    "ReqID": "VK-002"
+  }
+]

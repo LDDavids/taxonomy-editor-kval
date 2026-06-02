@@ -7,4 +7,5 @@ Kā palaist doto projektu:
 2.4. Vai nu caur Mongosh/MongoDB Compass/Mongosh caur IDE izveido jaunu Datubāzi, ko izmantot projektam
 3. Pašā projektā Server\index.js failā 'Test1' vietā ievada sava MongoDB Datubāzes nosaukumu
 4. Terminālī palaiž `node server\index.js` lai palaistu serveri
-5. Serveri var aizpildīt ar test datiem ar `node server\seed.js`
+5. Serveri var aizpildīt ar test datiem ar `node server/seed.js`
+6. Serveri var aizpildīt ar oriģinālā json datiem ar `node server/seed.js datajs_seed_data`

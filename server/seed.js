@@ -5,7 +5,8 @@ const crypto = require('crypto');
 
 const URI     = "mongodb://localhost:27017";
 const DB_NAME = "Test1";
-const DATA_DIR = path.join(__dirname, "..", "data", "mongodb_data");
+const DATA_DIR_NAME = process.env.SEED_DATA_DIR || process.argv[2] || "mongodb_data";
+const DATA_DIR = path.join(__dirname, "..", "data", DATA_DIR_NAME);
 
 const entityCollections = [
   { name: "taxonomy",     file: "taxonomy.json"     },
@@ -32,12 +33,17 @@ function stableObjectId(collection, legacyId) {
   return new ObjectId(crypto.createHash('md5').update(`${collection}:${legacyId}`).digest('hex').slice(0, 24));
 }
 
+function seedKey(item) {
+  return item.ID || item.Kods;
+}
+
 async function seed() {
   const client = new MongoClient(URI);
 
   try {
     await client.connect();
-    console.log(`Connected to MongoDB — DB: ${DB_NAME}\n`);
+    console.log(`Connected to MongoDB — DB: ${DB_NAME}`);
+    console.log(`Seed data: ${DATA_DIR_NAME}\n`);
     const db = client.db(DB_NAME);
 
     const maps = {};
@@ -49,7 +55,7 @@ async function seed() {
         continue;
       }
 
-      maps[name] = new Map(data.map(item => [item.ID, stableObjectId(name, item.ID)]));
+      maps[name] = new Map(data.map(item => [seedKey(item), stableObjectId(name, seedKey(item))]));
     }
 
     for (const { name, file } of entityCollections) {
@@ -59,7 +65,7 @@ async function seed() {
       const normalized = data.map(item => {
         const { ID, ...rest } = item;
         const doc = {
-          _id: maps[name].get(ID),
+          _id: maps[name].get(seedKey(item)),
           ...rest,
           Kods: item.Kods || ID
         };

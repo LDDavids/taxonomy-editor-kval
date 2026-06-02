@@ -5,7 +5,8 @@ const paperSchema = new mongoose.Schema({
   Nosaukums:   { type: String, required: true },
   Autori:      [{ type: String }],
   Gads:        { type: Number },
-  URL:         { type: String, default: null }
+  URL:         { type: String, default: null },
+  SortOrder:   { type: Number, default: 10 }
 });
 
 module.exports = mongoose.model('Paper', paperSchema);

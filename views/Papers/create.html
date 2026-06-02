@@ -61,7 +61,7 @@
       <h5 class="mb-3">Saites</h5>
       <div class="row gx-2">
 
-        <div class="col-lg-4 col-md-6 mb-3">
+        <div class="col-lg-6 col-md-6 mb-3">
           <div class="card h-100">
             <div class="card-header d-flex align-items-center justify-content-between py-2">
               <span class="fw-semibold">Taxonomy</span>
@@ -74,7 +74,7 @@
           </div>
         </div>
 
-        <div class="col-lg-4 col-md-6 mb-3">
+        <div class="col-lg-6 col-md-6 mb-3">
           <div class="card h-100">
             <div class="card-header d-flex align-items-center justify-content-between py-2">
               <span class="fw-semibold">Methods</span>
@@ -84,19 +84,6 @@
               </div>
             </div>
             <div class="card-body p-1 panel-scroll"><div id="methods-list"></div></div>
-          </div>
-        </div>
-
-        <div class="col-lg-4 col-md-6 mb-3">
-          <div class="card h-100">
-            <div class="card-header d-flex align-items-center justify-content-between py-2">
-              <span class="fw-semibold">Requirements</span>
-              <div class="d-flex gap-1">
-                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectAll('requirements')">Visi</button>
-                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('requirements')">Notīrīt</button>
-              </div>
-            </div>
-            <div class="card-body p-1 panel-scroll"><div id="requirements-list"></div></div>
           </div>
         </div>
 
@@ -129,7 +116,6 @@
     initData().then(() => {
       renderTaxonomyList('taxonomy-list');
       renderMethodsList('methods-list');
-      renderRequirementsList('requirements-list');
     }).catch(err => alert("Kļūda ielādējot datus: " + err.message));
 
     document.getElementById('mainForm').addEventListener('submit', async function (e) {
@@ -149,7 +135,6 @@
 
       const selectedTax     = getChecked('taxonomy');
       const selectedMethods = getChecked('methods');
-      const selectedReqs    = getChecked('requirements');
 
       try {
         const created = await createPaper(paper);
@@ -157,8 +142,6 @@
           await setPaperTaxonomyIds(created.ID, new Set(selectedTax));
         if (selectedMethods.length > 0)
           await setPaperMethodIds(created.ID, new Set(selectedMethods));
-        if (selectedReqs.length > 0)
-          await setPaperRequirementIds(created.ID, new Set(selectedReqs));
         window.location.href = '../Home/index.html';
       } catch (err) { window.alert(err.message); }
     });

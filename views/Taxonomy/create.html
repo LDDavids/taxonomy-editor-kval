@@ -50,8 +50,8 @@
     </div>
 
     <div class="col-12 col-md-6">
-      <label class="form-label fw-semibold">Bērnu kodu prefikss</label>
-      <input type="text" class="form-control" name="BernuKodaPrefikss" placeholder="BM1">
+      <label class="form-label fw-semibold">Koda prefikss</label>
+      <input type="text" class="form-control" name="KodaPrefiks" placeholder="BM1">
     </div>
 
     <!-- Saišu paneļi -->
@@ -142,7 +142,7 @@
         Nosaukums: form.Nosaukums.value.trim(),
         Apraksts:  form.Apraksts.value.trim(),
         ParentID:  form.ParentID.value || null,
-        BernuKodaPrefikss: form.BernuKodaPrefikss.value.trim()
+        KodaPrefiks: normalizeKodaPrefiks(form.KodaPrefiks.value, form.Kods.value)
       };
 
       const selectedPapers = getChecked('papers');

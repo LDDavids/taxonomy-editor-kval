@@ -1,0 +1,872 @@
+[
+  {
+    "Kods": "VS-001",
+    "Apraksts": "The system shall provide automatic logistics route planning and optimization",
+    "GrupasID": "GRP-01",
+    "SortOrder": 10
+  },
+  {
+    "Kods": "VS-002",
+    "Apraksts": "The system shall maximize delivery efficiency",
+    "GrupasID": "GRP-01",
+    "SortOrder": 20
+  },
+  {
+    "Kods": "VS-003",
+    "Apraksts": "The system shall reduce operational costs",
+    "GrupasID": "GRP-01",
+    "SortOrder": 30
+  },
+  {
+    "Kods": "VS-004",
+    "Apraksts": "The system shall ensure timely order fulfillment",
+    "GrupasID": "GRP-01",
+    "SortOrder": 40
+  },
+  {
+    "Kods": "VS-005",
+    "Apraksts": "The system shall ensure robustness by providing alternative plans if an electric vehicle is unavailable (e.g., in maintenance)",
+    "GrupasID": "GRP-01",
+    "SortOrder": 50
+  },
+  {
+    "Kods": "VS-006",
+    "Apraksts": "The system shall support multi-day planning (3+ days with a single charge)",
+    "GrupasID": "GRP-01",
+    "SortOrder": 60
+  },
+  {
+    "Kods": "LS-001",
+    "Apraksts": "The system shall support a simple customer service scenario (vehicles visit customers)",
+    "GrupasID": "GRP-02",
+    "SortOrder": 10
+  },
+  {
+    "Kods": "LS-002",
+    "Apraksts": "The system shall support collection scenarios (vehicles collect materials from customers)",
+    "GrupasID": "GRP-02",
+    "SortOrder": 20
+  },
+  {
+    "Kods": "LS-003",
+    "Apraksts": "The system shall support delivery scenarios (vehicles deliver materials to customers)",
+    "GrupasID": "GRP-02",
+    "SortOrder": 30
+  },
+  {
+    "Kods": "LS-004",
+    "Apraksts": "The system shall support combined scenarios (simultaneous collection and delivery)",
+    "GrupasID": "GRP-02",
+    "SortOrder": 40
+  },
+  {
+    "Kods": "LS-005",
+    "Apraksts": "The system shall ensure that collected materials are delivered to a warehouse after collection",
+    "GrupasID": "GRP-02",
+    "SortOrder": 50
+  },
+  {
+    "Kods": "LS-006",
+    "Apraksts": "The system shall ensure material loading at the warehouse before delivery",
+    "GrupasID": "GRP-02",
+    "SortOrder": 60
+  },
+  {
+    "Kods": "LS-007",
+    "Apraksts": "The system shall ensure vehicle return to the depot",
+    "GrupasID": "GRP-02",
+    "SortOrder": 70
+  },
+  {
+    "Kods": "LS-008",
+    "Apraksts": "The system shall support multiple-route scenarios within one working day (e.g., multiple trips to base/landfill/warehouse)",
+    "GrupasID": "GRP-02",
+    "SortOrder": 80
+  },
+  {
+    "Kods": "OK-001",
+    "Apraksts": "The system shall support optimization by score (maximize total route evaluation)",
+    "GrupasID": "GRP-03",
+    "SortOrder": 10
+  },
+  {
+    "Kods": "OK-002",
+    "Apraksts": "The system shall support optimization by distance (minimize total distance)",
+    "GrupasID": "GRP-03",
+    "SortOrder": 20
+  },
+  {
+    "Kods": "OK-003",
+    "Apraksts": "The system shall support optimization by cost",
+    "GrupasID": "GRP-03",
+    "SortOrder": 30
+  },
+  {
+    "Kods": "OK-004",
+    "Apraksts": "The system shall support optimization by CO₂ savings",
+    "GrupasID": "GRP-03",
+    "SortOrder": 40
+  },
+  {
+    "Kods": "P-001",
+    "Apraksts": "Each order shall specify an exact GPS location (longitude, latitude)",
+    "GrupasID": "GRP-04",
+    "SortOrder": 10
+  },
+  {
+    "Kods": "P-002",
+    "Apraksts": "Each order shall specify the number of product units (quantity/volume)",
+    "GrupasID": "GRP-04",
+    "SortOrder": 20
+  },
+  {
+    "Kods": "P-003",
+    "Apraksts": "Each order shall define one or more availability time windows (hh:mm:ss–hh:mm:ss)",
+    "GrupasID": "GRP-04",
+    "SortOrder": 30
+  },
+  {
+    "Kods": "P-004",
+    "Apraksts": "Each order shall specify the required service time duration (hh:mm:ss)",
+    "GrupasID": "GRP-04",
+    "SortOrder": 40
+  },
+  {
+    "Kods": "P-005",
+    "Apraksts": "Each order shall be assigned a regional affiliation (zone)",
+    "GrupasID": "GRP-04",
+    "SortOrder": 50
+  },
+  {
+    "Kods": "P-006",
+    "Apraksts": "Each order shall define a priority level (higher value = higher priority)",
+    "GrupasID": "GRP-04",
+    "SortOrder": 60
+  },
+  {
+    "Kods": "P-007",
+    "Apraksts": "Each order shall specify the expected revenue for service execution",
+    "GrupasID": "GRP-04",
+    "SortOrder": 70
+  },
+  {
+    "Kods": "P-008",
+    "Apraksts": "Each order shall define the product or material type",
+    "GrupasID": "GRP-04",
+    "SortOrder": 80
+  },
+  {
+    "Kods": "P-009",
+    "Apraksts": "Each order shall define the service type (delivery, collection, or both)",
+    "GrupasID": "GRP-04",
+    "SortOrder": 90
+  },
+  {
+    "Kods": "P-010",
+    "Apraksts": "Each order shall define the energy consumption required for its execution",
+    "GrupasID": "GRP-04",
+    "SortOrder": 100
+  },
+  {
+    "Kods": "P-011",
+    "Apraksts": "The system shall support a requirement for the vehicle to approach the customer from the same side of the road",
+    "GrupasID": "GRP-05",
+    "SortOrder": 10
+  },
+  {
+    "Kods": "P-012",
+    "Apraksts": "The system shall support a requirement allowing the vehicle to approach from either side of the road",
+    "GrupasID": "GRP-05",
+    "SortOrder": 20
+  },
+  {
+    "Kods": "P-013",
+    "Apraksts": "The system shall support a requirement prohibiting U-turns when leaving the customer location",
+    "GrupasID": "GRP-05",
+    "SortOrder": 30
+  },
+  {
+    "Kods": "P-014",
+    "Apraksts": "The system shall respect special access conditions defined for each order",
+    "GrupasID": "GRP-05",
+    "SortOrder": 40
+  },
+  {
+    "Kods": "N-001",
+    "Apraksts": "The warehouse must specify exact GPS coordinates (longitude, latitude).",
+    "GrupasID": "GRP-06",
+    "SortOrder": 10
+  },
+  {
+    "Kods": "N-002",
+    "Apraksts": "The warehouse must define working hours (availability period) in hh:mm:ss-hh:mm:ss format.",
+    "GrupasID": "GRP-06",
+    "SortOrder": 20
+  },
+  {
+    "Kods": "N-003",
+    "Apraksts": "The warehouse must specify standard loading/unloading time in hh:mm:ss format.",
+    "GrupasID": "GRP-06",
+    "SortOrder": 30
+  },
+  {
+    "Kods": "N-004",
+    "Apraksts": "The warehouse must define maximum storage capacity.",
+    "GrupasID": "GRP-06",
+    "SortOrder": 40
+  },
+  {
+    "Kods": "N-005",
+    "Apraksts": "The warehouse must specify handled product/material types.",
+    "GrupasID": "GRP-06",
+    "SortOrder": 50
+  },
+  {
+    "Kods": "N-006",
+    "Apraksts": "The warehouse must be assigned a regional affiliation (zone/zones from 0 to 63).",
+    "GrupasID": "GRP-06",
+    "SortOrder": 60
+  },
+  {
+    "Kods": "N-007",
+    "Apraksts": "The warehouse must specify vehicle access conditions (road side usage).",
+    "GrupasID": "GRP-06",
+    "SortOrder": 70
+  },
+  {
+    "Kods": "ST-001",
+    "Apraksts": "The depot must specify exact GPS coordinates (longitude, latitude).",
+    "GrupasID": "GRP-07",
+    "SortOrder": 10
+  },
+  {
+    "Kods": "ST-002",
+    "Apraksts": "The depot must define working hours (availability period) in hh:mm:ss-hh:mm:ss format.",
+    "GrupasID": "GRP-07",
+    "SortOrder": 20
+  },
+  {
+    "Kods": "ST-003",
+    "Apraksts": "The depot must specify vehicle preparation time before departure in hh:mm:ss format.",
+    "GrupasID": "GRP-07",
+    "SortOrder": 30
+  },
+  {
+    "Kods": "ST-004",
+    "Apraksts": "The depot must specify time required for task completion/vehicle parking in hh:mm:ss format.",
+    "GrupasID": "GRP-07",
+    "SortOrder": 40
+  },
+  {
+    "Kods": "T-001",
+    "Apraksts": "The vehicle must specify fuel type.",
+    "GrupasID": "GRP-08",
+    "SortOrder": 10
+  },
+  {
+    "Kods": "T-002",
+    "Apraksts": "The vehicle must specify starting depot/base location.",
+    "GrupasID": "GRP-08",
+    "SortOrder": 20
+  },
+  {
+    "Kods": "T-003",
+    "Apraksts": "The vehicle must specify ending depot/base location.",
+    "GrupasID": "GRP-08",
+    "SortOrder": 30
+  },
+  {
+    "Kods": "T-004",
+    "Apraksts": "The vehicle must specify maximum working day duration in hh:mm:ss format.",
+    "GrupasID": "GRP-08",
+    "SortOrder": 40
+  },
+  {
+    "Kods": "T-005",
+    "Apraksts": "The vehicle must specify capacity (maximum transportable amount).",
+    "GrupasID": "GRP-08",
+    "SortOrder": 50
+  },
+  {
+    "Kods": "T-006",
+    "Apraksts": "The vehicle must specify regional restrictions (allowed operating zones).",
+    "GrupasID": "GRP-08",
+    "SortOrder": 60
+  },
+  {
+    "Kods": "T-007",
+    "Apraksts": "The vehicle must specify cargo compartment configuration for different materials.",
+    "GrupasID": "GRP-08",
+    "SortOrder": 70
+  },
+  {
+    "Kods": "T-008",
+    "Apraksts": "The vehicle must specify weight (for route planning).",
+    "GrupasID": "GRP-08",
+    "SortOrder": 80
+  },
+  {
+    "Kods": "T-010",
+    "Apraksts": "The system must support a maximum number of customers served by a single vehicle.",
+    "GrupasID": "GRP-09",
+    "SortOrder": 10
+  },
+  {
+    "Kods": "T-011",
+    "Apraksts": "The system must support a maximum transported quantity per trip.",
+    "GrupasID": "GRP-09",
+    "SortOrder": 20
+  },
+  {
+    "Kods": "T-012",
+    "Apraksts": "The system must respect vehicle zonal restrictions.",
+    "GrupasID": "GRP-09",
+    "SortOrder": 30
+  },
+  {
+    "Kods": "T-013",
+    "Apraksts": "The system must support a maximum distance limit per vehicle per driving loop.",
+    "GrupasID": "GRP-09",
+    "SortOrder": 40
+  },
+  {
+    "Kods": "T-014",
+    "Apraksts": "The system must support a maximum total distance limit per vehicle.",
+    "GrupasID": "GRP-09",
+    "SortOrder": 50
+  },
+  {
+    "Kods": "T-015",
+    "Apraksts": "The vehicle must specify mandatory rest time interval in hh:mm:ss-hh:mm:ss format.",
+    "GrupasID": "GRP-10",
+    "SortOrder": 10
+  },
+  {
+    "Kods": "T-016",
+    "Apraksts": "The vehicle must specify rest duration in hh:mm:ss format.",
+    "GrupasID": "GRP-10",
+    "SortOrder": 20
+  },
+  {
+    "Kods": "T-017",
+    "Apraksts": "The system must automatically include rest periods in the route.",
+    "GrupasID": "GRP-10",
+    "SortOrder": 30
+  },
+  {
+    "Kods": "T-018",
+    "Apraksts": "The system must specify whether the break occurs at a base/landfill (parallel charging available).",
+    "GrupasID": "GRP-10",
+    "SortOrder": 40
+  },
+  {
+    "Kods": "T-019",
+    "Apraksts": "The vehicle must specify cost per driven kilometer.",
+    "GrupasID": "GRP-11",
+    "SortOrder": 10
+  },
+  {
+    "Kods": "T-020",
+    "Apraksts": "The vehicle must specify hourly rate for active working time.",
+    "GrupasID": "GRP-11",
+    "SortOrder": 20
+  },
+  {
+    "Kods": "T-021",
+    "Apraksts": "The vehicle must specify idle/waiting cost.",
+    "GrupasID": "GRP-11",
+    "SortOrder": 30
+  },
+  {
+    "Kods": "T-022",
+    "Apraksts": "The vehicle must specify waiting cost at depot/base.",
+    "GrupasID": "GRP-11",
+    "SortOrder": 40
+  },
+  {
+    "Kods": "T-023",
+    "Apraksts": "The vehicle must specify fixed cost for being included in the solution.",
+    "GrupasID": "GRP-11",
+    "SortOrder": 50
+  },
+  {
+    "Kods": "T-024",
+    "Apraksts": "The electric vehicle must specify usable (actual) battery capacity in kWh.",
+    "GrupasID": "GRP-12",
+    "SortOrder": 10
+  },
+  {
+    "Kods": "T-025",
+    "Apraksts": "The electric vehicle must specify driving energy consumption in Wh/km.",
+    "GrupasID": "GRP-12",
+    "SortOrder": 20
+  },
+  {
+    "Kods": "T-026",
+    "Apraksts": "The electric vehicle must specify idle energy consumption in Wh/hour.",
+    "GrupasID": "GRP-12",
+    "SortOrder": 30
+  },
+  {
+    "Kods": "T-027",
+    "Apraksts": "The electric vehicle must specify base energy consumption independent of driving/idle state.",
+    "GrupasID": "GRP-12",
+    "SortOrder": 40
+  },
+  {
+    "Kods": "T-028",
+    "Apraksts": "The electric vehicle must specify available charging port types and quantities.",
+    "GrupasID": "GRP-12",
+    "SortOrder": 50
+  },
+  {
+    "Kods": "T-029",
+    "Apraksts": "The system must monitor battery charge level throughout the route.",
+    "GrupasID": "GRP-12",
+    "SortOrder": 60
+  },
+  {
+    "Kods": "T-030",
+    "Apraksts": "The system must automatically include charging stops when required.",
+    "GrupasID": "GRP-12",
+    "SortOrder": 70
+  },
+  {
+    "Kods": "T-031",
+    "Apraksts": "The system must support optimal charging level strategy (e.g., 90% instead of 100%).",
+    "GrupasID": "GRP-12",
+    "SortOrder": 80
+  },
+  {
+    "Kods": "T-032",
+    "Apraksts": "The system must adapt EV charging to rest periods.",
+    "GrupasID": "GRP-12",
+    "SortOrder": 90
+  },
+  {
+    "Kods": "T-033",
+    "Apraksts": "Linear energy level calculation must be used.",
+    "GrupasID": "GRP-12",
+    "SortOrder": 100
+  },
+  {
+    "Kods": "T-034",
+    "Apraksts": "Linear charging model must be used.",
+    "GrupasID": "GRP-12",
+    "SortOrder": 110
+  },
+  {
+    "Kods": "T-035",
+    "Apraksts": "The electric vehicle must specify actual battery State of Health (SoH) percentage.",
+    "GrupasID": "GRP-12",
+    "SortOrder": 120
+  },
+  {
+    "Kods": "T-036",
+    "Apraksts": "The electric vehicle must specify historical degradation (kWh loss per year).",
+    "GrupasID": "GRP-12",
+    "SortOrder": 130
+  },
+  {
+    "Kods": "T-037",
+    "Apraksts": "The system must consider seasonal impact on driving range (winter/summer) if data is available.",
+    "GrupasID": "GRP-12",
+    "SortOrder": 140
+  },
+  {
+    "Kods": "T-039",
+    "Apraksts": "The system must consider elevation gain/loss and its impact on energy consumption.",
+    "GrupasID": "GRP-12",
+    "SortOrder": 150
+  },
+  {
+    "Kods": "U-001",
+    "Apraksts": "The charging location must specify exact GPS coordinates (longitude, latitude).",
+    "GrupasID": "GRP-13",
+    "SortOrder": 10
+  },
+  {
+    "Kods": "U-002",
+    "Apraksts": "The charging location must specify the number of chargers available simultaneously.",
+    "GrupasID": "GRP-13",
+    "SortOrder": 20
+  },
+  {
+    "Kods": "U-003",
+    "Apraksts": "The charging location must specify the available charging port types.",
+    "GrupasID": "GRP-13",
+    "SortOrder": 30
+  },
+  {
+    "Kods": "U-004",
+    "Apraksts": "Each charging port must specify the port type (CCS, CHAdeMO, Type2, Wall).",
+    "GrupasID": "GRP-13",
+    "SortOrder": 40
+  },
+  {
+    "Kods": "U-005",
+    "Apraksts": "Each charging port must specify the maximum power in kW. Charging is linear.",
+    "GrupasID": "GRP-13",
+    "SortOrder": 50
+  },
+  {
+    "Kods": "U-006",
+    "Apraksts": "The charging location must specify working hours (availability period) in hh:mm:ss-hh:mm:ss format.",
+    "GrupasID": "GRP-13",
+    "SortOrder": 60
+  },
+  {
+    "Kods": "U-007",
+    "Apraksts": "The charging location must specify additional connection and disconnection time in hh:mm:ss format.",
+    "GrupasID": "GRP-13",
+    "SortOrder": 70
+  },
+  {
+    "Kods": "U-009",
+    "Apraksts": "Each charging port must specify a fixed price per kWh.",
+    "GrupasID": "GRP-14",
+    "SortOrder": 10
+  },
+  {
+    "Kods": "U-010",
+    "Apraksts": "The system must support dynamic charging pricing based on time of day.",
+    "GrupasID": "GRP-14",
+    "SortOrder": 20
+  },
+  {
+    "Kods": "U-011",
+    "Apraksts": "Dynamic pricing must specify the time period in hh:mm:ss-hh:mm:ss format.",
+    "GrupasID": "GRP-14",
+    "SortOrder": 30
+  },
+  {
+    "Kods": "U-012",
+    "Apraksts": "Dynamic pricing must specify the price per kWh for the given time period.",
+    "GrupasID": "GRP-14",
+    "SortOrder": 40
+  },
+  {
+    "Kods": "U-013",
+    "Apraksts": "The system must optimize charging costs by selecting the cheapest charging locations.",
+    "GrupasID": "GRP-14",
+    "SortOrder": 50
+  },
+  {
+    "Kods": "U-014",
+    "Apraksts": "The system must optimize charging costs by selecting the cheapest charging time when dynamic pricing is available.",
+    "GrupasID": "GRP-14",
+    "SortOrder": 60
+  },
+  {
+    "Kods": "U-015",
+    "Apraksts": "The system must minimize charging time by selecting an appropriate charging power.",
+    "GrupasID": "GRP-14",
+    "SortOrder": 70
+  },
+  {
+    "Kods": "R-001",
+    "Apraksts": "The system must return the total route length in meters for all used vehicles.",
+    "GrupasID": "GRP-15",
+    "SortOrder": 10
+  },
+  {
+    "Kods": "R-002",
+    "Apraksts": "The system must return the list of used vehicles.",
+    "GrupasID": "GRP-15",
+    "SortOrder": 20
+  },
+  {
+    "Kods": "R-003",
+    "Apraksts": "Each vehicle must have its identifier/name specified.",
+    "GrupasID": "GRP-15",
+    "SortOrder": 30
+  },
+  {
+    "Kods": "R-004",
+    "Apraksts": "Each vehicle must have the distance traveled in meters specified.",
+    "GrupasID": "GRP-15",
+    "SortOrder": 40
+  },
+  {
+    "Kods": "R-005",
+    "Apraksts": "Each vehicle must have the route start time specified (yyyy-mm-dd hh:mm:ss).",
+    "GrupasID": "GRP-15",
+    "SortOrder": 50
+  },
+  {
+    "Kods": "R-006",
+    "Apraksts": "Each vehicle must return the sequence of visits.",
+    "GrupasID": "GRP-15",
+    "SortOrder": 60
+  },
+  {
+    "Kods": "R-007",
+    "Apraksts": "Each ETL must return the predicted battery level at the end of the route (%).",
+    "GrupasID": "GRP-15",
+    "SortOrder": 70
+  },
+  {
+    "Kods": "R-008",
+    "Apraksts": "Each ETL must return the number of days it can operate with the current battery level.",
+    "GrupasID": "GRP-15",
+    "SortOrder": 80
+  },
+  {
+    "Kods": "R-009",
+    "Apraksts": "Each ETL must return a fuel/electricity cost comparison (EUR diesel vs ETL).",
+    "GrupasID": "GRP-15",
+    "SortOrder": 90
+  },
+  {
+    "Kods": "R-010",
+    "Apraksts": "Each ETL must return CO2 savings compared to diesel (kg CO2).",
+    "GrupasID": "GRP-15",
+    "SortOrder": 100
+  },
+  {
+    "Kods": "R-011",
+    "Apraksts": "Each vehicle must provide a detailed task list.",
+    "GrupasID": "GRP-15",
+    "SortOrder": 110
+  },
+  {
+    "Kods": "R-012",
+    "Apraksts": "Each task must have a task name specified.",
+    "GrupasID": "GRP-15",
+    "SortOrder": 120
+  },
+  {
+    "Kods": "R-013",
+    "Apraksts": "Each task must have an arrival time specified (yyyy-mm-dd hh:mm:ss).",
+    "GrupasID": "GRP-15",
+    "SortOrder": 130
+  },
+  {
+    "Kods": "R-014",
+    "Apraksts": "Each task must have a departure time specified (yyyy-mm-dd hh:mm:ss).",
+    "GrupasID": "GRP-15",
+    "SortOrder": 140
+  },
+  {
+    "Kods": "R-015",
+    "Apraksts": "Each task must have the service time specified (hh:mm:ss).",
+    "GrupasID": "GRP-15",
+    "SortOrder": 150
+  },
+  {
+    "Kods": "R-016",
+    "Apraksts": "Each task must have the travel time from the previous task specified (hh:mm:ss).",
+    "GrupasID": "GRP-15",
+    "SortOrder": 160
+  },
+  {
+    "Kods": "R-017",
+    "Apraksts": "Each task must have the total time (service + travel) specified (hh:mm:ss).",
+    "GrupasID": "GRP-15",
+    "SortOrder": 170
+  },
+  {
+    "Kods": "R-018",
+    "Apraksts": "Each task must have the travel distance from the previous task in meters.",
+    "GrupasID": "GRP-15",
+    "SortOrder": 180
+  },
+  {
+    "Kods": "R-019",
+    "Apraksts": "Each task must provide the precise driving route geometry (list of GPS coordinates).",
+    "GrupasID": "GRP-15",
+    "SortOrder": 190
+  },
+  {
+    "Kods": "R-020",
+    "Apraksts": "The system must specify the route end time for each vehicle.",
+    "GrupasID": "GRP-15",
+    "SortOrder": 200
+  },
+  {
+    "Kods": "R-021",
+    "Apraksts": "Each task must specify the predicted battery level (%).",
+    "GrupasID": "GRP-15",
+    "SortOrder": 210
+  },
+  {
+    "Kods": "R-022",
+    "Apraksts": "Each task must specify energy consumption (kWh).",
+    "GrupasID": "GRP-15",
+    "SortOrder": 220
+  },
+  {
+    "Kods": "BN-001",
+    "Apraksts": "The system must include higher priority orders first in the route.",
+    "GrupasID": "GRP-16",
+    "SortOrder": 10
+  },
+  {
+    "Kods": "BN-002",
+    "Apraksts": "The system must consider revenue when deciding order inclusion.",
+    "GrupasID": "GRP-16",
+    "SortOrder": 20
+  },
+  {
+    "Kods": "BN-003",
+    "Apraksts": "The system must respect all specified time windows (orders, warehouses, depots).",
+    "GrupasID": "GRP-16",
+    "SortOrder": 30
+  },
+  {
+    "Kods": "BN-004",
+    "Apraksts": "The system must respect vehicle capacity limits.",
+    "GrupasID": "GRP-16",
+    "SortOrder": 40
+  },
+  {
+    "Kods": "BN-005",
+    "Apraksts": "The system must respect vehicle working time limits.",
+    "GrupasID": "GRP-16",
+    "SortOrder": 50
+  },
+  {
+    "Kods": "BN-006",
+    "Apraksts": "The system must respect zonal restrictions (vehicles, orders, warehouses).",
+    "GrupasID": "GRP-16",
+    "SortOrder": 60
+  },
+  {
+    "Kods": "BN-007",
+    "Apraksts": "The system must respect material type matching with vehicle configuration.",
+    "GrupasID": "GRP-16",
+    "SortOrder": 70
+  },
+  {
+    "Kods": "BN-008",
+    "Apraksts": "The system must respect warehouse capacity limits.",
+    "GrupasID": "GRP-16",
+    "SortOrder": 80
+  },
+  {
+    "Kods": "BN-009",
+    "Apraksts": "The system must respect ETL weight limits (e.g., 27t).",
+    "GrupasID": "GRP-16",
+    "SortOrder": 90
+  },
+  {
+    "Kods": "BN-010",
+    "Apraksts": "The system must respect minimum battery level at the end of the route (e.g., 20%).",
+    "GrupasID": "GRP-16",
+    "SortOrder": 100
+  },
+  {
+    "Kods": "BN-011",
+    "Apraksts": "The system should aim to minimize total costs.",
+    "GrupasID": "GRP-16",
+    "SortOrder": 110
+  },
+  {
+    "Kods": "BN-012",
+    "Apraksts": "The system should aim to minimize total route length.",
+    "GrupasID": "GRP-16",
+    "SortOrder": 120
+  },
+  {
+    "Kods": "BN-013",
+    "Apraksts": "The system should aim to maximize revenue.",
+    "GrupasID": "GRP-16",
+    "SortOrder": 130
+  },
+  {
+    "Kods": "BN-014",
+    "Apraksts": "The system should aim to minimize the number of vehicles used.",
+    "GrupasID": "GRP-16",
+    "SortOrder": 140
+  },
+  {
+    "Kods": "BN-015",
+    "Apraksts": "The system should aim to maximize 'in service time' (productive time vs travel).",
+    "GrupasID": "GRP-16",
+    "SortOrder": 150
+  },
+  {
+    "Kods": "BN-016",
+    "Apraksts": "The system must monitor battery charge level over the entire route.",
+    "GrupasID": "GRP-16",
+    "SortOrder": 160
+  },
+  {
+    "Kods": "BN-017",
+    "Apraksts": "The system must automatically include charging stops if battery level is insufficient.",
+    "GrupasID": "GRP-16",
+    "SortOrder": 170
+  },
+  {
+    "Kods": "BN-018",
+    "Apraksts": "The system must optimize charging costs by selecting between available charging stations.",
+    "GrupasID": "GRP-16",
+    "SortOrder": 180
+  },
+  {
+    "Kods": "BN-019",
+    "Apraksts": "The system must consider energy consumption in driving, idle, and at locations.",
+    "GrupasID": "GRP-16",
+    "SortOrder": 190
+  },
+  {
+    "Kods": "BN-020",
+    "Apraksts": "The system must consider increased energy consumption during winter (heating).",
+    "GrupasID": "GRP-16",
+    "SortOrder": 200
+  },
+  {
+    "Kods": "BN-021",
+    "Apraksts": "The system must optimize the route according to terrain (containers up/downhill).",
+    "GrupasID": "GRP-16",
+    "SortOrder": 210
+  },
+  {
+    "Kods": "BN-022",
+    "Apraksts": "The system must support multi-day range strategy (e.g., 3 days with one charge).",
+    "GrupasID": "GRP-16",
+    "SortOrder": 220
+  },
+  {
+    "Kods": "BN-023",
+    "Apraksts": "The system must optimize charging level (up to 90%, not 100%, battery protection).",
+    "GrupasID": "GRP-16",
+    "SortOrder": 230
+  },
+  {
+    "Kods": "VK-001",
+    "Apraksts": "The system must find a solution that respects all hard constraints.",
+    "GrupasID": "GRP-17",
+    "SortOrder": 10
+  },
+  {
+    "Kods": "VK-002",
+    "Apraksts": "The system must optimize the selected criterion (cost or score).",
+    "GrupasID": "GRP-17",
+    "SortOrder": 20
+  },
+  {
+    "Kods": "VK-003",
+    "Apraksts": "The system must ensure a realistically feasible route plan.",
+    "GrupasID": "GRP-17",
+    "SortOrder": 30
+  },
+  {
+    "Kods": "VK-004",
+    "Apraksts": "The system must provide clear and detailed information about the planned route.",
+    "GrupasID": "GRP-17",
+    "SortOrder": 40
+  },
+  {
+    "Kods": "VK-005",
+    "Apraksts": "The system must return a detailed error report if a solution cannot be found.",
+    "GrupasID": "GRP-17",
+    "SortOrder": 50
+  },
+  {
+    "Kods": "VK-006",
+    "Apraksts": "The system must ensure robustness - if one ETL is unavailable, an alternative plan is provided.",
+    "GrupasID": "GRP-17",
+    "SortOrder": 60
+  }
+]

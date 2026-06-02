@@ -1,0 +1,330 @@
+[
+  {
+    "Kods": "SM",
+    "Nosaukums": "Solution Methods",
+    "Apraksts": "Methods and approaches used to solve the EVRP.",
+    "ParentID": null,
+    "SortOrder": 80,
+    "KodaPrefiks": "SM"
+  },
+  {
+    "Kods": "SM1",
+    "Nosaukums": "Exact",
+    "Apraksts": "Exact methods that guarantee finding an optimal solution or prove that no optimal solution exists.",
+    "ParentID": "SM",
+    "SortOrder": 10,
+    "KodaPrefiks": "SM1"
+  },
+  {
+    "Kods": "SM2",
+    "Nosaukums": "Approximate",
+    "Apraksts": "Approximate methods that do not guarantee optimality but provide high-quality solutions with lower computational cost.",
+    "ParentID": "SM",
+    "SortOrder": 20,
+    "KodaPrefiks": "SM2"
+  },
+  {
+    "Kods": "SM3",
+    "Nosaukums": "Helpers",
+    "Apraksts": "Additional strategies or mechanisms integrated into other methods to improve search efficiency.",
+    "ParentID": "SM",
+    "SortOrder": 30,
+    "KodaPrefiks": "SM3"
+  },
+  {
+    "Kods": "SM11",
+    "Nosaukums": "Branch & Bound",
+    "Apraksts": "Systematic exploration of a search tree with bound calculations to prune non-promising subproblems and guarantee optimality.",
+    "ParentID": "SM1",
+    "SortOrder": 10,
+    "KodaPrefiks": "SM11"
+  },
+  {
+    "Kods": "SM12",
+    "Nosaukums": "Branch & Price",
+    "Apraksts": "An extension of branch-and-bound with column generation, where variables are generated dynamically by solving a pricing subproblem.",
+    "ParentID": "SM1",
+    "SortOrder": 20,
+    "KodaPrefiks": "SM12"
+  },
+  {
+    "Kods": "SM13",
+    "Nosaukums": "Dynamic Programming",
+    "Apraksts": "A method that decomposes a problem into subproblems and exploits the principle of optimal substructure, often used in route generation (e.g., labeling algorithms).",
+    "ParentID": "SM1",
+    "SortOrder": 30,
+    "KodaPrefiks": "SM13"
+  },
+  {
+    "Kods": "SM14",
+    "Nosaukums": "Decomposition Methods",
+    "Apraksts": "Approaches where the problem is divided into interrelated subproblems, such as using Lagrangian relaxation or Benders decomposition.",
+    "ParentID": "SM1",
+    "SortOrder": 40,
+    "KodaPrefiks": "SM14"
+  },
+  {
+    "Kods": "SM15",
+    "Nosaukums": "Constraint Programming",
+    "Apraksts": "A declarative approach where the problem is modeled with variables and constraints, and solutions are found through systematic constraint propagation and branching.",
+    "ParentID": "SM1",
+    "SortOrder": 50,
+    "KodaPrefiks": "SM15"
+  },
+  {
+    "Kods": "SM21",
+    "Nosaukums": "Metaheuristics",
+    "Apraksts": "General search strategies (e.g., ALNS, Tabu Search, GA) that balance intensification and diversification.",
+    "ParentID": "SM2",
+    "SortOrder": 10,
+    "KodaPrefiks": "SM21"
+  },
+  {
+    "Kods": "SM22",
+    "Nosaukums": "Learning-based",
+    "Apraksts": "Data- or experience-driven methods where the algorithm learns to improve decisions (e.g., reinforcement learning or neural networks).",
+    "ParentID": "SM2",
+    "SortOrder": 20,
+    "KodaPrefiks": "SM22"
+  },
+  {
+    "Kods": "SM23",
+    "Nosaukums": "Classical Heuristics",
+    "Apraksts": "Simple, problem-specific heuristics such as savings or insertion algorithms that quickly construct feasible solutions.",
+    "ParentID": "SM2",
+    "SortOrder": 30,
+    "KodaPrefiks": "SM23"
+  },
+  {
+    "Kods": "SM31",
+    "Nosaukums": "Adaptive",
+    "Apraksts": "Mechanisms that dynamically adjust parameters or operator selection depending on algorithm performance.",
+    "ParentID": "SM3",
+    "SortOrder": 10,
+    "KodaPrefiks": "SM31"
+  },
+  {
+    "Kods": "SM32",
+    "Nosaukums": "Strategic Oscillation",
+    "Apraksts": "A strategy where the search deliberately oscillates between different regimes (e.g., feasible and infeasible solutions) to enhance global exploration.",
+    "ParentID": "SM3",
+    "SortOrder": 20,
+    "KodaPrefiks": "SM32"
+  },
+  {
+    "Kods": "SM211",
+    "Nosaukums": "Trajectory-based",
+    "Apraksts": "Methods that evolve a single solution over time, gradually moving through the solution space.",
+    "ParentID": "SM21",
+    "SortOrder": 10,
+    "KodaPrefiks": "SM211"
+  },
+  {
+    "Kods": "SM212",
+    "Nosaukums": "Population-based",
+    "Apraksts": "Methods that maintain multiple candidate solutions simultaneously and evolve them in parallel.",
+    "ParentID": "SM21",
+    "SortOrder": 20,
+    "KodaPrefiks": "SM212"
+  },
+  {
+    "Kods": "SM213",
+    "Nosaukums": "Multi-start",
+    "Apraksts": "Methods that repeatedly start local search from different initial solutions.",
+    "ParentID": "SM21",
+    "SortOrder": 30,
+    "KodaPrefiks": "SM213"
+  },
+  {
+    "Kods": "SM2111",
+    "Nosaukums": "Hill Climbing",
+    "Apraksts": "A simple local search method that iteratively moves to the best available neighboring solution until a local optimum is reached.",
+    "ParentID": "SM211",
+    "SortOrder": 10,
+    "KodaPrefiks": "SM2111"
+  },
+  {
+    "Kods": "SM2112",
+    "Nosaukums": "Tabu Search",
+    "Apraksts": "An extension of local search with a memory mechanism that forbids recently performed moves to avoid cycling.",
+    "ParentID": "SM211",
+    "SortOrder": 20,
+    "KodaPrefiks": "SM2112"
+  },
+  {
+    "Kods": "SM2113",
+    "Nosaukums": "Iterated Local Search",
+    "Apraksts": "Repeated application of local search with controlled perturbations to move between local optima.",
+    "ParentID": "SM211",
+    "SortOrder": 30,
+    "KodaPrefiks": "SM2113"
+  },
+  {
+    "Kods": "SM2114",
+    "Nosaukums": "Simulated Annealing",
+    "Apraksts": "A stochastic method that accepts worsening solutions with temperature-controlled probability to escape local optima.",
+    "ParentID": "SM211",
+    "SortOrder": 40,
+    "KodaPrefiks": "SM2114"
+  },
+  {
+    "Kods": "SM2115",
+    "Nosaukums": "LAHC",
+    "Apraksts": "Late Acceptance Hill Climbing accepts a solution by comparing it to an earlier (not current) solution, allowing controlled deteriorations.",
+    "ParentID": "SM211",
+    "SortOrder": 50,
+    "KodaPrefiks": "SM2115"
+  },
+  {
+    "Kods": "SM2116",
+    "Nosaukums": "Variable Neighbourhood Search",
+    "Apraksts": "Systematically changes the neighborhood structure to escape local optima and expand the search in a structured way.",
+    "ParentID": "SM211",
+    "SortOrder": 60,
+    "KodaPrefiks": "SM2116"
+  },
+  {
+    "Kods": "SM2117",
+    "Nosaukums": "Large Neighbourhood Search",
+    "Apraksts": "A metaheuristic that iteratively improves a solution by partially destroying and repairing it, effectively exploring very large neighborhoods.",
+    "ParentID": "SM211",
+    "SortOrder": 70,
+    "KodaPrefiks": "SM2117"
+  },
+  {
+    "Kods": "SM2121",
+    "Nosaukums": "Genetic Algorithm",
+    "Apraksts": "An evolutionary-inspired method using selection, crossover, and mutation within a population.",
+    "ParentID": "SM212",
+    "SortOrder": 10,
+    "KodaPrefiks": "SM2121"
+  },
+  {
+    "Kods": "SM2122",
+    "Nosaukums": "Memetic Algorithm",
+    "Apraksts": "A genetic algorithm enhanced with additional local improvement applied to some or all individuals.",
+    "ParentID": "SM212",
+    "SortOrder": 20,
+    "KodaPrefiks": "SM2122"
+  },
+  {
+    "Kods": "SM2123",
+    "Nosaukums": "Ant Colony Optimization",
+    "Apraksts": "A swarm-inspired method where multiple agents construct solutions using pheromone-based feedback.",
+    "ParentID": "SM212",
+    "SortOrder": 30,
+    "KodaPrefiks": "SM2123"
+  },
+  {
+    "Kods": "SM2124",
+    "Nosaukums": "Artificial Bee Colony",
+    "Apraksts": "A population-based method with employed, onlooker, and scout bees balancing intensification and diversification.",
+    "ParentID": "SM212",
+    "SortOrder": 40,
+    "KodaPrefiks": "SM2124"
+  },
+  {
+    "Kods": "SM2131",
+    "Nosaukums": "GRASP",
+    "Apraksts": "Greedy Randomized Adaptive Search Procedure – repeatedly runs local search from different randomized starting solutions.",
+    "ParentID": "SM213",
+    "SortOrder": 10,
+    "KodaPrefiks": "SM2131"
+  },
+  {
+    "Kods": "SM221",
+    "Nosaukums": "Reinforcement Learning",
+    "Apraksts": "An approach where an agent learns optimal actions by interacting with an environment and receiving rewards.",
+    "ParentID": "SM22",
+    "SortOrder": 10,
+    "KodaPrefiks": "SM221"
+  },
+  {
+    "Kods": "SM2211",
+    "Nosaukums": "Q-learning",
+    "Apraksts": "A reinforcement learning method that learns a Q-value function for optimal action selection.",
+    "ParentID": "SM221",
+    "SortOrder": 10,
+    "KodaPrefiks": "SM2211"
+  },
+  {
+    "Kods": "SM222",
+    "Nosaukums": "Routing Policies",
+    "Apraksts": "Policies that define the decision-making function in the routing process depending on the system state.",
+    "ParentID": "SM22",
+    "SortOrder": 20,
+    "KodaPrefiks": "SM222"
+  },
+  {
+    "Kods": "SM223",
+    "Nosaukums": "End-to-end",
+    "Apraksts": "Neural network or reinforcement learning-based methods that directly generate routes or decision sequences from input data.",
+    "ParentID": "SM22",
+    "SortOrder": 30,
+    "KodaPrefiks": "SM223"
+  },
+  {
+    "Kods": "SM231",
+    "Nosaukums": "Constructive",
+    "Apraksts": "Methods that build a solution incrementally from an empty or partial solution.",
+    "ParentID": "SM23",
+    "SortOrder": 10,
+    "KodaPrefiks": "SM231"
+  },
+  {
+    "Kods": "SM2311",
+    "Nosaukums": "Nearest Neighbour",
+    "Apraksts": "Selects the closest unvisited customer at each step.",
+    "ParentID": "SM231",
+    "SortOrder": 10,
+    "KodaPrefiks": "SM2311"
+  },
+  {
+    "Kods": "SM2312",
+    "Nosaukums": "Clarke-Wright Savings",
+    "Apraksts": "Savings algorithm that merges routes based on cost savings.",
+    "ParentID": "SM231",
+    "SortOrder": 20,
+    "KodaPrefiks": "SM2312"
+  },
+  {
+    "Kods": "SM2313",
+    "Nosaukums": "Insertion",
+    "Apraksts": "Inserts customers at the position with minimal additional cost or maximum regret.",
+    "ParentID": "SM231",
+    "SortOrder": 30,
+    "KodaPrefiks": "SM2313"
+  },
+  {
+    "Kods": "SM232",
+    "Nosaukums": "Improvement",
+    "Apraksts": "Methods that improve an existing solution using local moves.",
+    "ParentID": "SM23",
+    "SortOrder": 20,
+    "KodaPrefiks": "SM232"
+  },
+  {
+    "Kods": "SM2321",
+    "Nosaukums": "Relocate",
+    "Apraksts": "Moves a customer or segment to another position within the same or a different route.",
+    "ParentID": "SM232",
+    "SortOrder": 10,
+    "KodaPrefiks": "SM2321"
+  },
+  {
+    "Kods": "SM2322",
+    "Nosaukums": "k-Opt",
+    "Apraksts": "Removes k edges and restructures route segments to reduce cost.",
+    "ParentID": "SM232",
+    "SortOrder": 20,
+    "KodaPrefiks": "SM2322"
+  },
+  {
+    "Kods": "SM2323",
+    "Nosaukums": "Or-Opt",
+    "Apraksts": "Moves a consecutive block of customers to another position while preserving internal order.",
+    "ParentID": "SM232",
+    "SortOrder": 30,
+    "KodaPrefiks": "SM2323"
+  }
+]

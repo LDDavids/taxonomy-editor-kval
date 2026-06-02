@@ -1,6 +1,6 @@
 [
-  { "ID": "GRP-1", "Nosaukums": "General",            "Apraksts": "General system requirements." },
-  { "ID": "GRP-2", "Nosaukums": "Logistics Scenarios","Apraksts": "Logistics and delivery scenario requirements." },
-  { "ID": "GRP-3", "Nosaukums": "Optimization",       "Apraksts": "Optimization objective requirements." },
-  { "ID": "GRP-4", "Nosaukums": "Orders",             "Apraksts": "Order and demand requirements." }
+  { "ID": "GRP-1", "Nosaukums": "General",            "Apraksts": "General system requirements.",                         "KodaPrefiks": "VS-" },
+  { "ID": "GRP-2", "Nosaukums": "Logistics Scenarios","Apraksts": "Logistics and delivery scenario requirements.",        "KodaPrefiks": "LS-" },
+  { "ID": "GRP-3", "Nosaukums": "Optimization",       "Apraksts": "Optimization objective requirements.",                 "KodaPrefiks": "OK-" },
+  { "ID": "GRP-4", "Nosaukums": "Orders",             "Apraksts": "Order and demand requirements.",                      "KodaPrefiks": "P-" }
 ]

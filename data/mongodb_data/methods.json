@@ -1,4 +1,4 @@
 [
-  { "ID": "SM",  "Kods": "SM",  "Nosaukums": "Solution Methods",  "Apraksts": "Methods used to solve EVRP.", "ParentID": null },
-  { "ID": "SM1", "Kods": "SM1", "Nosaukums": "Genetic Algorithm", "Apraksts": "Population-based search method.", "ParentID": "SM" }
+  { "ID": "SM",  "Kods": "SM",  "Nosaukums": "Solution Methods",  "Apraksts": "Methods used to solve EVRP.",       "ParentID": null, "KodaPrefiks": "SM" },
+  { "ID": "SM1", "Kods": "SM1", "Nosaukums": "Genetic Algorithm", "Apraksts": "Population-based search method.", "ParentID": "SM", "KodaPrefiks": "SM1" }
 ]

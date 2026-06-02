@@ -49,8 +49,8 @@
     </div>
 
     <div class="col-12 col-md-6">
-      <label class="form-label fw-semibold">Bērnu kodu prefikss</label>
-      <input type="text" class="form-control" name="BernuKodaPrefikss" id="fieldBernuKodaPrefikss">
+      <label class="form-label fw-semibold">Koda prefikss</label>
+      <input type="text" class="form-control" name="KodaPrefiks" id="fieldKodaPrefiks">
     </div>
 
     <div class="col-12 mt-2">
@@ -103,7 +103,7 @@
       document.getElementById('fieldKods').value      = method.Kods      || '';
       document.getElementById('fieldNosaukums').value = method.Nosaukums || '';
       document.getElementById('fieldApraksts').value  = method.Apraksts  || '';
-      document.getElementById('fieldBernuKodaPrefikss').value = method.BernuKodaPrefikss || '';
+      document.getElementById('fieldKodaPrefiks').value = method.KodaPrefiks || '';
 
       const select = document.getElementById('parentSelect');
       getAllMethods().filter(m => m.ID !== method.ID).forEach(m => {
@@ -132,7 +132,7 @@
         Nosaukums: form.Nosaukums.value.trim(),
         Apraksts:  form.Apraksts.value.trim(),
         ParentID:  form.ParentID.value || null,
-        BernuKodaPrefikss: form.BernuKodaPrefikss.value.trim()
+        KodaPrefiks: normalizeKodaPrefiks(form.KodaPrefiks.value, form.Kods.value)
       };
 
       const selectedTax    = getChecked('taxonomy');

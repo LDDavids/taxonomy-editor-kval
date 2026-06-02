@@ -24,27 +24,15 @@ function getNextCodeFromPrefix(items, prefix) {
   return `${prefix}${next}`;
 }
 
-function getPrefixBeforeNumber(code) {
-  const match = String(code || "").match(/^(.*?)(\d+)$/);
-  return match ? match[1] : "";
-}
-
-// Iegūst visizplatītāko prefiksu pirms skaitļa no dotā item saraksta
-function inferCommonPrefix(codes) {
-  const counts = {};
-  codes.forEach(code => {
-    const prefix = getPrefixBeforeNumber(code);
-    if (!prefix) return;
-    counts[prefix] = (counts[prefix] || 0) + 1;
-  });
-  return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+function normalizeKodaPrefiks(prefix, code) {
+  return String(prefix || "").trim() || String(code || "").trim();
 }
 
 // Iegūst nākamo ieteicamo kodu elementam, balstoties uz vecāku ID (var būt taxonomy vai method)
 function suggestChildCode(items, parentId) {
   const parent = parentId ? items.find(item => item.ID === parentId) : null;
   const siblings = items.filter(item => (item.ParentID || "") === (parentId || ""));
-  const prefix = parent?.BernuKodaPrefikss || parent?.Kods || inferCommonPrefix(siblings.map(item => item.Kods));
+  const prefix = parent?.KodaPrefiks || "";
   return getNextCodeFromPrefix(siblings, prefix);
 }
 
@@ -53,7 +41,7 @@ function suggestRequirementCode(groupId) {
   if (!groupId || groupId === "__no_group__") return "";
   const group = getAllGroups().find(g => g.ID === groupId);
   const siblings = getAllRequirements().filter(r => r.GrupasID === groupId);
-  const prefix = group?.BernuKodaPrefikss || inferCommonPrefix(siblings.map(r => r.Kods));
+  const prefix = group?.KodaPrefiks || "";
   return getNextCodeFromPrefix(siblings, prefix);
 }
 
