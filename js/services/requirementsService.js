@@ -71,3 +71,17 @@ async function setRequirementTaxonomyIds(reqId, taxIds) {
   if (!res.ok) throw new Error((await res.json()).error);
   await refreshCache();
 }
+
+async function updateRequirementLayout(updates) {
+  await Promise.all(updates.map(({ id, ...fields }) =>
+    fetch(`${API}/requirements/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(fields)
+    }).then(async res => {
+      if (!res.ok) throw new Error((await res.json()).error);
+      return res.json();
+    })
+  ));
+  await refreshCache();
+}

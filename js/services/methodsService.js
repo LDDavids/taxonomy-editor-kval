@@ -35,6 +35,20 @@ async function updateMethod(id, updates) {
   return res.json();
 }
 
+async function updateMethodLayout(updates) {
+  await Promise.all(updates.map(({ id, ...fields }) =>
+    fetch(`${API}/methods/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(fields)
+    }).then(async res => {
+      if (!res.ok) throw new Error((await res.json()).error);
+      return res.json();
+    })
+  ));
+  await refreshCache();
+}
+
 // Dzēš metodi un visus tās pēcnācējus (kaskāde notiek serverī)
 async function deleteMethod(id) {
   const res = await fetch(`${API}/methods/${encodeURIComponent(id)}`, {

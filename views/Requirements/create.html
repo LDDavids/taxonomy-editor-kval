@@ -11,6 +11,7 @@
   <script src="../../js/services/taxonomyService.js"></script>
   <script src="../../js/services/papersService.js"></script>
   <script src="../../js/codeSuggestions.js"></script>
+  <script src="../../js/sortUtils.js"></script>
   <script src="../../js/linkPanels.js"></script>
 </head>
 <body class="container-fluid py-4">
@@ -92,7 +93,7 @@
       );
 
       select.innerHTML = `<option value="__no_group__" ${params.groupId ? '' : 'selected'}>No group</option>`;
-      getAllGroups().forEach(g => {
+      sortedItems(getAllGroups()).forEach(g => {
         const opt = document.createElement('option');
         opt.value = g.ID;
         opt.textContent = g.Nosaukums;
@@ -137,3 +138,4 @@
   </script>
 </body>
 </html>
+

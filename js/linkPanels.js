@@ -45,6 +45,7 @@ function makeCheckbox(panelId, id, labelHtml, isChecked = false, level = 0, item
 function renderTree(panelId, parent, level, items, checkedIds, container, itemClass) {
   items
     .filter(t => t.ParentID === parent)
+    .sort(compareTreeItems)
     .forEach(t => {
       const isChecked = checkedIds.has(t.ID);
       
@@ -63,18 +64,24 @@ function renderTree(panelId, parent, level, items, checkedIds, container, itemCl
 // ── Requirements saraksts ar grupām ──────────────────────────────────────────
 function renderRequirementsList(containerId, checkedIds = new Set()) {
   const container = document.getElementById(containerId);
+  const allGroups = getAllGroups();
   const groups = {};
+  const NO_GROUP_KEY = "__no_group__";
+
   getAllRequirements().forEach(r => {
-    const g = r.GrupasID ? getGroupName(r.GrupasID) : 'No group';
-    if (!groups[g]) groups[g] = [];
-    groups[g].push(r);
+    const group = r.GrupasID ? allGroups.find(g => g.ID === r.GrupasID) : null;
+    const key = group ? group.ID : NO_GROUP_KEY;
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(r);
   });
-  Object.entries(groups).forEach(([groupName, reqs]) => {
+
+  sortedItems(allGroups).forEach(group => {
+    const reqs = groups[group.ID] || [];
     const header = document.createElement('div');
     header.className = 'req-group-header';
-    header.textContent = groupName;
+    header.textContent = group.Nosaukums;
     container.appendChild(header);
-    reqs.forEach(r => {
+    sortedItems(reqs).forEach(r => {
       // Šeit izmanto standarta requirement-item klasi, ja nepieciešams, vai atstāj tukšu
       container.appendChild(makeCheckbox(
         'requirements', r.ID,
@@ -83,6 +90,22 @@ function renderRequirementsList(containerId, checkedIds = new Set()) {
       ));
     });
   });
+
+  const noGroupReqs = groups[NO_GROUP_KEY] || [];
+  if (noGroupReqs.length > 0) {
+    const header = document.createElement('div');
+    header.className = 'req-group-header';
+    header.textContent = 'No group';
+    container.appendChild(header);
+
+    sortedItems(noGroupReqs).forEach(r => {
+      container.appendChild(makeCheckbox(
+        'requirements', r.ID,
+        `<strong>${r.Kods}</strong> <span class="text-muted small">${r.Apraksts}</span>`,
+        checkedIds.has(r.ID), 0, 'requirement-item'
+      ));
+    });
+  }
 }
 
 // ── Papers saraksts ───────────────────────────────────────────────────────────

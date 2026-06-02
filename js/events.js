@@ -3,6 +3,10 @@
  */
 
 $(function () {
+  let draggedTaxonomyId = null;
+  let draggedMethodId = null;
+  let draggedRequirementId = null;
+  let draggedGroupId = null;
 
   // Filtra režīma maiņa (OR / AND)
   $("#filterMode input[name='mode']").on("change", function () {
@@ -117,7 +121,399 @@ $(function () {
     updateView();
   });
 
+  $(document).on("click", ".drag-handle", function (event) {
+    event.stopPropagation();
+  });
+
+  $(document).on("dragstart", ".taxonomy-drag-handle", function (event) {
+    if (editMode !== "enable") return false;
+    draggedTaxonomyId = $(this).data("id");
+    event.originalEvent.dataTransfer.effectAllowed = "move";
+    event.originalEvent.dataTransfer.setData("text/plain", draggedTaxonomyId);
+    markDraggedTreeBranch("taxonomy", draggedTaxonomyId, getAllTaxonomy());
+  });
+
+  $(document).on("dragend", ".taxonomy-drag-handle", function () {
+    draggedTaxonomyId = null;
+    $(".taxonomy-item").removeClass("dragging drag-branch-child drag-over-before drag-over-after drag-over-inside");
+  });
+
+  $(document).on("dragover", ".taxonomy-item", function (event) {
+    if (editMode !== "enable" || !draggedTaxonomyId) return;
+    const targetId = $(this).data("id");
+    if (!targetId || targetId === draggedTaxonomyId || isTaxonomyDescendant(targetId, draggedTaxonomyId)) return;
+
+    event.preventDefault();
+    event.originalEvent.dataTransfer.dropEffect = "move";
+    const mode = getTaxonomyDropMode(this, event.originalEvent);
+    $(".taxonomy-item").removeClass("drag-over-before drag-over-after drag-over-inside");
+    $(this).addClass(`drag-over-${mode}`);
+  });
+
+  $(document).on("dragleave", ".taxonomy-item", function () {
+    $(this).removeClass("drag-over-before drag-over-after drag-over-inside");
+  });
+
+  $(document).on("drop", ".taxonomy-item", async function (event) {
+    if (editMode !== "enable" || !draggedTaxonomyId) return;
+    event.preventDefault();
+    const targetId = $(this).data("id");
+    const mode = getTaxonomyDropMode(this, event.originalEvent);
+    $(".taxonomy-item").removeClass("dragging drag-branch-child drag-over-before drag-over-after drag-over-inside");
+
+    try {
+      await moveTaxonomyItem(draggedTaxonomyId, targetId, mode);
+      updateView();
+    } catch (err) {
+      console.error("Taxonomy move failed:", err);
+      window.alert("Pārvietošana neizdevās: " + err.message);
+    } finally {
+      draggedTaxonomyId = null;
+    }
+  });
+
+  $(document).on("dragstart", ".method-drag-handle", function (event) {
+    if (editMode !== "enable") return false;
+    draggedMethodId = $(this).data("id");
+    event.originalEvent.dataTransfer.effectAllowed = "move";
+    event.originalEvent.dataTransfer.setData("text/plain", draggedMethodId);
+    markDraggedTreeBranch("method", draggedMethodId, getAllMethods());
+  });
+
+  $(document).on("dragend", ".method-drag-handle", function () {
+    draggedMethodId = null;
+    $(".method-item").removeClass("dragging drag-branch-child drag-over-before drag-over-after drag-over-inside");
+  });
+
+  $(document).on("dragover", ".method-item", function (event) {
+    if (editMode !== "enable" || !draggedMethodId) return;
+    const targetId = $(this).data("id");
+    if (!targetId || targetId === draggedMethodId || isMethodDescendant(targetId, draggedMethodId)) return;
+
+    event.preventDefault();
+    event.originalEvent.dataTransfer.dropEffect = "move";
+    const mode = getTaxonomyDropMode(this, event.originalEvent);
+    $(".method-item").removeClass("drag-over-before drag-over-after drag-over-inside");
+    $(this).addClass(`drag-over-${mode}`);
+  });
+
+  $(document).on("dragleave", ".method-item", function () {
+    $(this).removeClass("drag-over-before drag-over-after drag-over-inside");
+  });
+
+  $(document).on("drop", ".method-item", async function (event) {
+    if (editMode !== "enable" || !draggedMethodId) return;
+    event.preventDefault();
+    const targetId = $(this).data("id");
+    const mode = getTaxonomyDropMode(this, event.originalEvent);
+    $(".method-item").removeClass("dragging drag-branch-child drag-over-before drag-over-after drag-over-inside");
+
+    try {
+      await moveMethodItem(draggedMethodId, targetId, mode);
+      updateView();
+    } catch (err) {
+      console.error("Method move failed:", err);
+      window.alert("Pārvietošana neizdevās: " + err.message);
+    } finally {
+      draggedMethodId = null;
+    }
+  });
+
+  $(document).on("dragstart", ".requirement-drag-handle", function (event) {
+    if (editMode !== "enable") return false;
+    draggedRequirementId = $(this).data("id");
+    event.originalEvent.dataTransfer.effectAllowed = "move";
+    event.originalEvent.dataTransfer.setData("text/plain", draggedRequirementId);
+    $(this).closest(".requirement-item").addClass("dragging");
+  });
+
+  $(document).on("dragstart", ".group-drag-handle", function (event) {
+    if (editMode !== "enable") return false;
+    draggedGroupId = $(this).data("id");
+    event.originalEvent.dataTransfer.effectAllowed = "move";
+    event.originalEvent.dataTransfer.setData("text/plain", draggedGroupId);
+    $(this).closest(".req-group-header").addClass("dragging");
+  });
+
+  $(document).on("dragend", ".group-drag-handle", function () {
+    draggedGroupId = null;
+    $(".req-group-header").removeClass("dragging drag-over-before drag-over-after drag-over-inside");
+  });
+
+  $(document).on("dragend", ".requirement-drag-handle", function () {
+    draggedRequirementId = null;
+    $(".requirement-item, .req-group-header").removeClass("dragging drag-over-before drag-over-after drag-over-inside");
+  });
+
+  $(document).on("dragover", ".requirement-item", function (event) {
+    if (editMode !== "enable" || !draggedRequirementId) return;
+    const targetId = $(this).data("id");
+    if (!targetId || targetId === draggedRequirementId) return;
+
+    event.preventDefault();
+    event.originalEvent.dataTransfer.dropEffect = "move";
+    const mode = getRequirementDropMode(this, event.originalEvent);
+    $(".requirement-item, .req-group-header").removeClass("drag-over-before drag-over-after drag-over-inside");
+    $(this).addClass(`drag-over-${mode}`);
+  });
+
+  $(document).on("dragover", ".req-group-header", function (event) {
+    if (editMode !== "enable" || (!draggedRequirementId && !draggedGroupId)) return;
+    const groupId = $(this).attr("data-group-id") || null;
+    if (draggedGroupId && (!groupId || groupId === draggedGroupId)) return;
+    event.preventDefault();
+    event.originalEvent.dataTransfer.dropEffect = "move";
+    $(".requirement-item, .req-group-header").removeClass("drag-over-before drag-over-after drag-over-inside");
+    if (draggedGroupId) {
+      const mode = getRequirementDropMode(this, event.originalEvent);
+      $(this).addClass(`drag-over-${mode}`);
+    } else {
+      $(this).addClass("drag-over-inside");
+    }
+  });
+
+  $(document).on("dragleave", ".requirement-item, .req-group-header", function () {
+    $(this).removeClass("drag-over-before drag-over-after drag-over-inside");
+  });
+
+  $(document).on("drop", ".requirement-item", async function (event) {
+    if (editMode !== "enable" || !draggedRequirementId) return;
+    event.preventDefault();
+    const targetId = $(this).data("id");
+    const mode = getRequirementDropMode(this, event.originalEvent);
+    $(".requirement-item, .req-group-header").removeClass("dragging drag-over-before drag-over-after drag-over-inside");
+
+    try {
+      await moveRequirementItem(draggedRequirementId, targetId, mode);
+      updateView();
+    } catch (err) {
+      console.error("Requirement move failed:", err);
+      window.alert("Pārvietošana neizdevās: " + err.message);
+    } finally {
+      draggedRequirementId = null;
+    }
+  });
+
+  $(document).on("drop", ".req-group-header", async function (event) {
+    if (editMode !== "enable" || (!draggedRequirementId && !draggedGroupId)) return;
+    event.preventDefault();
+    const groupId = $(this).attr("data-group-id") || null;
+    $(".requirement-item, .req-group-header").removeClass("dragging drag-over-before drag-over-after drag-over-inside");
+
+    try {
+      if (draggedGroupId) {
+        const mode = getRequirementDropMode(this, event.originalEvent);
+        await moveGroupItem(draggedGroupId, groupId, mode);
+      } else {
+        await moveRequirementToGroup(draggedRequirementId, groupId);
+      }
+      updateView();
+    } catch (err) {
+      console.error("Move failed:", err);
+      window.alert("Pārvietošana neizdevās: " + err.message);
+    } finally {
+      draggedRequirementId = null;
+      draggedGroupId = null;
+    }
+  });
+
 });
+
+function getTaxonomyDropMode(element, event) {
+  const rect = element.getBoundingClientRect();
+  const y = (event.clientY - rect.top) / rect.height;
+  const x = event.clientX - rect.left;
+  if (x > 30 && y >= 0.25 && y <= 0.75) return "inside";
+  return y < 0.5 ? "before" : "after";
+}
+
+function getChildIds(rootId, items) {
+  const result = new Set();
+  function collect(parentId) {
+    items
+      .filter(item => item.ParentID === parentId)
+      .forEach(child => {
+        result.add(child.ID);
+        collect(child.ID);
+      });
+  }
+  collect(rootId);
+  return result;
+}
+
+function markDraggedTreeBranch(type, rootId, items) {
+  const selector = type === "taxonomy" ? ".taxonomy-item" : ".method-item";
+  const childIds = getChildIds(rootId, items);
+  $(selector).each(function () {
+    const id = $(this).data("id");
+    if (id === rootId) $(this).addClass("dragging");
+    else if (childIds.has(id)) $(this).addClass("drag-branch-child");
+  });
+}
+
+function getRequirementDropMode(element, event) {
+  const rect = element.getBoundingClientRect();
+  const y = (event.clientY - rect.top) / rect.height;
+  return y < 0.5 ? "before" : "after";
+}
+
+function isTaxonomyDescendant(candidateId, ancestorId) {
+  let current = getTaxonomyById(candidateId);
+  while (current && current.ParentID) {
+    if (current.ParentID === ancestorId) return true;
+    current = getTaxonomyById(current.ParentID);
+  }
+  return false;
+}
+
+function getSortedTaxonomySiblings(parentId, excludeId) {
+  return getAllTaxonomy()
+    .filter(t => (t.ParentID || null) === (parentId || null) && t.ID !== excludeId)
+    .sort(compareTreeItems);
+}
+
+async function moveTaxonomyItem(draggedId, targetId, mode) {
+  const dragged = getTaxonomyById(draggedId);
+  const target = getTaxonomyById(targetId);
+  if (!dragged || !target) throw new Error("Elements nav atrasts.");
+  if (draggedId === targetId || isTaxonomyDescendant(targetId, draggedId)) {
+    throw new Error("Elementu nevar pārvietot zem paša bērna.");
+  }
+
+  let newParentId;
+  let siblings;
+  let insertAt;
+
+  if (mode === "inside") {
+    newParentId = targetId;
+    siblings = getSortedTaxonomySiblings(newParentId, draggedId);
+    insertAt = siblings.length;
+  } else {
+    newParentId = target.ParentID || null;
+    siblings = getSortedTaxonomySiblings(newParentId, draggedId);
+    const targetIndex = siblings.findIndex(t => t.ID === targetId);
+    if (targetIndex === -1) throw new Error("Mērķa lokācija nav atrasta.");
+    insertAt = mode === "before" ? targetIndex : targetIndex + 1;
+  }
+
+  siblings.splice(insertAt, 0, { ...dragged, ParentID: newParentId });
+  const updates = siblings.map((item, index) => ({
+    id: item.ID,
+    ParentID: item.ID === draggedId ? newParentId : (item.ParentID || null),
+    SortOrder: (index + 1) * 10
+  }));
+
+  await updateTaxonomyLayout(updates);
+}
+
+function isMethodDescendant(candidateId, ancestorId) {
+  let current = getMethodById(candidateId);
+  while (current && current.ParentID) {
+    if (current.ParentID === ancestorId) return true;
+    current = getMethodById(current.ParentID);
+  }
+  return false;
+}
+
+function getSortedMethodSiblings(parentId, excludeId) {
+  return getAllMethods()
+    .filter(m => (m.ParentID || null) === (parentId || null) && m.ID !== excludeId)
+    .sort(compareTreeItems);
+}
+
+async function moveMethodItem(draggedId, targetId, mode) {
+  const dragged = getMethodById(draggedId);
+  const target = getMethodById(targetId);
+  if (!dragged || !target) throw new Error("Elements nav atrasts.");
+  if (draggedId === targetId || isMethodDescendant(targetId, draggedId)) {
+    throw new Error("Elementu nevar pārvietot zem paša bērna.");
+  }
+
+  let newParentId;
+  let siblings;
+  let insertAt;
+
+  if (mode === "inside") {
+    newParentId = targetId;
+    siblings = getSortedMethodSiblings(newParentId, draggedId);
+    insertAt = siblings.length;
+  } else {
+    newParentId = target.ParentID || null;
+    siblings = getSortedMethodSiblings(newParentId, draggedId);
+    const targetIndex = siblings.findIndex(m => m.ID === targetId);
+    if (targetIndex === -1) throw new Error("Mērķa lokācija nav atrasta.");
+    insertAt = mode === "before" ? targetIndex : targetIndex + 1;
+  }
+
+  siblings.splice(insertAt, 0, { ...dragged, ParentID: newParentId });
+  const updates = siblings.map((item, index) => ({
+    id: item.ID,
+    ParentID: item.ID === draggedId ? newParentId : (item.ParentID || null),
+    SortOrder: (index + 1) * 10
+  }));
+
+  await updateMethodLayout(updates);
+}
+
+function getSortedRequirementSiblings(groupId, excludeId) {
+  return getAllRequirements()
+    .filter(r => (r.GrupasID || null) === (groupId || null) && r.ID !== excludeId)
+    .sort(compareTreeItems);
+}
+
+async function moveRequirementItem(draggedId, targetId, mode) {
+  const dragged = getRequirementById(draggedId);
+  const target = getRequirementById(targetId);
+  if (!dragged || !target) throw new Error("Elements nav atrasts.");
+
+  const newGroupId = target.GrupasID || null;
+  const siblings = getSortedRequirementSiblings(newGroupId, draggedId);
+  const targetIndex = siblings.findIndex(r => r.ID === targetId);
+  if (targetIndex === -1) throw new Error("Mērķa lokācija nav atrasta.");
+  siblings.splice(mode === "before" ? targetIndex : targetIndex + 1, 0, { ...dragged, GrupasID: newGroupId });
+
+  const updates = siblings.map((item, index) => ({
+    id: item.ID,
+    GrupasID: item.ID === draggedId ? newGroupId : (item.GrupasID || null),
+    SortOrder: (index + 1) * 10
+  }));
+
+  await updateRequirementLayout(updates);
+}
+
+async function moveRequirementToGroup(draggedId, groupId) {
+  const dragged = getRequirementById(draggedId);
+  if (!dragged) throw new Error("Elements nav atrasts.");
+
+  const siblings = getSortedRequirementSiblings(groupId, draggedId);
+  siblings.push({ ...dragged, GrupasID: groupId || null });
+
+  const updates = siblings.map((item, index) => ({
+    id: item.ID,
+    GrupasID: item.ID === draggedId ? (groupId || null) : (item.GrupasID || null),
+    SortOrder: (index + 1) * 10
+  }));
+
+  await updateRequirementLayout(updates);
+}
+
+async function moveGroupItem(draggedId, targetId, mode) {
+  const dragged = getGroupById(draggedId);
+  const target = getGroupById(targetId);
+  if (!dragged || !target) throw new Error("Grupa nav atrasta.");
+
+  const groups = getAllGroups().filter(g => g.ID !== draggedId).sort(compareTreeItems);
+  const targetIndex = groups.findIndex(g => g.ID === targetId);
+  if (targetIndex === -1) throw new Error("Mērķa lokācija nav atrasta.");
+  groups.splice(mode === "before" ? targetIndex : targetIndex + 1, 0, dragged);
+
+  const updates = groups.map((group, index) => ({
+    id: group.ID,
+    SortOrder: (index + 1) * 10
+  }));
+
+  await updateGroupLayout(updates);
+}
 
 // index.html ielādēšanas laikā iestata notikumu apstrādātājus un sākotnējo skatu
 $(function () {

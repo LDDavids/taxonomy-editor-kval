@@ -5,6 +5,7 @@
 function renderTaxonomyNode(parent, level, activeIds, hasSel, isSourcePanel, taxonomy = getAllTaxonomy()) {
   taxonomy
     .filter(t => t.ParentID === parent)
+    .sort(compareTreeItems)
     .forEach(t => {
       const isActive    = activeIds.has(t.ID);
       if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive) {
@@ -15,6 +16,7 @@ function renderTaxonomyNode(parent, level, activeIds, hasSel, isSourcePanel, tax
       const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive) ? "dimmed" : "";
       $("#taxonomy").append(`
         <div class="taxonomy-item ${activeClass} ${dimmedClass} t-level-${level}" data-id="${t.ID}">
+          ${renderTaxonomyDragHandle(t.ID)}
           <span class="item-label">${t.Kods} ${t.Nosaukums}</span>
           ${renderItemActions("taxonomy", t.ID, true)}
         </div>
@@ -26,6 +28,7 @@ function renderTaxonomyNode(parent, level, activeIds, hasSel, isSourcePanel, tax
 function renderMethodsNode(parent, level, activeIds, hasSel, isSourcePanel, methods = getAllMethods()) {
   methods
     .filter(t => t.ParentID === parent)
+    .sort(compareTreeItems)
     .forEach(t => {
       const isActive    = activeIds.has(t.ID);
       if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive) {
@@ -36,6 +39,7 @@ function renderMethodsNode(parent, level, activeIds, hasSel, isSourcePanel, meth
       const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive) ? "dimmed" : "";
       $("#methods").append(`
         <div class="method-item ${activeClass} ${dimmedClass} t-level-${level}" data-id="${t.ID}">
+          ${renderDragHandle("method", t.ID)}
           <span class="item-label">${t.Kods} ${t.Nosaukums}</span>
           ${renderItemActions("method", t.ID, true)}
         </div>
@@ -80,6 +84,18 @@ function renderGroupActions(groupId) {
     </span>`;
 }
 
+function renderDragHandle(type, id) {
+  if (editMode !== "enable") return "";
+  return `
+    <span class="${type}-drag-handle drag-handle" draggable="true" data-id="${id}" title="Pārvietot elementu">
+      ⋮⋮
+    </span>`;
+}
+
+function renderTaxonomyDragHandle(id) {
+  return renderDragHandle("taxonomy", id);
+}
+
 function renderRequirements(activeReqIds, isSourcePanel) {
   const container   = $("#requirements");
   container.empty();
@@ -88,16 +104,15 @@ function renderRequirements(activeReqIds, isSourcePanel) {
   const hasSel       = activeReqIds !== null;
   const allGroups    = getAllGroups();
 
-  // Grupējam prasības pēc grupas nosaukuma
+  // Grupējam prasības pēc grupas ID, lai grupu secība nav atkarīga no nosaukuma.
   const groups = {};
   const NO_GROUP_KEY = "__no_group__";
 
   requirements.forEach(r => {
     const groupObj = r.GrupasID ? allGroups.find(g => g.ID === r.GrupasID) : null;
     if (groupObj) {
-      const groupName = groupObj.Nosaukums;
-      if (!groups[groupName]) groups[groupName] = [];
-      groups[groupName].push(r);
+      if (!groups[groupObj.ID]) groups[groupObj.ID] = [];
+      groups[groupObj.ID].push(r);
     } else {
       // Prasības bez grupas vai ar neeksistējošu grupu
       if (!groups[NO_GROUP_KEY]) groups[NO_GROUP_KEY] = [];
@@ -107,27 +122,26 @@ function renderRequirements(activeReqIds, isSourcePanel) {
 
   // Grupas bez prasībām arī jārāda (ja ir grupas bez requirements)
   allGroups.forEach(g => {
-    if (!groups[g.Nosaukums]) groups[g.Nosaukums] = [];
+    if (!groups[g.ID]) groups[g.ID] = [];
   });
 
   // Renderējam grupas ar nosaukumiem (izņemot "no group")
-  Object.entries(groups).forEach(([groupKey, reqs]) => {
-    if (groupKey === NO_GROUP_KEY) return; // renderēs beigās
+  allGroups.slice().sort(compareTreeItems).forEach(groupObj => {
+    const groupId = groupObj.ID;
+    const reqs = groups[groupId] || [];
 
     const groupHasActive = hasSel && reqs.some(r => activeReqIds.has(r.ID));
-    if (!isSourcePanel && displayMode === "filter" && hasSel && !groupHasActive) return;
-
-    const groupObj = allGroups.find(g => g.Nosaukums === groupKey);
-    const groupId  = groupObj ? groupObj.ID : null;
+    const keepEditableGroupVisible = editMode === "enable" && reqs.length === 0;
+    if (!keepEditableGroupVisible && !isSourcePanel && displayMode === "filter" && hasSel && !groupHasActive) return;
 
     container.append(`
-      <div class="req-group-header d-flex align-items-center justify-content-between">
-        <span>${groupKey}</span>
+      <div class="req-group-header d-flex align-items-center justify-content-between" data-group-id="${groupId || ''}">
+        <span>${renderDragHandle("group", groupId)}${groupObj.Nosaukums}</span>
         ${groupId ? renderGroupActions(groupId) : ""}
       </div>
     `);
 
-    reqs.forEach(r => {
+    reqs.sort(compareTreeItems).forEach(r => {
       const isActive     = hasSel ? activeReqIds.has(r.ID) : selected.requirements.has(r.ID);
       const isWithoutTax = reqTaxLinks.some(rt => rt.ReqID === r.ID) ? "" : "withouttax";
       if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive) return;
@@ -137,6 +151,7 @@ function renderRequirements(activeReqIds, isSourcePanel) {
 
       container.append(`
         <div class="requirement-item ${activeClass} ${dimmedClass} ${isWithoutTax}" data-id="${r.ID}">
+          ${renderDragHandle("requirement", r.ID)}
           <span class="item-label"><strong>${r.Kods}</strong> <small>${r.Apraksts}</small></span>
           ${renderItemActions("requirement", r.ID, false)}
         </div>
@@ -146,16 +161,16 @@ function renderRequirements(activeReqIds, isSourcePanel) {
 
   // Renderējam "No group" beigās, ja ir ungrupētas prasības
   const noGroupReqs = groups[NO_GROUP_KEY] || [];
-  if (noGroupReqs.length > 0) {
+  if (noGroupReqs.length > 0 || editMode === "enable") {
     const groupHasActive = hasSel && noGroupReqs.some(r => activeReqIds.has(r.ID));
-    if (isSourcePanel || displayMode !== "filter" || !hasSel || groupHasActive) {
+    if (editMode === "enable" || isSourcePanel || displayMode !== "filter" || !hasSel || groupHasActive) {
       container.append(`
-        <div class="req-group-header d-flex align-items-center justify-content-between" style="opacity: 0.7; font-style: italic;">
+        <div class="req-group-header d-flex align-items-center justify-content-between" data-group-id="" style="opacity: 0.7; font-style: italic;">
           <span>No group</span>
         </div>
       `);
 
-      noGroupReqs.forEach(r => {
+      noGroupReqs.sort(compareTreeItems).forEach(r => {
         const isActive     = hasSel ? activeReqIds.has(r.ID) : selected.requirements.has(r.ID);
         const isWithoutTax = reqTaxLinks.some(rt => rt.ReqID === r.ID) ? "" : "withouttax";
         if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive) return;
@@ -165,6 +180,7 @@ function renderRequirements(activeReqIds, isSourcePanel) {
 
         container.append(`
           <div class="requirement-item ${activeClass} ${dimmedClass} ${isWithoutTax}" data-id="${r.ID}">
+            ${renderDragHandle("requirement", r.ID)}
             <span class="item-label"><strong>${r.Kods}</strong> <small>${r.Apraksts}</small></span>
             ${renderItemActions("requirement", r.ID, false)}
           </div>

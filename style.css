@@ -125,6 +125,59 @@ html, body {
   min-width: 0;
 }
 
+.drag-handle {
+  flex: 0 0 auto;
+  width: 14px;
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #777;
+  cursor: grab;
+  user-select: none;
+  border-right: 1px solid #ddd;
+  padding-right: 4px;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.taxonomy-item.dragging,
+.method-item.dragging,
+.requirement-item.dragging,
+.req-group-header.dragging {
+  opacity: 0.45;
+}
+
+.taxonomy-item.drag-branch-child,
+.method-item.drag-branch-child {
+  background-color: rgba(13, 110, 253, 0.08);
+  border-color: rgba(13, 110, 253, 0.35);
+}
+
+.taxonomy-item.drag-over-before,
+.method-item.drag-over-before,
+.requirement-item.drag-over-before,
+.req-group-header.drag-over-before {
+  box-shadow: inset 0 2px 0 #0d6efd;
+}
+
+.taxonomy-item.drag-over-after,
+.method-item.drag-over-after,
+.requirement-item.drag-over-after,
+.req-group-header.drag-over-after {
+  box-shadow: inset 0 -2px 0 #0d6efd;
+}
+
+.taxonomy-item.drag-over-inside,
+.method-item.drag-over-inside,
+.req-group-header.drag-over-inside {
+  outline: 2px solid #0d6efd;
+  outline-offset: -2px;
+  background-color: rgba(13, 110, 253, 0.08);
+}
+
 /* Edit mode pogas */
 .item-actions {
   display: inline-flex;

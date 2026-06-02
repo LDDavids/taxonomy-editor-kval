@@ -44,3 +44,17 @@ async function deleteTaxonomyItem(id) {
   await refreshCache();
   return res.json(); // { removed: [...] }
 }
+
+async function updateTaxonomyLayout(updates) {
+  await Promise.all(updates.map(({ id, ...fields }) =>
+    fetch(`${API}/taxonomy/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(fields)
+    }).then(async res => {
+      if (!res.ok) throw new Error((await res.json()).error);
+      return res.json();
+    })
+  ));
+  await refreshCache();
+}

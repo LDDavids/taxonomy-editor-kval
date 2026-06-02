@@ -39,3 +39,17 @@ async function deleteGroup(id) {
   await refreshCache();
   return res.json();
 }
+
+async function updateGroupLayout(updates) {
+  await Promise.all(updates.map(({ id, ...fields }) =>
+    fetch(`${API}/groups/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(fields)
+    }).then(async res => {
+      if (!res.ok) throw new Error((await res.json()).error);
+      return res.json();
+    })
+  ));
+  await refreshCache();
+}
