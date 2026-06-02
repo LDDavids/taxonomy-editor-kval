@@ -202,3 +202,8 @@ html, body {
   height: 0.65rem; 
   display: block;
 }
+.view-only-actions .item-action {
+  font-size: 0.6rem;
+  line-height: 1;
+  color: #0d6efd;
+}

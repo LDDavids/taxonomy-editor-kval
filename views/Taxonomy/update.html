@@ -19,7 +19,7 @@
 
   <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
-      <h1 class="h4 mb-0">Update Taxonomy Item</h1>
+      <h1 class="h4 mb-0" id="pageTitle">Update Taxonomy Item</h1>
       <p class="text-muted mb-0">Atjauno esošu taxonomy elementu un tā saites.</p>
     </div>
     <a href="../Home/index.html" class="btn btn-outline-secondary">Atpakaļ</a>
@@ -27,7 +27,7 @@
 
   <form id="mainForm" class="row g-3">
 
-    <div class="col-12 col-md-6">
+    <div class="col-12 col-md-3">
       <label class="form-label fw-semibold">Kods</label>
       <input type="text" class="form-control" name="Kods" id="fieldKods" required>
     </div>
@@ -37,21 +37,21 @@
       <input type="text" class="form-control" name="Nosaukums" id="fieldNosaukums" required>
     </div>
 
-    <div class="col-12 col-md-6">
-      <label class="form-label fw-semibold">Vecāks (Parent)</label>
-      <select class="form-select" name="ParentID" id="parentSelect">
-        <option value="">— Nav vecāka —</option>
-      </select>
+    <div class="col-12 col-md-3">
+      <label class="form-label fw-semibold">Koda prefikss</label>
+      <input type="text" class="form-control" name="KodaPrefiks" id="fieldKodaPrefiks">
     </div>
 
-    <div class="col-12 col-md-6">
+    <div class="col-12">
       <label class="form-label fw-semibold">Apraksts</label>
       <textarea class="form-control" name="Apraksts" id="fieldApraksts" rows="2"></textarea>
     </div>
 
-    <div class="col-12 col-md-6">
-      <label class="form-label fw-semibold">Koda prefikss</label>
-      <input type="text" class="form-control" name="KodaPrefiks" id="fieldKodaPrefiks">
+    <div class="col-12 col-lg-6">
+      <label class="form-label fw-semibold">Vecāks (Parent)</label>
+      <select class="form-select" name="ParentID" id="parentSelect">
+        <option value="">— Nav vecāka —</option>
+      </select>
     </div>
 
     <div class="col-12 mt-2">
@@ -118,6 +118,7 @@
       document.getElementById('fieldNosaukums').value = item.Nosaukums || '';
       document.getElementById('fieldApraksts').value  = item.Apraksts  || '';
       document.getElementById('fieldKodaPrefiks').value = item.KodaPrefiks || '';
+      document.getElementById('pageTitle').textContent = `Update: ${item.Kods || ''} — ${item.Nosaukums || ''}`;
 
       // Parent dropdown — izslēdz pašu elementu
       const select = document.getElementById('parentSelect');

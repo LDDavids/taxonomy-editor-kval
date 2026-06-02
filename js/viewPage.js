@@ -1,0 +1,270 @@
+function getEntityType() {
+  return document.body.dataset.entity;
+}
+
+function getParams() {
+  return Object.fromEntries(new URLSearchParams(window.location.search));
+}
+
+function text(value) {
+  if (value === null || value === undefined || value === "") return "—";
+  if (Array.isArray(value)) return value.length ? value.join(", ") : "—";
+  return String(value);
+}
+
+function byId(items, id) {
+  return items.find(item => item.ID === id) || null;
+}
+
+function labelFor(item) {
+  if (!item) return "—";
+  if (item.Kods && item.Nosaukums) return `${item.Kods} — ${item.Nosaukums}`;
+  if (item.Kods && item.Apraksts) return `${item.Kods} — ${item.Apraksts}`;
+  return item.Kods || item.Nosaukums || item.ID;
+}
+
+function directoryFor(type) {
+  return {
+    taxonomy: "Taxonomy",
+    method: "Methods",
+    paper: "Papers",
+    requirement: "Requirements",
+    group: "Groups"
+  }[type];
+}
+
+function viewHref(type, id) {
+  return `../${directoryFor(type)}/view.html?id=${encodeURIComponent(id)}`;
+}
+
+function editHref(type, id) {
+  return `../${directoryFor(type)}/update.html?id=${encodeURIComponent(id)}`;
+}
+
+function deleteUrl(type, id) {
+  const routes = {
+    taxonomy: "taxonomy",
+    method: "methods",
+    paper: "papers",
+    requirement: "requirements",
+    group: "groups"
+  };
+  return `${API}/${routes[type]}/${encodeURIComponent(id)}`;
+}
+
+function deleteLabel(type) {
+  return {
+    taxonomy: "taxonomy elementu un visus tā pēcnācējus",
+    method: "metodi un visus tās pēcnācējus",
+    paper: "rakstu",
+    requirement: "prasību",
+    group: "grupu"
+  }[type] || "elementu";
+}
+
+function setValue(id, value) {
+  const element = document.getElementById(id);
+  if (element) element.innerHTML = text(value);
+}
+
+function setLinkValue(id, item, type) {
+  const element = document.getElementById(id);
+  if (!element) return;
+  if (!item) {
+    element.innerHTML = "—";
+    element.removeAttribute("href");
+    return;
+  }
+  element.textContent = labelFor(item);
+  element.href = viewHref(type, item.ID);
+}
+
+function linkItem(item, type) {
+  const itemClass = {
+    taxonomy: "taxonomy-item",
+    method: "method-item",
+    requirement: "requirement-item",
+    paper: "paper-item",
+    group: "req-group-header"
+  }[type] || "link-item";
+
+  const content = type === "requirement"
+    ? `<span class="item-label"><strong>${item.Kods || ""}</strong> <small>${item.Apraksts || ""}</small></span>`
+    : `<span class="item-label">${labelFor(item)}</span>`;
+
+  return `<a class="${itemClass} text-decoration-none text-reset" href="${viewHref(type, item.ID)}">${content}</a>`;
+}
+
+function paperItem(paper) {
+  const autori = Array.isArray(paper.Autori) ? paper.Autori.join(", ") : (paper.Autori || "");
+  const href = viewHref("paper", paper.ID);
+  return `
+    <a class="paper-item text-decoration-none text-reset" href="${href}">
+      <span class="item-label">
+        <small>${autori}</small>
+        <strong>${paper.Nosaukums || paper.Kods || ""}</strong>
+        <small>(${text(paper.Gads)})</small>
+      </span>
+    </a>`;
+}
+
+function setList(id, items, renderItem) {
+  const element = document.getElementById(id);
+  if (!element) return;
+  element.innerHTML = items.length
+    ? items.map(renderItem).join("")
+    : `<div class="text-muted small p-2">Nav saistītu elementu.</div>`;
+}
+
+function paperTaxIds(paperId) {
+  return new Set(PAPER_TAX.filter(link => link.PaperID === paperId).map(link => link.TaxID));
+}
+
+function paperMethodIds(paperId) {
+  return new Set(PAPER_METHOD.filter(link => link.PaperID === paperId).map(link => link.MethodID));
+}
+
+function reqTaxIds(reqId) {
+  return new Set(REQ_TAX.filter(link => link.ReqID === reqId).map(link => link.TaxID));
+}
+
+function setCommonTitle(item) {
+  const title = document.getElementById("viewTitle");
+  if (title) title.textContent = labelFor(item);
+}
+
+function renderActions(type, item) {
+  const actionsEl = document.getElementById("viewActions");
+  if (!actionsEl) return;
+  actionsEl.innerHTML = `
+    <a href="${editHref(type, item.ID)}" class="btn btn-outline-primary">Rediģēt</a>
+    <button type="button" class="btn btn-outline-danger" id="deleteViewItem">Dzēst</button>
+  `;
+  document.getElementById("deleteViewItem").addEventListener("click", async () => {
+    if (!window.confirm(`Dzēst ${deleteLabel(type)} '${labelFor(item)}'?`)) return;
+    const res = await fetch(deleteUrl(type, item.ID), { method: "DELETE" });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      window.alert("Dzēšana neizdevās: " + (body.error || res.statusText));
+      return;
+    }
+    window.location.href = "../Home/index.html";
+  });
+}
+
+function fillTaxonomy(item) {
+  const parent = item.ParentID ? byId(TAXONOMY, item.ParentID) : null;
+  const children = TAXONOMY.filter(t => t.ParentID === item.ID).sort(compareTreeItems);
+  const reqs = REQ_TAX.filter(link => link.TaxID === item.ID).map(link => byId(REQUIREMENTS, link.ReqID)).filter(Boolean);
+  const papers = PAPER_TAX.filter(link => link.TaxID === item.ID).map(link => byId(PAPERS, link.PaperID)).filter(Boolean);
+
+  setValue("fieldKods", item.Kods);
+  setValue("fieldNosaukums", item.Nosaukums);
+  setValue("fieldKodaPrefiks", item.KodaPrefiks);
+  setValue("fieldApraksts", item.Apraksts);
+  setLinkValue("fieldParent", parent, "taxonomy");
+  setList("children-list", children, item => linkItem(item, "taxonomy"));
+  setList("requirements-list", reqs, item => linkItem(item, "requirement"));
+  setList("papers-list", papers, paperItem);
+}
+
+function fillMethod(item) {
+  const parent = item.ParentID ? byId(METHODS, item.ParentID) : null;
+  const children = METHODS.filter(m => m.ParentID === item.ID).sort(compareTreeItems);
+  const papers = PAPER_METHOD.filter(link => link.MethodID === item.ID).map(link => byId(PAPERS, link.PaperID)).filter(Boolean);
+
+  setValue("fieldKods", item.Kods);
+  setValue("fieldNosaukums", item.Nosaukums);
+  setValue("fieldKodaPrefiks", item.KodaPrefiks);
+  setValue("fieldApraksts", item.Apraksts);
+  setLinkValue("fieldParent", parent, "method");
+  setList("children-list", children, item => linkItem(item, "method"));
+  setList("papers-list", papers, paperItem);
+}
+
+function fillPaper(item) {
+  const tax = [...paperTaxIds(item.ID)].map(id => byId(TAXONOMY, id)).filter(Boolean);
+  const methods = [...paperMethodIds(item.ID)].map(id => byId(METHODS, id)).filter(Boolean);
+
+  setValue("fieldKods", item.Kods);
+  setValue("fieldGads", item.Gads);
+  setValue("fieldURL", item.URL ? `<a href="${item.URL}" target="_blank">${item.URL}</a>` : "—");
+  setValue("fieldNosaukums", item.Nosaukums);
+  setValue("fieldAutori", item.Autori);
+  setList("taxonomy-list", tax, item => linkItem(item, "taxonomy"));
+  setList("methods-list", methods, item => linkItem(item, "method"));
+}
+
+function fillRequirement(item) {
+  const group = item.GrupasID ? byId(GROUPS, item.GrupasID) : null;
+  const tax = [...reqTaxIds(item.ID)].map(id => byId(TAXONOMY, id)).filter(Boolean);
+
+  setValue("fieldKods", item.Kods);
+  setValue("fieldApraksts", item.Apraksts);
+  setLinkValue("fieldGroup", group, "group");
+  setList("taxonomy-list", tax, item => linkItem(item, "taxonomy"));
+}
+
+function fillGroup(item) {
+  const reqs = REQUIREMENTS.filter(req => req.GrupasID === item.ID).sort(compareTreeItems);
+
+  setValue("fieldKods", item.Kods);
+  setValue("fieldNosaukums", item.Nosaukums);
+  setValue("fieldKodaPrefiks", item.KodaPrefiks);
+  setValue("fieldApraksts", item.Apraksts);
+  setList("requirements-list", reqs, item => linkItem(item, "requirement"));
+}
+
+function findEntity(type, id) {
+  const map = {
+    taxonomy: () => byId(TAXONOMY, id),
+    method: () => byId(METHODS, id),
+    paper: () => byId(PAPERS, id),
+    requirement: () => byId(REQUIREMENTS, id),
+    group: () => byId(GROUPS, id)
+  };
+  return map[type]?.() || null;
+}
+
+function fillEntity(type, item) {
+  const fillers = {
+    taxonomy: fillTaxonomy,
+    method: fillMethod,
+    paper: fillPaper,
+    requirement: fillRequirement,
+    group: fillGroup
+  };
+  fillers[type](item);
+}
+
+async function initViewPage() {
+  const type = getEntityType();
+  const { id } = getParams();
+  const titleEl = document.getElementById("viewTitle");
+  const errorEl = document.getElementById("viewError");
+
+  try {
+    await initData();
+    const item = findEntity(type, id);
+    if (!item) {
+      if (titleEl) titleEl.textContent = "Elements nav atrasts";
+      if (errorEl) {
+        errorEl.textContent = `Neizdevās atrast elementu ar ID: ${text(id)}`;
+        errorEl.classList.remove("d-none");
+      }
+      return;
+    }
+
+    setCommonTitle(item);
+    renderActions(type, item);
+    fillEntity(type, item);
+  } catch (err) {
+    if (titleEl) titleEl.textContent = "Kļūda";
+    if (errorEl) {
+      errorEl.textContent = err.message;
+      errorEl.classList.remove("d-none");
+    }
+  }
+}
+
+document.addEventListener("DOMContentLoaded", initViewPage);

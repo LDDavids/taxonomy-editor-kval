@@ -17,7 +17,7 @@ function renderTaxonomyNode(parent, level, activeIds, hasSel, isSourcePanel, tax
       $("#taxonomy").append(`
         <div class="taxonomy-item ${activeClass} ${dimmedClass} t-level-${level}" data-id="${t.ID}">
           ${renderTaxonomyDragHandle(t.ID)}
-          <span class="item-label">${t.Kods} ${t.Nosaukums}</span>
+          <span class="item-label"><strong>${t.Kods}</strong> ${t.Nosaukums}</span>
           ${renderItemActions("taxonomy", t.ID, true)}
         </div>
       `);
@@ -40,7 +40,7 @@ function renderMethodsNode(parent, level, activeIds, hasSel, isSourcePanel, meth
       $("#methods").append(`
         <div class="method-item ${activeClass} ${dimmedClass} t-level-${level}" data-id="${t.ID}">
           ${renderDragHandle("method", t.ID)}
-          <span class="item-label">${t.Kods} ${t.Nosaukums}</span>
+          <span class="item-label"><strong>${t.Kods}</strong> ${t.Nosaukums}</span>
           ${renderItemActions("method", t.ID, true)}
         </div>
       `);
@@ -49,7 +49,14 @@ function renderMethodsNode(parent, level, activeIds, hasSel, isSourcePanel, meth
 }
 
 function renderItemActions(type, id, canAddChild) {
-  if (editMode !== "enable") return "";
+  if (editMode !== "enable") {
+    return `
+      <span class="item-actions view-only-actions">
+        <button type="button" class="item-action" data-action="view" data-type="${type}" data-id="${id}" title="View">
+          <img src="../../icons/view.svg" alt="View" class="view-icon">
+        </button>
+      </span>`;
+  }
   let buttons = "";
 
   if (canAddChild) {
@@ -69,7 +76,14 @@ function renderItemActions(type, id, canAddChild) {
 }
 
 function renderGroupActions(groupId) {
-  if (editMode !== "enable") return "";
+  if (editMode !== "enable") {
+    return `
+      <span class="item-actions view-only-actions">
+        <button type="button" class="item-action" data-action="view" data-type="group" data-id="${groupId}" title="View group">
+          <img src="../../icons/view.svg" alt="View" class="view-icon">
+        </button>
+      </span>`;
+  }
   return `
     <span class="item-actions">
       <button type="button" class="item-action" data-action="add-requirement" data-type="group" data-id="${groupId}" title="Add requirement">

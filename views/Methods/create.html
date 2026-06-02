@@ -26,7 +26,7 @@
 
   <form id="mainForm" class="row g-3">
 
-    <div class="col-12 col-md-6">
+    <div class="col-12 col-md-3">
       <label class="form-label fw-semibold">Kods</label>
       <input type="text" class="form-control" name="Kods" placeholder="SM2" required>
       <div class="form-text">Sākas ar SM (piemēram, SM2, SM1.1).</div>
@@ -37,21 +37,21 @@
       <input type="text" class="form-control" name="Nosaukums" placeholder="Simulated Annealing" required>
     </div>
 
-    <div class="col-12 col-md-6">
-      <label class="form-label fw-semibold">Vecāks (Parent)</label>
-      <select class="form-select" name="ParentID" id="parentSelect">
-        <option value="">— Nav vecāka —</option>
-      </select>
+    <div class="col-12 col-md-3">
+      <label class="form-label fw-semibold">Koda prefikss</label>
+      <input type="text" class="form-control" name="KodaPrefiks" placeholder="SM2">
     </div>
 
-    <div class="col-12 col-md-6">
+    <div class="col-12">
       <label class="form-label fw-semibold">Apraksts</label>
       <textarea class="form-control" name="Apraksts" rows="2"></textarea>
     </div>
 
-    <div class="col-12 col-md-6">
-      <label class="form-label fw-semibold">Koda prefikss</label>
-      <input type="text" class="form-control" name="KodaPrefiks" placeholder="SM2">
+    <div class="col-12 col-lg-6">
+      <label class="form-label fw-semibold">Vecāks (Parent)</label>
+      <select class="form-select" name="ParentID" id="parentSelect">
+        <option value="">— Nav vecāka —</option>
+      </select>
     </div>
 
     <div class="col-12 mt-2">

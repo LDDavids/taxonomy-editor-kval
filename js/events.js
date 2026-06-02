@@ -30,12 +30,18 @@ $(function () {
   // ── Rediģēšanas darbības ────────────────────────────────────────────────────
   $(document).on("click", ".item-action", function (event) {
     event.stopPropagation();
-    if (editMode !== "enable") return;
  
     const action = $(this).data("action");
     const type   = $(this).data("type");
     const id     = $(this).data("id");
     if (!action || !type || !id) return;
+
+    if (action === "view") {
+      if (editMode !== "enable") navigateToView(type, action, id);
+      return;
+    }
+
+    if (editMode !== "enable") return;
 
     if (action === "add-requirement") {
       window.location.href = `../Requirements/create.html?groupId=${encodeURIComponent(id)}`;
@@ -551,7 +557,8 @@ function navigateToView(type, action, id) {
   const viewDir = getViewDirectory(type);
   if (!viewDir) return;
   let target;
-  if (action === "add-child") target = `../${viewDir}/create.html?parentId=${encodeURIComponent(id)}`;
+  if (action === "view") target = `../${viewDir}/view.html?id=${encodeURIComponent(id)}`;
+  else if (action === "add-child") target = `../${viewDir}/create.html?parentId=${encodeURIComponent(id)}`;
   else if (action === "edit") target = `../${viewDir}/update.html?id=${encodeURIComponent(id)}`;
   if (target) window.location.href = target;
 }

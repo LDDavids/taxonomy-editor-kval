@@ -18,7 +18,7 @@
 
   <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
-      <h1 class="h4 mb-0">Update Paper</h1>
+      <h1 class="h4 mb-0" id="pageTitle">Update Paper</h1>
       <p class="text-muted mb-0">Atjauno esošu zinātnisko rakstu un tā saites.</p>
     </div>
     <a href="../Home/index.html" class="btn btn-outline-secondary">Atpakaļ</a>
@@ -119,6 +119,7 @@
       document.getElementById('fieldNosaukums').value = paper.Nosaukums || '';
       document.getElementById('fieldURL').value       = paper.URL       || '';
       document.getElementById('fieldGads').value      = paper.Gads      || '';
+      document.getElementById('pageTitle').textContent = `Update: ${paper.Kods || ''} — ${paper.Nosaukums || ''}`;
 
       const autori = Array.isArray(paper.Autori) ? paper.Autori : [];
       if (autori.length === 0) addAutors();
