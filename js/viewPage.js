@@ -96,7 +96,7 @@ function linkItem(item, type) {
 }
 
 function paperItem(paper) {
-  const autori = Array.isArray(paper.Autori) ? paper.Autori.join(", ") : (paper.Autori || "");
+  const autori = formatAuthors(paper.Autori);
   const href = viewHref("paper", paper.ID);
   return `
     <a class="paper-item text-decoration-none text-reset" href="${href}">
@@ -131,6 +131,11 @@ function reqTaxIds(reqId) {
 function setCommonTitle(item) {
   const title = document.getElementById("viewTitle");
   if (title) title.textContent = labelFor(item);
+}
+
+function setTitle(value) {
+  const title = document.getElementById("viewTitle");
+  if (title) title.textContent = value || "—";
 }
 
 function renderActions(type, item) {
@@ -185,10 +190,16 @@ function fillMethod(item) {
 function fillPaper(item) {
   const tax = [...paperTaxIds(item.ID)].map(id => byId(TAXONOMY, id)).filter(Boolean);
   const methods = [...paperMethodIds(item.ID)].map(id => byId(METHODS, id)).filter(Boolean);
+  const scholarUrl = item.URL || `https://scholar.google.com/scholar?q=${encodeURIComponent(item.Nosaukums || "")}`;
+  const scholar = document.getElementById("fieldScholar");
 
+  setTitle(item.Nosaukums || item.Kods || item.ID);
   setValue("fieldKods", item.Kods);
   setValue("fieldGads", item.Gads);
-  setValue("fieldURL", item.URL ? `<a href="${item.URL}" target="_blank">${item.URL}</a>` : "—");
+  if (scholar) {
+    scholar.href = scholarUrl;
+    scholar.textContent = item.URL ? "Atvērt rakstu" : "Meklēt Google Scholar";
+  }
   setValue("fieldNosaukums", item.Nosaukums);
   setValue("fieldAutori", item.Autori);
   setList("taxonomy-list", tax, item => linkItem(item, "taxonomy"));

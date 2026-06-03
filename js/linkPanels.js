@@ -112,7 +112,7 @@ function renderRequirementsList(containerId, checkedIds = new Set()) {
 function renderPapersList(containerId, checkedIds = new Set()) {
   const container = document.getElementById(containerId);
   getAllPapers().forEach(p => {
-    const autori = Array.isArray(p.Autori) ? p.Autori.join(', ') : (p.Autori || '');
+    const autori = formatAuthors(p.Autori);
     container.appendChild(makeCheckbox(
       'papers', p.ID,
         `<span>

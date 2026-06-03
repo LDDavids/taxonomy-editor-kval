@@ -225,7 +225,7 @@ function renderPapers(activePaperIds, isSourcePanel) {
     const isActive    = activePaperIds ? activePaperIds.has(p.ID) : selected.papers.has(p.ID);
     const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive) ? "dimmed" : "";
     const activeClass = isActive ? "active" : "";
-    const autori      = Array.isArray(p.Autori) ? p.Autori.join(", ") : (p.Autori || "");
+    const autori      = formatAuthors(p.Autori);
     const url         = p.URL
       ? `href="${p.URL}" target="_blank"`
       : `href="https://scholar.google.com/scholar?q=${encodeURIComponent(p.Nosaukums)}" target="_blank"`;

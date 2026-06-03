@@ -1,4 +1,7 @@
-// codeSuggestions.js — Koda ģenerēšanas un ieteikumu funkcijas, balstoties uz esošajiem kodiem.
+/** 
+ * codeSuggestions.js — Koda ģenerēšanas un ieteikumu funkcijas, balstoties uz esošajiem kodiem.
+ * 
+ */
 function getNumericSuffix(code, prefix) {
   if (!code || !prefix || !code.startsWith(prefix)) return null;
   const suffix = code.slice(prefix.length);
