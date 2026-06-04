@@ -256,4 +256,7 @@ function syncEditModeButtons() {
   } else {
     $(".edit-only-btn").hide();
   }
+  if (typeof syncColumnLayoutControls === "function") {
+    syncColumnLayoutControls();
+  }
 }

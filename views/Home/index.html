@@ -18,13 +18,14 @@
   <script src="../../js/sortUtils.js"></script>
   <script src="../../js/filters.js"></script>
   <script src="../../js/authorUtils.js"></script>
+  <script src="../../js/columnLayout.js"></script>
   <script src="../../js/renderers.js"></script>
   <script src="../../js/controllers.js"></script>
   <script src="../../js/events.js"></script>
   <link rel="stylesheet" href="../../style.css">
 </head>
 
-<body class="container-fluid mt-2 p-0">
+<body class="container-fluid mt-2 p-0 home-page">
 
 <div class="d-flex align-items-center gap-3 mb-3 flex-wrap p-2">
   <div>
@@ -54,15 +55,16 @@
   </div>
 
   <span id="loadingIndicator" class="text-muted fst-italic small">Ielādē datus...</span>
+  <button type="button" class="btn btn-sm btn-outline-secondary column-layout-controls" id="resetColumnLayout">Atjaunot kolonnas</button>
 </div>
 
-<div class="row gx-0">
+<div class="explorer-grid">
 
   <!-- Requirements -->
-  <div class="col-lg-3 p-1">
+  <div class="explorer-column p-1" data-column="requirements">
     <div class="card h-100">
       <div class="card-header d-flex align-items-center justify-content-between">
-        <h4 class="card-title mb-0">Requirements</h4>
+        <h4 class="card-title column-drag-title mb-0" draggable="true" data-column="requirements">Requirements</h4>
         <div class="d-flex gap-1">
           <a href="../Requirements/create.html" class="btn btn-sm btn-outline-primary edit-only-btn">Add</a>
           <a href="../Groups/create.html" class="btn btn-sm btn-outline-secondary edit-only-btn">+ Group</a>
@@ -72,45 +74,55 @@
         <div id="requirements"></div>
       </div>
     </div>
+    <div class="column-resizer column-layout-controls" data-column="requirements"></div>
   </div>
 
   <!-- Taxonomy -->
-  <div class="col-md-2 p-1">
+  <div class="explorer-column p-1" data-column="taxonomy">
     <div class="card h-100">
       <div class="card-header d-flex align-items-center justify-content-between">
-        <h4 class="card-title mb-0">Taxonomy</h4>
-        <a href="../Taxonomy/create.html" class="btn btn-sm btn-outline-primary edit-only-btn">Add</a>
+        <h4 class="card-title column-drag-title mb-0" draggable="true" data-column="taxonomy">Taxonomy</h4>
+        <div class="d-flex gap-1">
+          <a href="../Taxonomy/create.html" class="btn btn-sm btn-outline-primary edit-only-btn">Add</a>
+        </div>
       </div>
       <div class="card-body overflow-auto p-1">
         <div id="taxonomy"></div>
       </div>
     </div>
+    <div class="column-resizer column-layout-controls" data-column="taxonomy"></div>
   </div>
 
   <!-- Papers -->
-  <div class="col-md-5 p-1">
+  <div class="explorer-column p-1" data-column="papers">
     <div class="card h-100">
       <div class="card-header d-flex align-items-center justify-content-between">
-        <h4 class="card-title mb-0">Papers</h4>
-        <a href="../Papers/create.html" class="btn btn-sm btn-outline-primary edit-only-btn">Add</a>
+        <h4 class="card-title column-drag-title mb-0" draggable="true" data-column="papers">Papers</h4>
+        <div class="d-flex gap-1">
+          <a href="../Papers/create.html" class="btn btn-sm btn-outline-primary edit-only-btn">Add</a>
+        </div>
       </div>
       <div class="card-body overflow-auto p-1">
         <div id="papers"></div>
       </div>
     </div>
+    <div class="column-resizer column-layout-controls" data-column="papers"></div>
   </div>
 
   <!-- Methods -->
-  <div class="col-md-2 p-1">
+  <div class="explorer-column p-1" data-column="methods">
     <div class="card h-100">
       <div class="card-header d-flex align-items-center justify-content-between">
-        <h4 class="card-title mb-0">Methods</h4>
-        <a href="../Methods/create.html" class="btn btn-sm btn-outline-primary edit-only-btn">Add</a>
+        <h4 class="card-title column-drag-title mb-0" draggable="true" data-column="methods">Methods</h4>
+        <div class="d-flex gap-1">
+          <a href="../Methods/create.html" class="btn btn-sm btn-outline-primary edit-only-btn">Add</a>
+        </div>
       </div>
       <div class="card-body overflow-auto p-1">
         <div id="methods"></div>
       </div>
     </div>
+    <div class="column-resizer column-layout-controls" data-column="methods"></div>
   </div>
 </div>
 
