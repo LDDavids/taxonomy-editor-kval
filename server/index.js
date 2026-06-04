@@ -17,6 +17,9 @@ const APP_ROOT = path.join(__dirname, '..');
 
 app.use(cors());
 app.use(express.json());
+["Groups", "Methods", "Papers", "Requirements", "Taxonomy", "Home"].forEach(viewDir => {
+  app.use(`/${viewDir}`, express.static(path.join(APP_ROOT, 'views', viewDir)));
+});
 app.use(express.static(APP_ROOT));
 app.get('/', (req, res) => {
   res.sendFile(path.join(APP_ROOT, 'views', 'Home', 'index.html'));
