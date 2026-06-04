@@ -1,3 +1,11 @@
+/**
+ * function compareTreeItems(a, b) - salīdzina divus objektus pēc SortOrder, ja tas ir skaitlis, 
+ * un pēc Kods alfabētiski, ja SortOrder nav vai ir vienādi.
+ * @param {*} a 
+ * @param {*} b 
+ * @returns 
+ */
+
 function compareTreeItems(a, b) {
   const aOrder = Number.isFinite(Number(a.SortOrder)) ? Number(a.SortOrder) : null;
   const bOrder = Number.isFinite(Number(b.SortOrder)) ? Number(b.SortOrder) : null;

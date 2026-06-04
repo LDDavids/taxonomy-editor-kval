@@ -4,7 +4,7 @@
  * Pēc jebkuras rakstīšanas operācijas izsauc refreshCache() + updateView().
  */
 
-const API = "http://localhost:3000/api";
+const API = window.location.protocol === "file:" ? "http://localhost:3000/api" : "/api";
 
 // Globālie kešatmiņas masīvi — aizpilda initData()
 let TAXONOMY    = [];

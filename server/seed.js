@@ -3,8 +3,8 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const URI     = "mongodb://localhost:27017";
-const DB_NAME = "Test1";
+const URI     = process.env.MONGO_URI || "mongodb://localhost:27017";
+const DB_NAME = process.env.DB_NAME || "Test1";
 const DATA_DIR_NAME = process.env.SEED_DATA_DIR || process.argv[2] || "mongodb_data";
 const DATA_DIR = path.join(__dirname, "..", "data", DATA_DIR_NAME);
 
@@ -105,6 +105,7 @@ async function seed() {
     console.log("\nSeeding pabeigts veiksmīgi!");
   } catch (err) {
     console.error("Kļūda seeding laikā:", err);
+    process.exitCode = 1;
   } finally {
     await client.close();
   }

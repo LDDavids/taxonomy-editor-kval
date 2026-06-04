@@ -7,15 +7,22 @@
 const express = require('express');
 const cors = require('cors');
 const { MongoClient, ObjectId } = require('mongodb');
+const path = require('path');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
+const MONGO_URI = process.env.MONGO_URI || "mongodb://localhost:27017";
+const DB_NAME = process.env.DB_NAME || "Test1";
+const APP_ROOT = path.join(__dirname, '..');
 
 app.use(cors());
 app.use(express.json());
+app.use(express.static(APP_ROOT));
+app.get('/', (req, res) => {
+  res.sendFile(path.join(APP_ROOT, 'views', 'Home', 'index.html'));
+});
 
-const uri = "mongodb://localhost:27017";
-const client = new MongoClient(uri);
+const client = new MongoClient(MONGO_URI);
 
 function idQuery(id) {
   return ObjectId.isValid(id) ? { _id: new ObjectId(id) } : { ID: id };
@@ -61,8 +68,7 @@ async function start() {
   await client.connect();
   console.log("Connected to MongoDB server successfully.");
 
-  // Tavas datubāzes nosaukums. "Test1" vietā ievadi savu datubāzes nosaukumu.
-  const db = client.db('Test1');  
+  const db = client.db(DB_NAME);  
 
   const col = {
     taxonomy:     db.collection('taxonomy'),

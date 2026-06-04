@@ -30,7 +30,7 @@ function getAllPaperIds() {
   return new Set(getAllPapers().map(p => p.ID));
 }
 
-// Filtrē papīru ID pēc taxonomy ID kopas — izmanto PAPER_TAX
+// Filtrē rakstu ID pēc taxonomy ID kopas — izmanto PAPER_TAX
 function filterPaperIdsByTaxIds(taxIds) {
   if (!taxIds || taxIds.size === 0) return getAllPaperIds();
   const paperIds = new Set();
@@ -48,7 +48,7 @@ function filterPaperIdsByTaxIds(taxIds) {
   return paperIds;
 }
 
-// Filtrē papīru ID pēc method ID kopas — izmanto PAPER_METHOD
+// Filtrē rakstu ID pēc method ID kopas — izmanto PAPER_METHOD
 function filterPaperIdsByMethodIds(methodIds) {
   if (!methodIds || methodIds.size === 0) return getAllPaperIds();
   const paperIds = new Set();
@@ -66,7 +66,7 @@ function filterPaperIdsByMethodIds(methodIds) {
   return paperIds;
 }
 
-// Filtrē papīru ID pēc requirement ID kopas — izmanto PAPER_REQ
+// Filtrē rakstu ID pēc requirement ID kopas — izmanto PAPER_REQ
 function filterPaperIdsByReqIds(reqIds) {
   if (!reqIds || reqIds.size === 0) return getAllPaperIds();
   const paperIds = new Set();
@@ -84,7 +84,7 @@ function filterPaperIdsByReqIds(reqIds) {
   return paperIds;
 }
 
-// No papīru ID kopas iegūst saistītos taxonomy ID — caur PAPER_TAX
+// No rakstu ID kopas iegūst saistītos taxonomy ID — caur PAPER_TAX
 function getTaxIdsFromPaperIds(paperIds) {
   const taxIds = new Set();
   getAllPaperTaxonomyLinks().forEach(pt => {
@@ -93,7 +93,7 @@ function getTaxIdsFromPaperIds(paperIds) {
   return taxIds;
 }
 
-// No papīru ID kopas iegūst saistītos method ID — caur PAPER_METHOD
+// No rakstu ID kopas iegūst saistītos method ID — caur PAPER_METHOD
 function getMethodIdsFromPaperIds(paperIds) {
   const methodIds = new Set();
   getAllPaperMethodLinks().forEach(pm => {
@@ -102,7 +102,7 @@ function getMethodIdsFromPaperIds(paperIds) {
   return methodIds;
 }
 
-// No papīru ID kopas iegūst saistītos requirement ID — caur PAPER_REQ
+// No rakstu ID kopas iegūst saistītos requirement ID — caur PAPER_REQ
 function getReqIdsFromPaperIds(paperIds) {
   const reqIds = new Set();
   getAllPaperRequirementLinks().forEach(pr => {
