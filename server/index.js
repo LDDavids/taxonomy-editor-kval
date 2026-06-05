@@ -16,14 +16,7 @@ const DB_NAME = process.env.DB_NAME || "Test1";
 const APP_ROOT = path.join(__dirname, '..');
 
 app.use(cors());
-app.use(express.json());
-["Groups", "Methods", "Papers", "Requirements", "Taxonomy", "Home"].forEach(viewDir => {
-  app.use(`/${viewDir}`, express.static(path.join(APP_ROOT, 'views', viewDir)));
-});
-app.use(express.static(APP_ROOT));
-app.get('/', (req, res) => {
-  res.sendFile(path.join(APP_ROOT, 'views', 'Home', 'index.html'));
-});
+app.use(express.json({ limit: '50mb' }));
 
 const client = new MongoClient(MONGO_URI);
 
@@ -67,6 +60,195 @@ function cleanWrite(body) {
   return item;
 }
 
+// Funkcija, kas atjauno MongoDB objektu ID
+function restoreObjectIds(value) {
+  if (Array.isArray(value)) return value.map(restoreObjectIds);
+  if (!value || typeof value !== 'object') return value;
+  if (Object.keys(value).length === 1 && value.$oid && ObjectId.isValid(value.$oid)) {
+    return new ObjectId(value.$oid);
+  }
+
+  const restored = {};
+  Object.entries(value).forEach(([key, itemValue]) => {
+    if (key === '_id' && typeof itemValue === 'string' && ObjectId.isValid(itemValue)) {
+      restored[key] = new ObjectId(itemValue);
+    } else {
+      restored[key] = restoreObjectIds(itemValue);
+    }
+  });
+  return restored;
+}
+
+function toMongoExportLines(docs) {
+  return docs.map(doc => JSON.stringify(doc)).join('\n') + (docs.length ? '\n' : '');
+}
+
+function getImportCollectionData(payload, collectionName) {
+  if (Array.isArray(payload)) return payload;
+  if (payload?.collections && Array.isArray(payload.collections[collectionName])) {
+    return payload.collections[collectionName];
+  }
+  if (Array.isArray(payload?.[collectionName])) return payload[collectionName];
+  return null;
+}
+
+const collectionSchemas = {
+  taxonomy: {
+    required: ["Kods", "Nosaukums"],
+    fields: {
+      _id: "optionalObjectId",
+      Kods: "string",
+      Nosaukums: "string",
+      Apraksts: "optionalString",
+      KodaPrefiks: "optionalString",
+      ParentID: "optionalNullableId",
+      SortOrder: "optionalNumber",
+    }
+  },
+  methods: {
+    required: ["Kods", "Nosaukums"],
+    fields: {
+      _id: "optionalObjectId",
+      Kods: "string",
+      Nosaukums: "string",
+      Apraksts: "optionalString",
+      KodaPrefiks: "optionalString",
+      ParentID: "optionalNullableId",
+      SortOrder: "optionalNumber",
+    }
+  },
+  papers: {
+    required: ["Kods", "Nosaukums"],
+    fields: {
+      _id: "optionalObjectId",
+      Kods: "string",
+      Nosaukums: "string",
+      Autori: "optionalStringArray",
+      Gads: "optionalNumber",
+      URL: "optionalNullableString",
+      SortOrder: "optionalNumber",
+    }
+  },
+  groups: {
+    required: ["Kods", "Nosaukums"],
+    fields: {
+      _id: "optionalObjectId",
+      Kods: "string",
+      Nosaukums: "string",
+      Apraksts: "optionalString",
+      KodaPrefiks: "optionalString",
+      SortOrder: "optionalNumber",
+    }
+  },
+  requirements: {
+    required: ["Kods", "Apraksts"],
+    fields: {
+      _id: "optionalObjectId",
+      Kods: "string",
+      Apraksts: "string",
+      GrupasID: "optionalNullableId",
+      SortOrder: "optionalNumber",
+    }
+  },
+  paper_tax: {
+    required: ["PaperID", "TaxID"],
+    fields: {
+      _id: "optionalObjectId",
+      PaperID: "id",
+      TaxID: "id",
+    }
+  },
+  paper_method: {
+    required: ["PaperID", "MethodID"],
+    fields: {
+      _id: "optionalObjectId",
+      PaperID: "id",
+      MethodID: "id",
+    }
+  },
+  paper_req: {
+    required: ["PaperID", "ReqID"],
+    fields: {
+      _id: "optionalObjectId",
+      PaperID: "id",
+      ReqID: "id",
+    }
+  },
+  req_tax: {
+    required: ["ReqID", "TaxID"],
+    fields: {
+      _id: "optionalObjectId",
+      ReqID: "id",
+      TaxID: "id",
+    }
+  },
+};
+
+function isObjectIdLike(value) {
+  if (typeof value === "string") return ObjectId.isValid(value) || value.length > 0;
+  return Boolean(value && typeof value === "object" && typeof value.$oid === "string" && ObjectId.isValid(value.$oid));
+}
+
+function matchesFieldType(value, type) {
+  if (type.startsWith("optional") && value === undefined) return true;
+  switch (type) {
+    case "string":
+      return typeof value === "string";
+    case "optionalString":
+      return value === undefined || typeof value === "string";
+    case "optionalNullableString":
+      return value === undefined || value === null || typeof value === "string";
+    case "number":
+      return typeof value === "number" && Number.isFinite(value);
+    case "optionalNumber":
+      return value === undefined || (typeof value === "number" && Number.isFinite(value));
+    case "optionalStringArray":
+      return value === undefined || (Array.isArray(value) && value.every(item => typeof item === "string"));
+    case "id":
+      return isObjectIdLike(value);
+    case "optionalNullableId":
+      return value === undefined || value === null || value === "" || isObjectIdLike(value);
+    case "optionalObjectId":
+      return value === undefined || isObjectIdLike(value);
+    default:
+      return false;
+  }
+}
+
+function validateCollectionImport(collectionName, docs) {
+  const schema = collectionSchemas[collectionName];
+  if (!schema) return [`Unknown collection schema: ${collectionName}`];
+  if (!Array.isArray(docs)) return [`${collectionName} must be an array.`];
+
+  const allowedFields = new Set(Object.keys(schema.fields));
+  const errors = [];
+
+  docs.forEach((doc, index) => {
+    if (!doc || typeof doc !== "object" || Array.isArray(doc)) {
+      errors.push(`${collectionName}[${index}] must be an object.`);
+      return;
+    }
+
+    Object.keys(doc).forEach(field => {
+      if (!allowedFields.has(field)) errors.push(`${collectionName}[${index}] has unknown field '${field}'.`);
+    });
+
+    schema.required.forEach(field => {
+      if (doc[field] === undefined || doc[field] === null || doc[field] === "") {
+        errors.push(`${collectionName}[${index}] is missing required field '${field}'.`);
+      }
+    });
+
+    Object.entries(schema.fields).forEach(([field, type]) => {
+      if (!matchesFieldType(doc[field], type)) {
+        errors.push(`${collectionName}[${index}].${field} has invalid type.`);
+      }
+    });
+  });
+
+  return errors;
+}
+
 async function start() {
   await client.connect();
   console.log("Connected to MongoDB server successfully.");
@@ -84,6 +266,142 @@ async function start() {
     paperReq:     db.collection('paper_req'),
     reqTax:       db.collection('req_tax'),
   };
+  const exportCollections = {
+    taxonomy: col.taxonomy,
+    methods: col.methods,
+    papers: col.papers,
+    groups: col.groups,
+    requirements: col.requirements,
+    paper_tax: col.paperTax,
+    paper_method: col.paperMethod,
+    paper_req: col.paperReq,
+    req_tax: col.reqTax,
+  };
+  const exportCollectionNames = Object.keys(exportCollections);
+
+  // ── EXPORT / IMPORT ───────────────────────────────────────────────────────
+  app.get('/api/collections', async (req, res) => {
+    try {
+      const collections = {};
+      await Promise.all(exportCollectionNames.map(async name => {
+        collections[name] = await exportCollections[name].countDocuments();
+      }));
+      res.json({ collections });
+    } catch (err) {
+      console.error("Collection list failed:", err);
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.get('/api/export', async (req, res) => {
+    try {
+      const collections = {};
+      await Promise.all(exportCollectionNames.map(async name => {
+        const collection = exportCollections[name];
+        collections[name] = await collection.find({}).toArray();
+      }));
+
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="taxonomy-explorer-${stamp}.json"`);
+      res.json({
+        format: 'taxonomy-explorer-db-export',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        database: DB_NAME,
+        collections,
+      });
+    } catch (err) {
+      console.error("Export failed:", err);
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.get('/api/export/:collection', async (req, res) => {
+    try {
+      const { collection } = req.params;
+      if (!exportCollections[collection]) {
+        return res.status(404).json({ error: `Unknown collection: ${collection}` });
+      }
+
+      const docs = await exportCollections[collection].find({}).toArray();
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+      res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="${collection}-${stamp}.jsonl"`);
+      res.send(toMongoExportLines(docs));
+    } catch (err) {
+      console.error("Collection export failed:", err);
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.post('/api/import', async (req, res) => {
+    try {
+      const body = req.body || {};
+      const collections = body.collections || body;
+      const names = exportCollectionNames;
+
+      for (const name of names) {
+        if (!Array.isArray(collections[name])) {
+          return res.status(400).json({ error: `Missing collection array: ${name}` });
+        }
+      }
+
+      const validationErrors = names.flatMap(name => validateCollectionImport(name, collections[name]));
+      if (validationErrors.length > 0) {
+        return res.status(400).json({
+          error: "Import file does not match expected collection structure.",
+          details: validationErrors.slice(0, 1),
+          errorCount: validationErrors.length
+        });
+      }
+
+      const counts = {};
+      for (const name of names) {
+        const collection = exportCollections[name];
+        const docs = collections[name].map(restoreObjectIds);
+        await collection.deleteMany({});
+        if (docs.length > 0) await collection.insertMany(docs);
+        counts[name] = docs.length;
+      }
+
+      res.json({ success: true, imported: counts });
+    } catch (err) {
+      console.error("Import failed:", err);
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.post('/api/import/:collection', async (req, res) => {
+    try {
+      const { collection } = req.params;
+      if (!exportCollections[collection]) {
+        return res.status(404).json({ error: `Unknown collection: ${collection}` });
+      }
+
+      const data = getImportCollectionData(req.body, collection);
+      if (!Array.isArray(data)) {
+        return res.status(400).json({ error: `Expected an array or export file containing ${collection}` });
+      }
+
+      const validationErrors = validateCollectionImport(collection, data);
+      if (validationErrors.length > 0) {
+        return res.status(400).json({
+          error: "Import file does not match expected collection structure.",
+          details: validationErrors.slice(0, 1),
+          errorCount: validationErrors.length
+        });
+      }
+
+      const docs = data.map(restoreObjectIds);
+      await exportCollections[collection].deleteMany({});
+      if (docs.length > 0) await exportCollections[collection].insertMany(docs);
+      res.json({ success: true, imported: { [collection]: docs.length } });
+    } catch (err) {
+      console.error("Collection import failed:", err);
+      res.status(500).json({ error: err.message });
+    }
+  });
 
   // ── GET ALL ────────────────────────────────────────────────────────────────
   app.get('/api/data', async (req, res) => {
@@ -507,6 +825,14 @@ async function start() {
         await col.reqTax.insertMany(taxIds.map(tid => ({ ReqID: reqId, TaxID: tid })));
       res.json({ success: true, ReqID: reqId, taxIds });
     } catch (err) { res.status(500).json({ error: err.message }); }
+  });
+
+  ["Data", "Groups", "Methods", "Papers", "Requirements", "Taxonomy", "Home"].forEach(viewDir => {
+    app.use(`/${viewDir}`, express.static(path.join(APP_ROOT, 'views', viewDir)));
+  });
+  app.use(express.static(APP_ROOT));
+  app.get('/', (req, res) => {
+    res.sendFile(path.join(APP_ROOT, 'views', 'Home', 'index.html'));
   });
 
   app.listen(PORT, () => {

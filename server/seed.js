@@ -7,6 +7,7 @@ const URI     = process.env.MONGO_URI || "mongodb://localhost:27017";
 const DB_NAME = process.env.DB_NAME || "Test1";
 const DATA_DIR_NAME = process.env.SEED_DATA_DIR || process.argv[2] || "mongodb_data";
 const DATA_DIR = path.join(__dirname, "..", "data", DATA_DIR_NAME);
+const FORCE_SEED = process.env.FORCE_SEED === "true" || process.argv.includes("--force");
 
 const entityCollections = [
   { name: "taxonomy",     file: "taxonomy.json"     },
@@ -45,6 +46,20 @@ async function seed() {
     console.log(`Connected to MongoDB — DB: ${DB_NAME}`);
     console.log(`Seed data: ${DATA_DIR_NAME}\n`);
     const db = client.db(DB_NAME);
+    const collectionNames = [
+      ...entityCollections.map(collection => collection.name),
+      ...linkCollections.map(collection => collection.name)
+    ];
+    const existingCounts = await Promise.all(
+      collectionNames.map(async name => db.collection(name).countDocuments())
+    );
+    const existingTotal = existingCounts.reduce((sum, count) => sum + count, 0);
+
+    if (existingTotal > 0 && !FORCE_SEED) {
+      console.log(`Seed atcelts: datubāzē jau ir ${existingTotal} ieraksti.`);
+      console.log("Ja tiešām gribi pārrakstīt datus, palaid ar FORCE_SEED=true.");
+      return;
+    }
 
     const maps = {};
 

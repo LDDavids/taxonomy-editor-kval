@@ -12,24 +12,12 @@ services:
       timeout: 20s
       retries: 10
 
-  seed:
-    build: .
-    restart: "no"
-    depends_on:
-      mongodb:
-        condition: service_healthy
-    environment:
-      MONGO_URI: mongodb://mongodb:27017
-      DB_NAME: Test1
-      SEED_DATA_DIR: datajs_seed_data
-    command: ["node", "seed.js"]
-
   app:
     build: .
     restart: unless-stopped
     depends_on:
-      seed:
-        condition: service_completed_successfully
+      mongodb:
+        condition: service_healthy
     environment:
       MONGO_URI: mongodb://mongodb:27017
       DB_NAME: Test1

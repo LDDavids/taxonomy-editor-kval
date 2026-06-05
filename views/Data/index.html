@@ -1,0 +1,145 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Data Export / Import</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="icon" sizes="32x32" href="https://info.mappost.eu/wp-content/uploads/2022/01/favicon.png">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+
+<body class="container py-4 data-page">
+  <div class="d-flex align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h1 class="h3 mb-1">Dati</h1>
+      <p class="text-muted mb-0">Eksportē un aizvieto MongoDB kolekcijas.</p>
+    </div>
+    <a class="btn btn-sm btn-outline-secondary" href="../Home/index.html">Atpakaļ</a>
+  </div>
+
+  <div class="data-actions">
+    <section class="data-panel">
+      <h2 class="h5 mb-3">Eksportēt</h2>
+      <label class="form-label" for="exportCollection">Kolekcija</label>
+      <select class="form-select mb-3" id="exportCollection"></select>
+      <button type="button" class="btn btn-primary" id="exportData">Lejupielādēt JSON</button>
+    </section>
+
+    <section class="data-panel">
+      <h2 class="h5 mb-3">Ielādēt</h2>
+      <label class="form-label" for="importCollection">Mērķis</label>
+      <select class="form-select mb-3" id="importCollection"></select>
+      <input type="file" class="form-control mb-3" id="importFile" accept="application/json,.json,.jsonl,.ndjson">
+      <p class="text-muted mb-3">Atlasiet JSON failu, ko importēt.</p>
+      <button type="button" class="btn btn-danger" id="importData">Aizvietot atlasītos datus</button>
+    </section>
+  </div>
+
+  <div class="alert mt-4 d-none" id="dataStatus" role="alert"></div>
+
+  <script>
+    const API = window.location.protocol === "file:" ? "http://localhost:3000/api" : "/api";
+    const statusBox = document.getElementById("dataStatus");
+    const exportCollection = document.getElementById("exportCollection");
+    const importCollection = document.getElementById("importCollection");
+
+    function showStatus(message, type = "info") {
+      statusBox.textContent = message;
+      statusBox.className = `alert mt-4 alert-${type}`;
+    }
+
+    function fillCollectionSelect(select, collections) {
+      select.innerHTML = '<option value="all">All collections</option>';
+      Object.entries(collections).forEach(([name, count]) => {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = `${name} (${count})`;
+        select.appendChild(option);
+      });
+    }
+
+    function parseImportText(text) {
+      try {
+        return JSON.parse(text);
+      } catch {
+        const rows = text
+          .split(/\r?\n/)
+          .map(line => line.trim())
+          .filter(Boolean);
+        if (rows.length === 0) throw new Error("Import file is empty.");
+        return rows.map(line => JSON.parse(line));
+      }
+    }
+
+    async function readApiJson(response) {
+      const text = await response.text();
+      try {
+        const result = JSON.parse(text);
+        if (!response.ok) {
+          const details = Array.isArray(result.details) && result.details.length
+            ? ` ${result.details[0]}`
+            : "";
+          throw new Error(`${result.error || `Request failed: ${response.status}`}${details}`);
+        }
+        return result;
+      } catch (err) {
+        if (text.trim().startsWith("<")) {
+          throw new Error(`API returned HTML instead of JSON (${response.status}). Rebuild/restart the app container so the latest API routes are active.`);
+        }
+        throw err;
+      }
+    }
+
+    async function loadCollections() {
+      try {
+        const response = await fetch(`${API}/collections`);
+        const result = await readApiJson(response);
+        fillCollectionSelect(exportCollection, result.collections || {});
+        fillCollectionSelect(importCollection, result.collections || {});
+      } catch (err) {
+        showStatus(err.message, "danger");
+      }
+    }
+
+    document.getElementById("exportData").addEventListener("click", () => {
+      const collection = exportCollection.value;
+      window.location.href = collection === "all" ? `${API}/export` : `${API}/export/${collection}`;
+    });
+
+    document.getElementById("importData").addEventListener("click", async () => {
+      const file = document.getElementById("importFile").files[0];
+      const collection = importCollection.value;
+      if (!file) {
+        showStatus("Choose a JSON file first.", "warning");
+        return;
+      }
+
+      const targetLabel = collection === "all" ? "all project collections" : collection;
+      const confirmed = window.confirm(`Replace ${targetLabel} with this file?`);
+      if (!confirmed) return;
+
+      try {
+        const payload = parseImportText(await file.text());
+        const url = collection === "all" ? `${API}/import` : `${API}/import/${collection}`;
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const result = await readApiJson(response);
+
+        const imported = Object.entries(result.imported || {})
+          .map(([name, count]) => `${name}: ${count}`)
+          .join(", ");
+        showStatus(`Import complete. ${imported}`, "success");
+        await loadCollections();
+      } catch (err) {
+        showStatus(err.message, "danger");
+      }
+    });
+
+    loadCollections();
+  </script>
+</body>
+</html>
