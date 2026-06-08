@@ -221,7 +221,7 @@ function renderPapers(activePaperIds, isSourcePanel) {
     ? papers.filter(p => activePaperIds.has(p.ID))
     : papers;
 
-  list.forEach(p => {
+  sortedPapers(list, paperSortBy, paperSortDirection).forEach(p => {
     const isActive    = activePaperIds ? activePaperIds.has(p.ID) : selected.papers.has(p.ID);
     const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive) ? "dimmed" : "";
     const activeClass = isActive ? "active" : "";

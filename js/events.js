@@ -27,6 +27,18 @@ $(function () {
     updateView();
   });
 
+  $("#paperSortBy").on("change", function () {
+    paperSortBy = $(this).val() || "year";
+    syncPaperSortControls();
+    updateView();
+  });
+
+  $("#paperSortDirection").on("click", function () {
+    paperSortDirection = paperSortDirection === "asc" ? "desc" : "asc";
+    syncPaperSortControls();
+    updateView();
+  });
+
   // ── Rediģēšanas darbības ────────────────────────────────────────────────────
   $(document).on("click", ".item-action", function (event) {
     event.stopPropagation();
@@ -333,6 +345,20 @@ function getTaxonomyDropMode(element, event) {
   return y < 0.5 ? "before" : "after";
 }
 
+function syncPaperSortControls() {
+  const isAscending = paperSortDirection === "asc";
+  const labels = {
+    year: isAscending ? "Sort oldest first" : "Sort newest first",
+    title: isAscending ? "Sort A to Z" : "Sort Z to A"
+  };
+  const label = labels[paperSortBy] || labels.year;
+  $("#paperSortBy").val(paperSortBy);
+  $("#paperSortDirection")
+    .text(isAscending ? "↑" : "↓")
+    .attr("aria-label", label)
+    .attr("title", label);
+}
+
 function getChildIds(rootId, items) {
   const result = new Set();
   function collect(parentId) {
@@ -529,7 +555,9 @@ $(function () {
         filterMode  = $("#filterMode input[name='mode']:checked").val()    || filterMode;
         displayMode = $("#displayMode input[name='display']:checked").val() || displayMode;
         editMode    = $("#editMode input[name='edit']:checked").val()       || editMode;
+        paperSortBy = $("#paperSortBy").val() || paperSortBy;
         syncEditModeButtons();
+        syncPaperSortControls();
         updateView();
       })
       .catch(err => {

@@ -26,3 +26,7 @@ let displayMode = "highlight";
 // Rediģēšanas režīms: "disable" — tikai skatīšana, 
 // "enable" – ļauj rediģēt taxonomy struktūru un saites.
 let editMode = "disable"; 
+
+// Papers kārtošana.
+let paperSortBy = "year";
+let paperSortDirection = "desc";

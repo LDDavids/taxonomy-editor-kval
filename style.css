@@ -57,6 +57,24 @@ body.home-page > .d-flex {
   min-height: 0;
 }
 
+.paper-sort-controls {
+  flex-wrap: nowrap !important;
+}
+
+.paper-sort-select {
+  width: 86px;
+  min-width: 86px;
+  font-size: 0.75rem;
+}
+
+.paper-sort-direction {
+  width: 32px;
+  min-width: 32px;
+  padding-left: 0;
+  padding-right: 0;
+  line-height: 1.2;
+}
+
 .column-layout-controls {
   display: none;
 }

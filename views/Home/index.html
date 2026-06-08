@@ -99,7 +99,12 @@
     <div class="card h-100">
       <div class="card-header d-flex align-items-center justify-content-between">
         <h4 class="card-title column-drag-title mb-0" draggable="true" data-column="papers">Papers</h4>
-        <div class="d-flex gap-1">
+        <div class="d-flex gap-1 align-items-center paper-sort-controls">
+          <select class="form-select form-select-sm paper-sort-select" id="paperSortBy" aria-label="Sort papers">
+            <option value="year" selected>Year</option>
+            <option value="title">Title</option>
+          </select>
+          <button type="button" class="btn btn-sm btn-outline-secondary paper-sort-direction" id="paperSortDirection" aria-label="Sort newest first" title="Sort newest first">↓</button>
           <a href="../Papers/create.html" class="btn btn-sm btn-outline-primary edit-only-btn">Add</a>
         </div>
       </div>
