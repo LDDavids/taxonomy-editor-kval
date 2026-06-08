@@ -8,10 +8,10 @@ function getNumericSuffix(code, prefix) {
   return /^\d+$/.test(suffix) ? suffix : null;
 }
 
-function getNextCodeFromPrefix(items, prefix) {
+function getNextCodeFromPrefix(items, prefix, minWidth = 1) {
   if (!prefix) return "";
   let max = 0;
-  let width = 0;
+  let width = minWidth;
 
   items.forEach(item => {
     const suffix = getNumericSuffix(item.Kods, prefix);
@@ -25,6 +25,57 @@ function getNextCodeFromPrefix(items, prefix) {
 
   const next = String(max + 1).padStart(width || 1, "0");
   return `${prefix}${next}`;
+}
+
+function getCodeParts(code) {
+  const match = String(code || "").trim().match(/^(.*?)(\d+)$/);
+  if (!match) return null;
+  return {
+    prefix: match[1],
+    suffix: match[2],
+    value: parseInt(match[2], 10)
+  };
+}
+
+function getDominantCodePrefix(items) {
+  const counts = new Map();
+  items.forEach(item => {
+    const parts = getCodeParts(item.Kods);
+    if (!parts || !parts.prefix) return;
+    const current = counts.get(parts.prefix) || { count: 0, max: 0 };
+    current.count += 1;
+    current.max = Math.max(current.max, parts.value);
+    counts.set(parts.prefix, current);
+  });
+
+  let bestPrefix = "";
+  let best = { count: 0, max: 0 };
+  counts.forEach((value, prefix) => {
+    if (
+      value.count > best.count ||
+      (value.count === best.count && value.max > best.max)
+    ) {
+      bestPrefix = prefix;
+      best = value;
+    }
+  });
+  return bestPrefix;
+}
+
+function normalizeRequirementPrefix(prefix, groupName = "") {
+  const raw = String(prefix || "").trim();
+  if (/^[A-ZĀČĒĢĪĶĻŅŠŪŽ]+-$/.test(raw)) return raw;
+  if (/^[A-ZĀČĒĢĪĶĻŅŠŪŽ]+$/.test(raw)) return `${raw}-`;
+
+  const initials = String(groupName || "")
+    .replace(/[–—/&]+/g, " ")
+    .split(/\s+/)
+    .map(word => word.trim()[0])
+    .filter(Boolean)
+    .join("")
+    .toUpperCase();
+
+  return initials ? `${initials}-` : "";
 }
 
 function normalizeKodaPrefiks(prefix, code) {
@@ -44,8 +95,8 @@ function suggestRequirementCode(groupId) {
   if (!groupId || groupId === "__no_group__") return "";
   const group = getAllGroups().find(g => g.ID === groupId);
   const siblings = getAllRequirements().filter(r => r.GrupasID === groupId);
-  const prefix = group?.KodaPrefiks || "";
-  return getNextCodeFromPrefix(siblings, prefix);
+  const prefix = getDominantCodePrefix(siblings) || normalizeRequirementPrefix(group?.KodaPrefiks, group?.Nosaukums);
+  return getNextCodeFromPrefix(siblings, prefix, 3);
 }
 
 // Iegūst nākamo ieteicamo kodu metodei, balstoties uz vecāku metodes ID

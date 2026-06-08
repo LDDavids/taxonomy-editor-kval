@@ -68,11 +68,12 @@ function updateFromRequirementSelection() {
 
 // Taxonomy izvēle — req_tax → requirements, paper_tax → papers, paper_method → methods
 function updateFromTaxonomySelection() {
-  const paperIds  = filterPaperIdsByTaxIds(selected.taxonomy);
-  const reqIds    = getReqIdsFromPaperAndTaxIds(paperIds, selected.taxonomy);
+  const taxIds    = getExpandedSelectedTaxonomyIds();
+  const paperIds  = filterPaperIdsByTaxIds(taxIds);
+  const reqIds    = getReqIdsFromPaperAndTaxIds(paperIds, taxIds);
   const methodIds = getMethodIdsFromPaperIds(paperIds);
 
-  renderTaxonomy(new Set(selected.taxonomy), true);
+  renderTaxonomy(taxIds, true);
   renderRequirements(reqIds, false);
   renderPapers(paperIds, false);
   renderMethods(methodIds, false);
@@ -80,11 +81,12 @@ function updateFromTaxonomySelection() {
 
 // Methods izvēle — paper_method → papers → paper_tax → taxonomy, req_tax → requirements
 function updateFromMethodSelection() {
-  const paperIds = filterPaperIdsByMethodIds(selected.methods);
+  const selectedMethodIds = getExpandedSelectedMethodIds();
+  const paperIds = filterPaperIdsByMethodIds(selectedMethodIds);
   const taxIds   = getTaxIdsFromPaperIds(paperIds);
   const reqIds   = getReqIdsFromPaperAndTaxIds(paperIds, taxIds);
 
-  renderMethods(new Set(selected.methods), true);
+  renderMethods(selectedMethodIds, true);
   renderPapers(paperIds, false);
   renderTaxonomy(taxIds, false);
   renderRequirements(reqIds, false);

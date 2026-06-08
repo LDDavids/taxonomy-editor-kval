@@ -124,8 +124,7 @@ $(function () {
     selected.papers.clear();
     selected.requirements.clear();
     selected.methods.clear();
-    if (selected.taxonomy.has(tid)) selected.taxonomy.delete(tid);
-    else selected.taxonomy.add(tid);
+    toggleBranchSelection(selected.taxonomy, getTaxonomyBranchIds(tid), getTaxonomyAncestorIds(tid));
     updateView();
   });
 
@@ -134,8 +133,7 @@ $(function () {
     selected.papers.clear();
     selected.requirements.clear();
     selected.taxonomy.clear();
-    if (selected.methods.has(mid)) selected.methods.delete(mid);
-    else selected.methods.add(mid);
+    toggleBranchSelection(selected.methods, getMethodBranchIds(mid), getMethodAncestorIds(mid));
     updateView();
   });
 
@@ -359,23 +357,20 @@ function syncPaperSortControls() {
     .attr("title", label);
 }
 
-function getChildIds(rootId, items) {
-  const result = new Set();
-  function collect(parentId) {
-    items
-      .filter(item => item.ParentID === parentId)
-      .forEach(child => {
-        result.add(child.ID);
-        collect(child.ID);
-      });
+function toggleBranchSelection(targetSet, branchIds, ancestorIds = new Set()) {
+  const allSelected = [...branchIds].every(id => targetSet.has(id));
+  branchIds.forEach(id => {
+    if (allSelected) targetSet.delete(id);
+    else targetSet.add(id);
+  });
+  if (allSelected) {
+    ancestorIds.forEach(id => targetSet.delete(id));
   }
-  collect(rootId);
-  return result;
 }
 
 function markDraggedTreeBranch(type, rootId, items) {
   const selector = type === "taxonomy" ? ".taxonomy-item" : ".method-item";
-  const childIds = getChildIds(rootId, items);
+  const childIds = getDescendantIds(rootId, items);
   $(selector).each(function () {
     const id = $(this).data("id");
     if (id === rootId) $(this).addClass("dragging");

@@ -6,28 +6,65 @@
  * PAPER_REQ  — { PaperID, ReqID }    paper↔requirement
  */
 
-function buildTaxById() {
-  return Object.fromEntries(getAllTaxonomy().map(t => [t.ID, t]));
+function getAllPaperIds() {
+  return new Set(getAllPapers().map(p => p.ID));
 }
 
-// Atgriež visus priekštečus (ancestors) dotajam taxonomy ID
-function ancestors(taxId) {
-  const taxById = buildTaxById();
-  const result = [];
-  let current = taxById[taxId];
-  while (current) {
-    if (current.ParentID) result.push(current.ParentID);
-    current = taxById[current.ParentID];
+function getDescendantIds(rootId, items) {
+  const result = new Set();
+  function collect(parentId) {
+    items
+      .filter(item => item.ParentID === parentId)
+      .forEach(child => {
+        result.add(child.ID);
+        collect(child.ID);
+      });
+  }
+  collect(rootId);
+  return result;
+}
+
+function getAncestorIds(rootId, items) {
+  const byId = Object.fromEntries(items.map(item => [item.ID, item]));
+  const result = new Set();
+  let current = byId[rootId];
+  while (current && current.ParentID) {
+    result.add(current.ParentID);
+    current = byId[current.ParentID];
   }
   return result;
 }
 
-function isSolutionMethodId(tid) {
-  return typeof tid === "string" && (tid === "SM" || tid.startsWith("SM"));
+function expandTreeIds(ids, items) {
+  const expanded = new Set(ids || []);
+  expanded.forEach(id => {
+    getDescendantIds(id, items).forEach(childId => expanded.add(childId));
+  });
+  return expanded;
 }
 
-function getAllPaperIds() {
-  return new Set(getAllPapers().map(p => p.ID));
+function getTaxonomyBranchIds(rootId) {
+  return new Set([rootId, ...getDescendantIds(rootId, getAllTaxonomy())]);
+}
+
+function getMethodBranchIds(rootId) {
+  return new Set([rootId, ...getDescendantIds(rootId, getAllMethods())]);
+}
+
+function getTaxonomyAncestorIds(rootId) {
+  return getAncestorIds(rootId, getAllTaxonomy());
+}
+
+function getMethodAncestorIds(rootId) {
+  return getAncestorIds(rootId, getAllMethods());
+}
+
+function getExpandedSelectedTaxonomyIds() {
+  return expandTreeIds(selected.taxonomy, getAllTaxonomy());
+}
+
+function getExpandedSelectedMethodIds() {
+  return expandTreeIds(selected.methods, getAllMethods());
 }
 
 // Filtrē rakstu ID pēc taxonomy ID kopas — izmanto PAPER_TAX
@@ -66,24 +103,6 @@ function filterPaperIdsByMethodIds(methodIds) {
   return paperIds;
 }
 
-// Filtrē rakstu ID pēc requirement ID kopas — izmanto PAPER_REQ
-function filterPaperIdsByReqIds(reqIds) {
-  if (!reqIds || reqIds.size === 0) return getAllPaperIds();
-  const paperIds = new Set();
-  const links = getAllPaperRequirementLinks();
-  if (filterMode === "OR") {
-    links.forEach(pr => {
-      if (reqIds.has(pr.ReqID)) paperIds.add(pr.PaperID);
-    });
-  } else {
-    getAllPapers().forEach(p => {
-      if ([...reqIds].every(r => links.some(pr => pr.PaperID === p.ID && pr.ReqID === r)))
-        paperIds.add(p.ID);
-    });
-  }
-  return paperIds;
-}
-
 // No rakstu ID kopas iegūst saistītos taxonomy ID — caur PAPER_TAX
 function getTaxIdsFromPaperIds(paperIds) {
   const taxIds = new Set();
@@ -102,15 +121,6 @@ function getMethodIdsFromPaperIds(paperIds) {
   return methodIds;
 }
 
-// No rakstu ID kopas iegūst saistītos requirement ID — caur PAPER_REQ
-function getReqIdsFromPaperIds(paperIds) {
-  const reqIds = new Set();
-  getAllPaperRequirementLinks().forEach(pr => {
-    if (paperIds.has(pr.PaperID)) reqIds.add(pr.ReqID);
-  });
-  return reqIds;
-}
-
 // No taxonomy ID kopas iegūst saistīto requirement ID kopu — caur REQ_TAX
 function getReqIdsFromTaxIds(taxIds) {
   const reqIds = new Set();
@@ -127,8 +137,4 @@ function getReqIdsFromTaxIds(taxIds) {
     });
   }
   return reqIds;
-}
-
-function getReqPrefix(reqId) {
-  return reqId.split("-")[0];
 }
