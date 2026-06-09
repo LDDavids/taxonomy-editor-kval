@@ -21,7 +21,6 @@ const linkCollections = [
   { name: "paper_tax",    file: "paper_tax.json",    fields: { PaperID: "papers", TaxID: "taxonomy" } },
   { name: "req_tax",      file: "req_tax.json",      fields: { ReqID: "requirements", TaxID: "taxonomy" } },
   { name: "paper_method", file: "paper_method.json", fields: { PaperID: "papers", MethodID: "methods" } },
-  { name: "paper_req",    file: "paper_req.json",    fields: { PaperID: "papers", ReqID: "requirements" } },
 ];
 
 function readJson(file) {

@@ -293,9 +293,6 @@ function getRequirementGapStats(requirementId) {
   getAllRequirementTaxonomyLinks().forEach(link => {
     if (link.ReqID === requirementId) taxonomyIds.add(link.TaxID);
   });
-  getAllPaperRequirementLinks().forEach(link => {
-    if (link.ReqID === requirementId) paperIds.add(link.PaperID);
-  });
   getAllPaperTaxonomyLinks().forEach(link => {
     if (taxonomyIds.has(link.TaxID)) paperIds.add(link.PaperID);
   });
@@ -316,9 +313,6 @@ function getPaperGapStats(paperId) {
 
   getAllPaperTaxonomyLinks().forEach(link => {
     if (link.PaperID === paperId) taxonomyIds.add(link.TaxID);
-  });
-  getAllPaperRequirementLinks().forEach(link => {
-    if (link.PaperID === paperId) requirementIds.add(link.ReqID);
   });
   getAllRequirementTaxonomyLinks().forEach(link => {
     if (taxonomyIds.has(link.TaxID)) requirementIds.add(link.ReqID);

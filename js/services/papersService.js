@@ -19,15 +19,6 @@ function getPaperTaxonomyIds(paperId) {
   return new Set(PAPER_TAX.filter(l => l.PaperID === paperId).map(l => l.TaxID));
 }
 
-// Paper↔Requirement saites
-function getAllPaperRequirementLinks() {
-  return PAPER_REQ.slice(); // { PaperID, ReqID }
-}
-
-function getPaperRequirementIds(paperId) {
-  return new Set(PAPER_REQ.filter(l => l.PaperID === paperId).map(l => l.ReqID));
-}
-
 // Paper↔Method saites
 function getAllPaperMethodLinks() {
   return PAPER_METHOD.slice(); // { PaperID, MethodID }
@@ -108,16 +99,4 @@ async function setPaperMethodIds(paperId, methodIds) {
   if (!res.ok) throw new Error((await res.json()).error);
   await refreshCache();
   return getPaperMethodIds(paperId);
-}
-
-// Aizstāj visas requirement saites (paper_req)
-async function setPaperRequirementIds(paperId, reqIds) {
-  const res = await fetch(`${API}/paper-req/${encodeURIComponent(paperId)}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ reqIds: [...reqIds] })
-  });
-  if (!res.ok) throw new Error((await res.json()).error);
-  await refreshCache();
-  return getPaperRequirementIds(paperId);
 }

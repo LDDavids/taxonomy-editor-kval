@@ -28,10 +28,6 @@ function getAllRequirementTaxonomyLinks() {
   return REQ_TAX.slice(); // { ReqID, TaxID }
 }
 
-function getRequirementPaperIds(reqId) {
-  return new Set(PAPER_REQ.filter(l => l.ReqID === reqId).map(l => l.PaperID));
-}
-
 async function createRequirement(requirement) {
   const res = await fetch(`${API}/requirements`, {
     method: "POST",

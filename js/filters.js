@@ -3,7 +3,6 @@
  * PAPER_TAX  — { PaperID, TaxID }    paper↔taxonomy
  * PAPER_METHOD — { PaperID, MethodID } paper↔method
  * REQ_TAX    — { ReqID, TaxID }      requirement↔taxonomy
- * PAPER_REQ  — { PaperID, ReqID }    paper↔requirement
  */
 
 function getAllPaperIds() {
