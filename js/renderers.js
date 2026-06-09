@@ -8,14 +8,17 @@ function renderTaxonomyNode(parent, level, activeIds, hasSel, isSourcePanel, tax
     .sort(compareTreeItems)
     .forEach(t => {
       const isActive    = activeIds.has(t.ID);
+      const hasChildren = taxonomy.some(child => child.ParentID === t.ID);
       if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive) {
         renderTaxonomyNode(t.ID, level + 1, activeIds, hasSel, isSourcePanel, taxonomy);
         return;
       }
       const activeClass = isActive ? "active" : "";
       const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive) ? "dimmed" : "";
+      const gapStats = getTaxonomyGapStats(t.ID);
+      const gapClass = hasChildren ? "parent-node" : gapStats.status;
       $("#taxonomy").append(`
-        <div class="taxonomy-item ${activeClass} ${dimmedClass} t-level-${level}" data-id="${t.ID}">
+        <div class="taxonomy-item ${activeClass} ${dimmedClass} ${gapClass} t-level-${level}" data-id="${t.ID}">
           ${renderTaxonomyDragHandle(t.ID)}
           <span class="item-label"><strong>${t.Kods}</strong> ${t.Nosaukums}</span>
           ${renderItemActions("taxonomy", t.ID, true)}
@@ -31,14 +34,17 @@ function renderMethodsNode(parent, level, activeIds, hasSel, isSourcePanel, meth
     .sort(compareTreeItems)
     .forEach(t => {
       const isActive    = activeIds.has(t.ID);
+      const hasChildren = methods.some(child => child.ParentID === t.ID);
       if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive) {
         renderMethodsNode(t.ID, level + 1, activeIds, hasSel, isSourcePanel, methods);
         return;
       }
       const activeClass = isActive ? "active" : "";
       const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive) ? "dimmed" : "";
+      const gapStats = getMethodGapStats(t.ID);
+      const gapClass = hasChildren ? "parent-node" : gapStats.status;
       $("#methods").append(`
-        <div class="method-item ${activeClass} ${dimmedClass} t-level-${level}" data-id="${t.ID}">
+        <div class="method-item ${activeClass} ${dimmedClass} ${gapClass} t-level-${level}" data-id="${t.ID}">
           ${renderDragHandle("method", t.ID)}
           <span class="item-label"><strong>${t.Kods}</strong> ${t.Nosaukums}</span>
           ${renderItemActions("method", t.ID, true)}
@@ -114,7 +120,6 @@ function renderRequirements(activeReqIds, isSourcePanel) {
   const container   = $("#requirements");
   container.empty();
   const requirements = getAllRequirements();
-  const reqTaxLinks  = getAllRequirementTaxonomyLinks();
   const hasSel       = activeReqIds !== null;
   const allGroups    = getAllGroups();
 
@@ -157,14 +162,14 @@ function renderRequirements(activeReqIds, isSourcePanel) {
 
     reqs.sort(compareTreeItems).forEach(r => {
       const isActive     = hasSel ? activeReqIds.has(r.ID) : selected.requirements.has(r.ID);
-      const isWithoutTax = reqTaxLinks.some(rt => rt.ReqID === r.ID) ? "" : "withouttax";
+      const gapStats     = getRequirementGapStats(r.ID);
       if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive) return;
 
       const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive) ? "dimmed" : "";
       const activeClass = isActive ? "active" : "";
 
       container.append(`
-        <div class="requirement-item ${activeClass} ${dimmedClass} ${isWithoutTax}" data-id="${r.ID}">
+        <div class="requirement-item ${activeClass} ${dimmedClass} ${gapStats.status}" data-id="${r.ID}">
           ${renderDragHandle("requirement", r.ID)}
           <span class="item-label"><strong>${r.Kods}</strong> <small>${r.Apraksts}</small></span>
           ${renderItemActions("requirement", r.ID, false)}
@@ -186,14 +191,14 @@ function renderRequirements(activeReqIds, isSourcePanel) {
 
       noGroupReqs.sort(compareTreeItems).forEach(r => {
         const isActive     = hasSel ? activeReqIds.has(r.ID) : selected.requirements.has(r.ID);
-        const isWithoutTax = reqTaxLinks.some(rt => rt.ReqID === r.ID) ? "" : "withouttax";
+        const gapStats     = getRequirementGapStats(r.ID);
         if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive) return;
 
         const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive) ? "dimmed" : "";
         const activeClass = isActive ? "active" : "";
 
         container.append(`
-          <div class="requirement-item ${activeClass} ${dimmedClass} ${isWithoutTax}" data-id="${r.ID}">
+          <div class="requirement-item ${activeClass} ${dimmedClass} ${gapStats.status}" data-id="${r.ID}">
             ${renderDragHandle("requirement", r.ID)}
             <span class="item-label"><strong>${r.Kods}</strong> <small>${r.Apraksts}</small></span>
             ${renderItemActions("requirement", r.ID, false)}
@@ -226,12 +231,13 @@ function renderPapers(activePaperIds, isSourcePanel) {
     const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive) ? "dimmed" : "";
     const activeClass = isActive ? "active" : "";
     const autori      = formatAuthors(p.Autori);
+    const gapStats    = getPaperGapStats(p.ID);
     const url         = p.URL
       ? `href="${p.URL}" target="_blank"`
       : `href="https://scholar.google.com/scholar?q=${encodeURIComponent(p.Nosaukums)}" target="_blank"`;
 
     container.append(`
-      <div class="paper-item ${activeClass} ${dimmedClass}" data-id="${p.ID}">
+      <div class="paper-item ${activeClass} ${dimmedClass} ${gapStats.status}" data-id="${p.ID}">
         <span class="item-label">
           <small>${autori}</small>
           <a ${url}><strong>${p.Nosaukums}</strong></a>
@@ -248,6 +254,109 @@ function renderMethods(activeElements, isSourcePanel) {
   const activeIds = new Set(activeElements || []);
   const hasSel    = activeElements !== null;
   renderMethodsNode(null, 0, activeIds, hasSel, isSourcePanel || false, getAllMethods());
+}
+
+function getGapMapStatus(paperCount, requirementCount) {
+  if (paperCount > 0 && requirementCount === 0) return "missing-requirements";
+  if (paperCount === 0 && requirementCount > 0) return "missing-papers";
+  if (paperCount > 0 && requirementCount > 0) return "covered";
+  return "empty";
+}
+
+function getTaxonomyGapStats(taxonomyId) {
+  const paperLinks = getAllPaperTaxonomyLinks();
+  const requirementLinks = getAllRequirementTaxonomyLinks();
+  const paperIds = new Set();
+  const requirementIds = new Set();
+
+  paperLinks.forEach(link => {
+    if (link.TaxID === taxonomyId) paperIds.add(link.PaperID);
+  });
+  requirementLinks.forEach(link => {
+    if (link.TaxID === taxonomyId) requirementIds.add(link.ReqID);
+  });
+
+  const paperCount = paperIds.size;
+  const requirementCount = requirementIds.size;
+  return {
+    paperCount,
+    requirementCount,
+    linkCount: paperCount + requirementCount,
+    status: getGapMapStatus(paperCount, requirementCount)
+  };
+}
+
+function getRequirementGapStats(requirementId) {
+  const taxonomyIds = new Set();
+  const paperIds = new Set();
+
+  getAllRequirementTaxonomyLinks().forEach(link => {
+    if (link.ReqID === requirementId) taxonomyIds.add(link.TaxID);
+  });
+  getAllPaperRequirementLinks().forEach(link => {
+    if (link.ReqID === requirementId) paperIds.add(link.PaperID);
+  });
+  getAllPaperTaxonomyLinks().forEach(link => {
+    if (taxonomyIds.has(link.TaxID)) paperIds.add(link.PaperID);
+  });
+
+  const taxonomyCount = taxonomyIds.size;
+  const paperCount = paperIds.size;
+  return {
+    taxonomyCount,
+    paperCount,
+    linkCount: taxonomyCount + paperCount,
+    status: getGapMapStatus(paperCount, taxonomyCount)
+  };
+}
+
+function getPaperGapStats(paperId) {
+  const taxonomyIds = new Set();
+  const requirementIds = new Set();
+
+  getAllPaperTaxonomyLinks().forEach(link => {
+    if (link.PaperID === paperId) taxonomyIds.add(link.TaxID);
+  });
+  getAllPaperRequirementLinks().forEach(link => {
+    if (link.PaperID === paperId) requirementIds.add(link.ReqID);
+  });
+  getAllRequirementTaxonomyLinks().forEach(link => {
+    if (taxonomyIds.has(link.TaxID)) requirementIds.add(link.ReqID);
+  });
+
+  const taxonomyCount = taxonomyIds.size;
+  const requirementCount = requirementIds.size;
+  return {
+    taxonomyCount,
+    requirementCount,
+    linkCount: taxonomyCount + requirementCount,
+    status: getGapMapStatus(taxonomyCount, requirementCount)
+  };
+}
+
+function getMethodGapStats(methodId) {
+  const paperIds = new Set();
+  const taxonomyIds = new Set();
+  const requirementIds = new Set();
+
+  getAllPaperMethodLinks().forEach(link => {
+    if (link.MethodID === methodId) paperIds.add(link.PaperID);
+  });
+  getAllPaperTaxonomyLinks().forEach(link => {
+    if (paperIds.has(link.PaperID)) taxonomyIds.add(link.TaxID);
+  });
+  getAllRequirementTaxonomyLinks().forEach(link => {
+    if (taxonomyIds.has(link.TaxID)) requirementIds.add(link.ReqID);
+  });
+
+  const paperCount = paperIds.size;
+  const requirementCount = requirementIds.size;
+  return {
+    paperCount,
+    requirementCount,
+    linkCount: paperCount + requirementCount,
+    status: getGapMapStatus(paperCount, requirementCount)
+  };
 }
 
 function syncEditModeButtons() {

@@ -1,3 +1,8 @@
+/**
+ * viewPage.js — Loģika elementu skatīšanas lapām (view.html).
+ * 
+ */
+
 function getEntityType() {
   return document.body.dataset.entity;
 }
@@ -114,6 +119,14 @@ function setList(id, items, renderItem) {
   element.innerHTML = items.length
     ? items.map(renderItem).join("")
     : `<div class="text-muted small p-2">Nav saistītu elementu.</div>`;
+  setListHeaderCount(element, items.length);
+}
+
+function setListHeaderCount(listElement, count) {
+  const title = listElement.closest(".card")?.querySelector(".card-header .fw-semibold");
+  if (!title) return;
+  if (!title.dataset.baseText) title.dataset.baseText = title.textContent.trim();
+  title.innerHTML = `${title.dataset.baseText} <span class="link-count">(${count})</span>`;
 }
 
 function paperTaxIds(paperId) {

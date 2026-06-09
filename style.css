@@ -25,6 +25,7 @@ body.home-page > .d-flex {
 }
 
 .explorer-column {
+  box-sizing: border-box;
   flex: 0 0 auto;
   min-width: 0;
   height: 100%;
@@ -33,8 +34,12 @@ body.home-page > .d-flex {
 }
 
 .explorer-column .card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
   min-height: 0;
   min-width: 0;
+  overflow: hidden;
 }
 
 .explorer-column .card-header {
@@ -54,7 +59,9 @@ body.home-page > .d-flex {
 }
 
 .explorer-column .card-body {
+  flex: 1 1 auto;
   min-height: 0;
+  overflow: hidden !important;
 }
 
 .paper-sort-controls {
@@ -221,7 +228,69 @@ body.home-page > .d-flex {
   color: white;
   font-weight: bold;
 }
+
+
+.taxonomy-item.missing-requirements,
+.requirement-item.missing-requirements,
+.paper-item.missing-requirements,
+.method-item.missing-requirements {
+  border-left: 4px solid #dc3545;
+  background-color: #fff5f5;
+}
+
+.taxonomy-item.missing-papers,
+.requirement-item.missing-papers,
+.paper-item.missing-papers,
+.method-item.missing-papers {
+  border-left: 4px solid #fd7e14;
+  background-color: #fff8ef;
+}
+
+.taxonomy-item.covered,
+.requirement-item.covered,
+.paper-item.covered,
+.method-item.covered {
+  border-left: 4px solid #198754;
+}
+
+.taxonomy-item.empty,
+.requirement-item.empty,
+.paper-item.empty,
+.method-item.empty {
+  border-left: 4px solid #adb5bd;
+  opacity: 0.58;
+}
+
+.taxonomy-item.parent-node,
+.method-item.parent-node {
+  border-left: 4px solid #111;
+  background-color: #fff;
+  opacity: 1;
+}
+
 .taxonomy-item.dimmed { opacity: 0.35; }
+
+.taxonomy-item.active.missing-requirements,
+.taxonomy-item.active.missing-papers,
+.taxonomy-item.active.covered,
+.taxonomy-item.active.empty,
+.taxonomy-item.active.parent-node,
+.requirement-item.active.missing-requirements,
+.requirement-item.active.missing-papers,
+.requirement-item.active.covered,
+.requirement-item.active.empty,
+.paper-item.active.missing-requirements,
+.paper-item.active.missing-papers,
+.paper-item.active.covered,
+.paper-item.active.empty,
+.method-item.active.missing-requirements,
+.method-item.active.missing-papers,
+.method-item.active.covered,
+.method-item.active.empty,
+.method-item.active.parent-node {
+  background-color: #007bff;
+  opacity: 1;
+}
 
 /* Papers — wrapping tiles */
 #papers {
@@ -263,7 +332,6 @@ body.home-page > .d-flex {
   color: white;
   font-weight: bold;
 }
-.requirement-item.withouttax { color: rgb(185, 182, 182); }
 .requirement-item.dimmed { opacity: 0.35; }
 
 /* Methods — katrs elements pilnā platumā */
@@ -286,6 +354,7 @@ body.home-page > .d-flex {
 #methods {
   max-height: calc(100vh - 180px);
   overflow-y: auto;
+  scrollbar-gutter: stable;
 }
 
 body.home-page #requirements,
@@ -294,6 +363,7 @@ body.home-page #papers,
 body.home-page #methods {
   height: 100%;
   max-height: none;
+  overflow-y: scroll;
 }
 
 /* Taxonomy atkāpes pēc līmeņa */
@@ -399,4 +469,9 @@ body.home-page #methods {
   font-size: 0.6rem;
   line-height: 1;
   color: #0d6efd;
+}
+
+.link-count {
+  color: #6c757d;
+  font-weight: 600;
 }
