@@ -60,6 +60,30 @@ function cleanWrite(body) {
   return item;
 }
 
+function codeSlug(value) {
+  return String(value || "")
+    .trim()
+    .replace(/[^a-zA-Z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 24)
+    .toUpperCase();
+}
+
+async function generatePaperCode(collection, paper) {
+  const yearPart = paper.Gads ? String(paper.Gads) : "ND";
+  const titlePart = codeSlug(paper.Nosaukums) || "PAPER";
+  const baseCode = `P-${yearPart}-${titlePart}`;
+  let candidate = baseCode;
+  let counter = 2;
+
+  while (await collection.findOne({ Kods: candidate })) {
+    candidate = `${baseCode}-${counter}`;
+    counter += 1;
+  }
+
+  return candidate;
+}
+
 // Funkcija, kas atjauno MongoDB objektu ID
 function restoreObjectIds(value) {
   if (Array.isArray(value)) return value.map(restoreObjectIds);
@@ -582,7 +606,7 @@ async function start() {
   app.post('/api/papers', async (req, res) => {
     try {
       const paper = cleanWrite(req.body);
-      if (!paper.Kods) return res.status(400).json({ error: "Kods is required" });
+      if (!paper.Kods) paper.Kods = await generatePaperCode(col.papers, paper);
       if (await col.papers.findOne({ Kods: paper.Kods }))
         return res.status(409).json({ error: `Paper '${paper.Kods}' already exists` });
       if (paper.Autori && !Array.isArray(paper.Autori)) paper.Autori = [paper.Autori];

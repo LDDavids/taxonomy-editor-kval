@@ -23,9 +23,25 @@ function byId(items, id) {
 
 function labelFor(item) {
   if (!item) return "—";
-  if (item.Kods && item.Nosaukums) return `${item.Kods} — ${item.Nosaukums}`;
-  if (item.Kods && item.Apraksts) return `${item.Kods} — ${item.Apraksts}`;
+  if (item.Kods && item.Nosaukums) return `${item.Kods} ${item.Nosaukums}`;
+  if (item.Kods && item.Apraksts) return `${item.Kods} ${item.Apraksts}`;
   return item.Kods || item.Nosaukums || item.ID;
+}
+
+function hasTreeChildren(item, items) {
+  return items.some(entry => entry.ParentID === item.ID);
+}
+
+function gapClassFor(item, type) {
+  if (type === "taxonomy") {
+    return hasTreeChildren(item, TAXONOMY) ? "parent-node" : getTaxonomyGapStats(item.ID).status;
+  }
+  if (type === "method") {
+    return hasTreeChildren(item, METHODS) ? "parent-node" : getMethodGapStats(item.ID).status;
+  }
+  if (type === "requirement") return getRequirementGapStats(item.ID).status;
+  if (type === "paper") return getPaperGapStats(item.ID).status;
+  return "";
 }
 
 function directoryFor(type) {
@@ -92,20 +108,27 @@ function linkItem(item, type) {
     paper: "paper-item",
     group: "req-group-header"
   }[type] || "link-item";
+  const classes = [
+    itemClass,
+    gapClassFor(item, type),
+    "text-decoration-none",
+    "text-reset"
+  ].filter(Boolean).join(" ");
 
   const content = type === "requirement"
-    ? `<span class="item-label"><strong>${item.Kods || ""}</strong> <small>${item.Apraksts || ""}</small></span>`
-    : `<span class="item-label">${labelFor(item)}</span>`;
+    ? `<span class="item-label w-100 d-block m-0"><strong>${item.Kods || ""}</strong> <small>${item.Apraksts || ""}</small></span>`
+    : `<span class="item-label w-100 d-block m-0"><strong>${item.Kods || ""}</strong> ${item.Nosaukums || item.Apraksts || ""}</span>`;
 
-  return `<a class="${itemClass} text-decoration-none text-reset" href="${viewHref(type, item.ID)}">${content}</a>`;
+  return `<a class="${classes}" href="${viewHref(type, item.ID)}">${content}</a>`;
 }
 
 function paperItem(paper) {
   const autori = formatAuthors(paper.Autori);
   const href = viewHref("paper", paper.ID);
+  const gapClass = gapClassFor(paper, "paper");
   return `
-    <a class="paper-item text-decoration-none text-reset" href="${href}">
-      <span class="item-label">
+    <a class="paper-item ${gapClass} text-decoration-none text-reset" href="${href}">
+      <span class="item-label w-100 d-block m-0">
         <small>${autori}</small>
         <strong>${paper.Nosaukums || paper.Kods || ""}</strong>
         <small>(${text(paper.Gads)})</small>
@@ -207,7 +230,6 @@ function fillPaper(item) {
   const scholar = document.getElementById("fieldScholar");
 
   setTitle(item.Nosaukums || item.Kods || item.ID);
-  setValue("fieldKods", item.Kods);
   setValue("fieldGads", item.Gads);
   if (scholar) {
     scholar.href = scholarUrl;

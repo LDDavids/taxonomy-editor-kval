@@ -223,7 +223,8 @@ body.home-page > .d-flex {
   transition: background 0.2s, opacity 0.2s;
 }
 
-.taxonomy-item.active {
+.taxonomy-item.active,
+.taxonomy-item.checked {
   background-color: #007bff;
   color: white;
   font-weight: bold;
@@ -275,19 +276,37 @@ body.home-page > .d-flex {
 .taxonomy-item.active.covered,
 .taxonomy-item.active.empty,
 .taxonomy-item.active.parent-node,
+.taxonomy-item.checked.missing-requirements,
+.taxonomy-item.checked.missing-papers,
+.taxonomy-item.checked.covered,
+.taxonomy-item.checked.empty,
+.taxonomy-item.checked.parent-node,
 .requirement-item.active.missing-requirements,
 .requirement-item.active.missing-papers,
 .requirement-item.active.covered,
 .requirement-item.active.empty,
+.requirement-item.checked.missing-requirements,
+.requirement-item.checked.missing-papers,
+.requirement-item.checked.covered,
+.requirement-item.checked.empty,
 .paper-item.active.missing-requirements,
 .paper-item.active.missing-papers,
 .paper-item.active.covered,
 .paper-item.active.empty,
+.paper-item.checked.missing-requirements,
+.paper-item.checked.missing-papers,
+.paper-item.checked.covered,
+.paper-item.checked.empty,
 .method-item.active.missing-requirements,
 .method-item.active.missing-papers,
 .method-item.active.covered,
 .method-item.active.empty,
-.method-item.active.parent-node {
+.method-item.active.parent-node,
+.method-item.checked.missing-requirements,
+.method-item.checked.missing-papers,
+.method-item.checked.covered,
+.method-item.checked.empty,
+.method-item.checked.parent-node {
   background-color: #007bff;
   opacity: 1;
 }
@@ -299,14 +318,28 @@ body.home-page > .d-flex {
   gap: 2px;
 }
 
-.paper-item.active {
+.paper-item.active,
+.paper-item.checked {
   background-color: #007bff;
   color: white;
   font-weight: bold;
 }
 .paper-item.active a,
-.paper-item.active a:visited { color: #fff !important; }
+.paper-item.active a:visited,
+.paper-item.checked a,
+.paper-item.checked a:visited { color: #fff !important; }
 .paper-item.dimmed { opacity: 0.35; }
+
+.taxonomy-item.checked .text-muted,
+.taxonomy-item.checked .text-secondary,
+.requirement-item.checked .text-muted,
+.requirement-item.checked .text-secondary,
+.paper-item.checked .text-muted,
+.paper-item.checked .text-secondary,
+.method-item.checked .text-muted,
+.method-item.checked .text-secondary {
+  color: #fff !important;
+}
 
 /* Requirements ar grupām */
 #requirements {
@@ -327,7 +360,8 @@ body.home-page > .d-flex {
 }
 .req-group-header:first-child { margin-top: 0; }
 
-.requirement-item.active {
+.requirement-item.active,
+.requirement-item.checked {
   background-color: #007bff;
   color: white;
   font-weight: bold;
@@ -341,7 +375,8 @@ body.home-page > .d-flex {
   gap: 2px;
 }
 
-.method-item.active {
+.method-item.active,
+.method-item.checked {
   background-color: #007bff;
   color: white;
   font-weight: bold;
@@ -474,4 +509,11 @@ body.home-page #methods {
 .link-count {
   color: #6c757d;
   font-weight: 600;
+}
+
+body:not([data-entity]) .panel-scroll {
+  max-height: min(42vh, 420px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
 }

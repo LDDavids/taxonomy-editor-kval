@@ -18,13 +18,14 @@ function makeCheckbox(panelId, id, labelHtml, isChecked = false, level = 0, item
   div.innerHTML = `
     <input type="checkbox" class="form-check-input link-check flex-shrink-0 me-2"
            id="chk-${panelId}-${id}" value="${id}" ${isChecked ? 'checked' : ''}>
-    <label for="chk-${panelId}-${id}" class="w-100 d-block m-0" style="cursor:pointer; user-select:none;">
+    <span class="w-100 d-block m-0" style="cursor:pointer; user-select:none;">
       ${labelHtml}
-    </label>
+    </span>
   `;
 
   // Klikšķis jebkur rindā pārslēdz checkbox; input pats apstrādā savu klikšķi.
   div.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) return;
     if (e.target.tagName === 'INPUT') return;
     e.preventDefault();
     const chk = div.querySelector('input');
@@ -48,12 +49,19 @@ function renderTree(panelId, parent, level, items, checkedIds, container, itemCl
     .sort(compareTreeItems)
     .forEach(t => {
       const isChecked = checkedIds.has(t.ID);
+      const hasChildren = items.some(child => child.ParentID === t.ID);
+      let gapStatus = "";
+      if (itemClass === 'taxonomy-item') {
+        gapStatus = hasChildren ? "parent-node" : getTaxonomyGapStats(t.ID).status;
+      } else if (itemClass === 'method-item') {
+        gapStatus = hasChildren ? "parent-node" : getMethodGapStats(t.ID).status;
+      }
       
       // Izveido elementu, padodot attiecīgā paneļa CSS klases nosaukumu
       container.appendChild(makeCheckbox(
         panelId, t.ID,
         `<span class="fw-bold text-secondary me-1 small">${t.Kods}</span> <span>${t.Nosaukums}</span>`,
-        isChecked, level, itemClass
+        isChecked, level, `${itemClass} ${gapStatus}`.trim()
       ));
       
       // Rekursīvi tūlīt ielādē bērnus dziļumā
@@ -82,11 +90,12 @@ function renderRequirementsList(containerId, checkedIds = new Set()) {
     header.textContent = group.Nosaukums;
     container.appendChild(header);
     sortedItems(reqs).forEach(r => {
+      const gapStatus = getRequirementGapStats(r.ID).status;
       // Šeit izmanto standarta requirement-item klasi, ja nepieciešams, vai atstāj tukšu
       container.appendChild(makeCheckbox(
         'requirements', r.ID,
         `<strong>${r.Kods}</strong> <span class="text-muted small">${r.Apraksts}</span>`,
-        checkedIds.has(r.ID), 0, 'requirement-item'
+        checkedIds.has(r.ID), 0, `requirement-item ${gapStatus}`
       ));
     });
   });
@@ -99,10 +108,11 @@ function renderRequirementsList(containerId, checkedIds = new Set()) {
     container.appendChild(header);
 
     sortedItems(noGroupReqs).forEach(r => {
+      const gapStatus = getRequirementGapStats(r.ID).status;
       container.appendChild(makeCheckbox(
         'requirements', r.ID,
         `<strong>${r.Kods}</strong> <span class="text-muted small">${r.Apraksts}</span>`,
-        checkedIds.has(r.ID), 0, 'requirement-item'
+        checkedIds.has(r.ID), 0, `requirement-item ${gapStatus}`
       ));
     });
   }
@@ -113,14 +123,18 @@ function renderPapersList(containerId, checkedIds = new Set()) {
   const container = document.getElementById(containerId);
   getAllPapers().forEach(p => {
     const autori = formatAuthors(p.Autori);
+    const gapStatus = getPaperGapStats(p.ID).status;
+    const href = p.URL
+      ? p.URL
+      : `https://scholar.google.com/scholar?q=${encodeURIComponent(p.Nosaukums)}`;
     container.appendChild(makeCheckbox(
       'papers', p.ID,
         `<span>
           <small class="text-muted">${autori}</small><br>
-          <strong>${p.Nosaukums}</strong>
-        <small class="text-muted">(${p.Gads})</small>
+          <a href="${href}" target="_blank" rel="noopener"><strong>${p.Nosaukums}</strong></a>
+          <small class="text-muted">(${p.Gads})</small>
       </span>`,
-      checkedIds.has(p.ID), 0, 'paper-item'
+      checkedIds.has(p.ID), 0, `paper-item ${gapStatus}`
     ));
   });
 }
