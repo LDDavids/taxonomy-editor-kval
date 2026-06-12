@@ -8,15 +8,29 @@ $(function () {
   let draggedRequirementId = null;
   let draggedGroupId = null;
 
+  function rememberSourceAnchor(source, element, containerSelector) {
+    if (displayMode !== "filter") {
+      clearPendingSourceAnchor();
+      return;
+    }
+    const container = document.querySelector(containerSelector);
+    if (!container || !element) return;
+    const containerRect = container.getBoundingClientRect();
+    const elementRect = element.getBoundingClientRect();
+    setPendingSourceAnchor(source, $(element).data("id"), elementRect.top - containerRect.top);
+  }
+
   // Filtra režīma maiņa (OR / AND)
   $("#filterMode input[name='mode']").on("change", function () {
     filterMode = $(this).val();
+    clearPendingSourceAnchor();
     updateView();
   });
 
   // Attēlošanas režīma maiņa (highlight / filter)
   $("#displayMode input[name='display']").on("change", function () {
     displayMode = $(this).val();
+    clearPendingSourceAnchor();
     updateView();
   });
 
@@ -101,6 +115,7 @@ $(function () {
   // ── Klikšķu apstrāde uz paneļu elementiem ──────────────────────────────────
   $(document).on("click", ".paper-item", function () {
     const pid = $(this).data("id");
+    rememberSourceAnchor("papers", this, "#papers");
     selected.requirements.clear();
     selected.taxonomy.clear();
     selected.methods.clear();
@@ -111,6 +126,7 @@ $(function () {
 
   $(document).on("click", ".requirement-item", function () {
     const rid = $(this).data("id");
+    rememberSourceAnchor("requirements", this, "#requirements");
     selected.papers.clear();
     selected.taxonomy.clear();
     selected.methods.clear();
@@ -121,6 +137,7 @@ $(function () {
 
   $(document).on("click", ".taxonomy-item", function () {
     const tid = $(this).data("id");
+    rememberSourceAnchor("taxonomy", this, "#taxonomy");
     selected.papers.clear();
     selected.requirements.clear();
     selected.methods.clear();
@@ -130,6 +147,7 @@ $(function () {
 
   $(document).on("click", ".method-item", function () {
     const mid = $(this).data("id");
+    rememberSourceAnchor("methods", this, "#methods");
     selected.papers.clear();
     selected.requirements.clear();
     selected.taxonomy.clear();

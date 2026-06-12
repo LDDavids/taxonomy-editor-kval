@@ -67,11 +67,11 @@ function getExpandedSelectedMethodIds() {
 }
 
 // Filtrē rakstu ID pēc taxonomy ID kopas — izmanto PAPER_TAX
-function filterPaperIdsByTaxIds(taxIds) {
+function filterPaperIdsByTaxIds(taxIds, mode = filterMode) {
   if (!taxIds || taxIds.size === 0) return getAllPaperIds();
   const paperIds = new Set();
   const links = getAllPaperTaxonomyLinks();
-  if (filterMode === "OR") {
+  if (mode === "OR") {
     links.forEach(pt => {
       if (taxIds.has(pt.TaxID)) paperIds.add(pt.PaperID);
     });
@@ -85,11 +85,11 @@ function filterPaperIdsByTaxIds(taxIds) {
 }
 
 // Filtrē rakstu ID pēc method ID kopas — izmanto PAPER_METHOD
-function filterPaperIdsByMethodIds(methodIds) {
+function filterPaperIdsByMethodIds(methodIds, mode = filterMode) {
   if (!methodIds || methodIds.size === 0) return getAllPaperIds();
   const paperIds = new Set();
   const links = getAllPaperMethodLinks();
-  if (filterMode === "OR") {
+  if (mode === "OR") {
     links.forEach(pm => {
       if (methodIds.has(pm.MethodID)) paperIds.add(pm.PaperID);
     });
@@ -103,8 +103,20 @@ function filterPaperIdsByMethodIds(methodIds) {
 }
 
 // No rakstu ID kopas iegūst saistītos taxonomy ID — caur PAPER_TAX
-function getTaxIdsFromPaperIds(paperIds) {
+function getTaxIdsFromPaperIds(paperIds, mode = "OR") {
   const taxIds = new Set();
+  if (!paperIds || paperIds.size === 0) return taxIds;
+  if (mode === "AND") {
+    const selectedPaperIds = [...paperIds];
+    getAllTaxonomy().forEach(taxonomyItem => {
+      if (selectedPaperIds.every(paperId =>
+        getAllPaperTaxonomyLinks().some(pt => pt.PaperID === paperId && pt.TaxID === taxonomyItem.ID)
+      )) {
+        taxIds.add(taxonomyItem.ID);
+      }
+    });
+    return taxIds;
+  }
   getAllPaperTaxonomyLinks().forEach(pt => {
     if (paperIds.has(pt.PaperID)) taxIds.add(pt.TaxID);
   });
@@ -112,8 +124,20 @@ function getTaxIdsFromPaperIds(paperIds) {
 }
 
 // No rakstu ID kopas iegūst saistītos method ID — caur PAPER_METHOD
-function getMethodIdsFromPaperIds(paperIds) {
+function getMethodIdsFromPaperIds(paperIds, mode = "OR") {
   const methodIds = new Set();
+  if (!paperIds || paperIds.size === 0) return methodIds;
+  if (mode === "AND") {
+    const selectedPaperIds = [...paperIds];
+    getAllMethods().forEach(method => {
+      if (selectedPaperIds.every(paperId =>
+        getAllPaperMethodLinks().some(pm => pm.PaperID === paperId && pm.MethodID === method.ID)
+      )) {
+        methodIds.add(method.ID);
+      }
+    });
+    return methodIds;
+  }
   getAllPaperMethodLinks().forEach(pm => {
     if (paperIds.has(pm.PaperID)) methodIds.add(pm.MethodID);
   });
@@ -121,11 +145,11 @@ function getMethodIdsFromPaperIds(paperIds) {
 }
 
 // No taxonomy ID kopas iegūst saistīto requirement ID kopu — caur REQ_TAX
-function getReqIdsFromTaxIds(taxIds) {
+function getReqIdsFromTaxIds(taxIds, mode = filterMode) {
   const reqIds = new Set();
   if (!taxIds || taxIds.size === 0) return reqIds;
   const links = getAllRequirementTaxonomyLinks();
-  if (filterMode === "OR") {
+  if (mode === "OR") {
     links.forEach(rt => {
       if (taxIds.has(rt.TaxID)) reqIds.add(rt.ReqID);
     });

@@ -27,6 +27,13 @@ let displayMode = "highlight";
 // "enable" – ļauj rediģēt taxonomy struktūru un saites.
 let editMode = "disable"; 
 
+// Show only related režīmā notur tikko klikšķināto source elementu redzamu.
+let pendingSourceAnchor = {
+  source: null,
+  id: null,
+  offset: 0
+};
+
 // Papers kārtošana.
 let paperSortBy = "year";
 let paperSortDirection = "desc";
