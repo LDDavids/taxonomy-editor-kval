@@ -47,8 +47,8 @@
 
     <div class="col-12">
       <label class="form-label fw-semibold">Autori</label>
-      <div id="autoriContainer"></div>
-      <button type="button" class="btn btn-outline-secondary btn-sm" onclick="addAutors()">+ Pievienot autoru</button>
+      <input type="text" class="form-control" name="Autori" id="fieldAutori" placeholder="Vārds Uzvārds, Vārds Uzvārds">
+      <div class="form-text">Vairākus autorus atdali ar komatu vai semikolu.</div>
     </div>
 
     <div class="col-12 mt-2">
@@ -87,22 +87,6 @@
   </form>
 
   <script>
-    function addAutors(value = '') {
-      const container = document.getElementById('autoriContainer');
-      const div = document.createElement('div');
-      div.className = 'input-group mb-2';
-      div.innerHTML = `
-        <input type="text" class="form-control autors-input" placeholder="Vārds Uzvārds" value="${value}">
-        <button type="button" class="btn btn-outline-danger" onclick="removeAutors(this)">✕</button>`;
-      container.appendChild(div);
-    }
-
-    function removeAutors(btn) {
-      const container = document.getElementById('autoriContainer');
-      if (container.children.length > 1) btn.parentElement.remove();
-      else btn.previousElementSibling.value = '';
-    }
-
     const params = Object.fromEntries(new URLSearchParams(window.location.search));
 
     initData().then(() => {
@@ -113,11 +97,8 @@
       document.getElementById('fieldNosaukums').value = paper.Nosaukums || '';
       document.getElementById('fieldURL').value       = paper.URL       || '';
       document.getElementById('fieldGads').value      = paper.Gads      || '';
+      document.getElementById('fieldAutori').value    = authorsToInputValue(paper.Autori);
       document.getElementById('pageTitle').textContent = `Update: ${paper.Nosaukums || ''}`;
-
-      const autori = Array.isArray(paper.Autori) ? paper.Autori : [];
-      if (autori.length === 0) addAutors();
-      else autori.forEach(a => addAutors(a));
 
       const linkedTax     = getPaperTaxonomyIds(paper.ID);
       const linkedMethods = getPaperMethodIds(paper.ID);
@@ -132,8 +113,7 @@
       const form = e.target;
       const id = params.id;
 
-      const autori = [...document.querySelectorAll('.autors-input')]
-        .map(i => i.value.trim()).filter(v => v !== '');
+      const autori = parseAuthorsInput(form.Autori.value);
 
       const updates = {
         Nosaukums: form.Nosaukums.value.trim(),

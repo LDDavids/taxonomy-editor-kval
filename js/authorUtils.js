@@ -16,14 +16,27 @@ function formatAuthorName(author) {
   return `${initials} ${lastName}`;
 }
 
-function formatAuthors(authors, limit = 3) {
+function formatAuthors(authors, limit = 4) {
   const list = Array.isArray(authors)
     ? authors
     : String(authors || "").split(",").map(author => author.trim());
   const formatted = list.map(formatAuthorName).filter(Boolean);
   if (formatted.length <= limit) return formatted.join(", ");
+  else {
+    const remaining = formatted.length + 1 - limit ;
+    const suffix = remaining === 1 ? "author" : "authors";
+    return `${formatted.slice(0, limit - 1).join(", ")} + ${remaining} ${suffix}`;
+  }
+}
 
-  const remaining = formatted.length - limit;
-  const suffix = remaining === 1 ? "author" : "authors";
-  return `${formatted.slice(0, limit).join(", ")} + ${remaining} ${suffix}`;
+function parseAuthorsInput(value) {
+  return String(value || "")
+    .split(/[;,|\n]+/)
+    .map(author => author.trim().replace(/\s+/g, " "))
+    .filter(Boolean);
+}
+
+function authorsToInputValue(authors) {
+  if (Array.isArray(authors)) return authors.filter(Boolean).join(", ");
+  return String(authors || "");
 }

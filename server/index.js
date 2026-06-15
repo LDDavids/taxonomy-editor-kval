@@ -60,6 +60,18 @@ function cleanWrite(body) {
   return item;
 }
 
+function parseAuthorsInput(value) {
+  return String(value || "")
+    .split(/[;,|\n]+/)
+    .map(author => author.trim().replace(/\s+/g, " "))
+    .filter(Boolean);
+}
+
+function normalizePaperAuthors(authors) {
+  if (Array.isArray(authors)) return authors.map(author => String(author).trim()).filter(Boolean);
+  return parseAuthorsInput(authors);
+}
+
 function codeSlug(value) {
   return String(value || "")
     .trim()
@@ -609,7 +621,7 @@ async function start() {
       if (!paper.Kods) paper.Kods = await generatePaperCode(col.papers, paper);
       if (await col.papers.findOne({ Kods: paper.Kods }))
         return res.status(409).json({ error: `Paper '${paper.Kods}' already exists` });
-      if (paper.Autori && !Array.isArray(paper.Autori)) paper.Autori = [paper.Autori];
+      paper.Autori = normalizePaperAuthors(paper.Autori);
       const result = await col.papers.insertOne(paper);
       res.status(201).json(toClient({ ...paper, _id: result.insertedId }));
     } catch (err) { res.status(500).json({ error: err.message }); }
@@ -619,7 +631,7 @@ async function start() {
     try {
       const updates = req.body;
       delete updates.ID;
-      if (updates.Autori && !Array.isArray(updates.Autori)) updates.Autori = [updates.Autori];
+      if ("Autori" in updates) updates.Autori = normalizePaperAuthors(updates.Autori);
       const result = await col.papers.findOneAndUpdate(
         idQuery(req.params.id),
         { $set: updates },

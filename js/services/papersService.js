@@ -44,9 +44,14 @@ function getMethodIdsFromPaperIds(paperIds) {
   return new Set(PAPER_METHOD.filter(l => ids.has(l.PaperID)).map(l => l.MethodID));
 }
 
+function normalizePaperAuthors(authors) {
+  if (Array.isArray(authors)) return authors.map(author => String(author).trim()).filter(Boolean);
+  if (typeof parseAuthorsInput === "function") return parseAuthorsInput(authors);
+  return String(authors || "").split(/[;,|\n]+/).map(author => author.trim()).filter(Boolean);
+}
+
 async function createPaper(paper) {
-  if (!paper.Autori) paper.Autori = [];
-  if (!Array.isArray(paper.Autori)) paper.Autori = [paper.Autori];
+  paper.Autori = normalizePaperAuthors(paper.Autori);
   const res = await fetch(`${API}/papers`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -58,8 +63,7 @@ async function createPaper(paper) {
 }
 
 async function updatePaper(id, updates) {
-  if (updates.Autori && !Array.isArray(updates.Autori))
-    updates.Autori = [updates.Autori];
+  if ("Autori" in updates) updates.Autori = normalizePaperAuthors(updates.Autori);
   const res = await fetch(`${API}/papers/${encodeURIComponent(id)}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },

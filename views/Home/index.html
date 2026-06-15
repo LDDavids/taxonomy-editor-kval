@@ -51,14 +51,16 @@
 
   <div class="btn-group btn-group-sm" role="group" id="editMode">
     <input type="radio" class="btn-check" name="edit" id="editDisable" value="disable" checked>
-    <label class="btn btn-outline-success" for="editDisable">Viewing</label>
+    <label class="btn btn-outline-success" for="editDisable">Skatīt</label>
     <input type="radio" class="btn-check" name="edit" id="editEnable" value="enable">
-    <label class="btn btn-outline-danger" for="editEnable">Editing</label>
+    <label class="btn btn-outline-danger" for="editEnable">Rediģēt</label>
   </div>
 
   <span id="loadingIndicator" class="text-muted fst-italic small">Ielādē datus...</span>
-  <a href="../Data/index.html" class="btn btn-sm btn-outline-secondary">Data</a>
+  <a href="../Data/index.html" class="btn btn-sm btn-outline-secondary">Dati</a>
   <button type="button" class="btn btn-sm btn-outline-secondary column-layout-controls" id="resetColumnLayout">Atjaunot kolonnas</button>
+
+  <button type="button" class="btn btn-sm btn-outline-secondary" id="colorLegendOpen" aria-haspopup="dialog" aria-controls="colorLegendDialog">Krāsu skaidrojums</button>
 </div>
 
 <div class="explorer-grid">
@@ -134,6 +136,49 @@
   </div>
 </div>
 
+<div class="color-legend-backdrop" id="colorLegendBackdrop" hidden></div>
+<div class="color-legend-dialog" id="colorLegendDialog" role="dialog" aria-modal="true" aria-labelledby="colorLegendTitle" hidden>
+  <div class="color-legend-dialog-header">
+    <h2 class="h6 mb-0" id="colorLegendTitle">Elementu krāsu apzīmējumi</h2>
+    <button type="button" class="btn-close" id="colorLegendClose" aria-label="Aizvērt"></button>
+  </div>
+  <div class="color-legend-dialog-body">
+    <div class="color-legend-item"><span class="color-legend-swatch covered"></span><span>Zaļa mala - elements ir noklāts</span></div>
+    <div class="color-legend-item"><span class="color-legend-swatch missing-requirements"></span><span>Sarkana mala - ir raksti, bet nav prasību</span></div>
+    <div class="color-legend-item"><span class="color-legend-swatch missing-papers"></span><span>Oranža mala - ir prasības, bet nav rakstu</span></div>
+    <div class="color-legend-item"><span class="color-legend-swatch empty"></span><span>Pelēka mala - elementam nav saišu</span></div>
+    <div class="color-legend-item"><span class="color-legend-swatch parent-node"></span><span>Melna mala - vecāka elements</span></div>
+    <div class="color-legend-item"><span class="color-legend-swatch active"></span><span>Zils fons - elements ir atzīmēts</span></div>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const openButton = document.getElementById("colorLegendOpen");
+    const closeButton = document.getElementById("colorLegendClose");
+    const dialog = document.getElementById("colorLegendDialog");
+    const backdrop = document.getElementById("colorLegendBackdrop");
+
+    const openDialog = () => {
+      dialog.hidden = false;
+      backdrop.hidden = false;
+      closeButton.focus();
+    };
+
+    const closeDialog = () => {
+      dialog.hidden = true;
+      backdrop.hidden = true;
+      openButton.focus();
+    };
+
+    openButton.addEventListener("click", openDialog);
+    closeButton.addEventListener("click", closeDialog);
+    backdrop.addEventListener("click", closeDialog);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !dialog.hidden) closeDialog();
+    });
+  })();
+</script>
 
 </body>
 </html>
