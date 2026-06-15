@@ -530,7 +530,9 @@ body:not([data-entity]) .panel-scroll {
   top: 50%;
   left: 50%;
   z-index: 1050;
-  width: min(420px, calc(100vw - 24px));
+  width: min(540px, calc(100vw - 24px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
   transform: translate(-50%, -50%);
   border: 1px solid #dee2e6;
   border-radius: 8px;
@@ -549,10 +551,22 @@ body:not([data-entity]) .panel-scroll {
 
 .color-legend-dialog-body {
   display: grid;
-  gap: 8px;
+  gap: 14px;
   padding: 12px 14px 14px;
   font-size: 0.85rem;
   color: #495057;
+}
+
+.info-section {
+  display: grid;
+  gap: 8px;
+}
+
+.info-section-title {
+  margin: 0;
+  color: #343a40;
+  font-size: 0.86rem;
+  font-weight: 700;
 }
 
 .color-legend-item {
@@ -597,4 +611,28 @@ body:not([data-entity]) .panel-scroll {
 .color-legend-swatch.active {
   border-left-color: #198754;
   background: #007bff;
+}
+
+.shortcut-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px 12px;
+}
+
+.shortcut-list span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.shortcut-list kbd {
+  min-width: 24px;
+  padding: 2px 6px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  background: #f8f9fa;
+  color: #212529;
+  font-size: 0.74rem;
+  text-align: center;
+  box-shadow: none;
 }

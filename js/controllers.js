@@ -18,6 +18,15 @@ function showAllView() {
   renderMethods([], true);
 }
 
+function resetExplorerView() {
+  selected.papers.clear();
+  selected.requirements.clear();
+  selected.taxonomy.clear();
+  selected.methods.clear();
+  clearPendingSourceAnchor();
+  showAllView();
+}
+
 function setPendingSourceAnchor(source, id, offset) {
   pendingSourceAnchor = {
     source,

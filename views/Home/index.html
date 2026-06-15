@@ -24,6 +24,7 @@
   <script src="../../js/renderers.js"></script>
   <script src="../../js/controllers.js"></script>
   <script src="../../js/events.js"></script>
+  <script src="../../js/keypressListener.js"></script>
   <link rel="stylesheet" href="../../style.css">
 </head>
 
@@ -60,7 +61,7 @@
   <a href="../Data/index.html" class="btn btn-sm btn-outline-secondary">Dati</a>
   <button type="button" class="btn btn-sm btn-outline-secondary column-layout-controls" id="resetColumnLayout">Atjaunot kolonnas</button>
 
-  <button type="button" class="btn btn-sm btn-outline-secondary" id="colorLegendOpen" aria-haspopup="dialog" aria-controls="colorLegendDialog">Krāsu skaidrojums</button>
+  <button type="button" class="btn btn-sm btn-outline-secondary" id="info" aria-haspopup="dialog" aria-controls="infoDialog">Info</button>
 </div>
 
 <div class="explorer-grid">
@@ -136,28 +137,49 @@
   </div>
 </div>
 
-<div class="color-legend-backdrop" id="colorLegendBackdrop" hidden></div>
-<div class="color-legend-dialog" id="colorLegendDialog" role="dialog" aria-modal="true" aria-labelledby="colorLegendTitle" hidden>
+<div class="color-legend-backdrop" id="infoBackdrop" hidden></div>
+<div class="color-legend-dialog" id="infoDialog" role="dialog" aria-modal="true" aria-labelledby="infoTitle" hidden>
   <div class="color-legend-dialog-header">
-    <h2 class="h6 mb-0" id="colorLegendTitle">Elementu krāsu apzīmējumi</h2>
-    <button type="button" class="btn-close" id="colorLegendClose" aria-label="Aizvērt"></button>
+    <h2 class="h6 mb-0" id="infoTitle">Info</h2>
+    <button type="button" class="btn-close" id="infoClose" aria-label="Aizvērt"></button>
   </div>
   <div class="color-legend-dialog-body">
-    <div class="color-legend-item"><span class="color-legend-swatch covered"></span><span>Zaļa mala - elements ir noklāts</span></div>
-    <div class="color-legend-item"><span class="color-legend-swatch missing-requirements"></span><span>Sarkana mala - ir raksti, bet nav prasību</span></div>
-    <div class="color-legend-item"><span class="color-legend-swatch missing-papers"></span><span>Oranža mala - ir prasības, bet nav rakstu</span></div>
-    <div class="color-legend-item"><span class="color-legend-swatch empty"></span><span>Pelēka mala - elementam nav saišu</span></div>
-    <div class="color-legend-item"><span class="color-legend-swatch parent-node"></span><span>Melna mala - vecāka elements</span></div>
-    <div class="color-legend-item"><span class="color-legend-swatch active"></span><span>Zils fons - elements ir atzīmēts</span></div>
+    <section class="info-section">
+      <h3 class="info-section-title">Krāsu apzīmējumi</h3>
+      <div class="color-legend-item"><span class="color-legend-swatch covered"></span><span>Zaļa mala - elements ir noklāts</span></div>
+      <div class="color-legend-item"><span class="color-legend-swatch missing-requirements"></span><span>Sarkana mala - ir raksti, bet nav prasību</span></div>
+      <div class="color-legend-item"><span class="color-legend-swatch missing-papers"></span><span>Oranža mala - ir prasības, bet nav rakstu</span></div>
+      <div class="color-legend-item"><span class="color-legend-swatch empty"></span><span>Pelēka mala - elementam nav saišu</span></div>
+      <div class="color-legend-item"><span class="color-legend-swatch parent-node"></span><span>Melna mala - vecāka elements</span></div>
+      <div class="color-legend-item"><span class="color-legend-swatch active"></span><span>Zils fons - elements ir atzīmēts</span></div>
+    </section>
+    <section class="info-section">
+      <h3 class="info-section-title">Saīsinājumi</h3>
+      <div class="shortcut-list">
+        <span><kbd>A</kbd> OR režīms</span>
+        <span><kbd>S</kbd> AND režīms</span>
+        <span><kbd>F</kbd> Show all</span>
+        <span><kbd>G</kbd> Show only related</span>
+        <span><kbd>R</kbd> Notīrīt izvēli</span>
+        <span><kbd>Esc</kbd> Atpakaļ uz index</span>
+        <span><kbd>W</kbd> Skatīt</span>
+        <span><kbd>E</kbd> Rediģēt</span>
+        <span><kbd>D</kbd> Dati</span>
+        <span><kbd>1</kbd> Jauna prasība</span>
+        <span><kbd>2</kbd> Jauns taxonomy elements</span>
+        <span><kbd>3</kbd> Jauns raksts</span>
+        <span><kbd>4</kbd> Jauna metode</span>
+      </div>
+    </section>
   </div>
 </div>
 
 <script>
   (() => {
-    const openButton = document.getElementById("colorLegendOpen");
-    const closeButton = document.getElementById("colorLegendClose");
-    const dialog = document.getElementById("colorLegendDialog");
-    const backdrop = document.getElementById("colorLegendBackdrop");
+    const openButton = document.getElementById("info");
+    const closeButton = document.getElementById("infoClose");
+    const dialog = document.getElementById("infoDialog");
+    const backdrop = document.getElementById("infoBackdrop");
 
     const openDialog = () => {
       dialog.hidden = false;
