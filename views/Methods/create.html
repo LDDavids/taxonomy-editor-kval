@@ -15,7 +15,7 @@
   <script src="../../js/authorUtils.js"></script>
   <script src="../../js/gapStats.js"></script>
   <script src="../../js/linkPanels.js"></script>
-  <script src="../../js/keypressListener.js"></script>
+  <script src="../../js/escapeListener.js"></script>
 </head>
 <body class="container-fluid py-2">
 
@@ -32,20 +32,15 @@
 
   <form id="mainForm" class="row g-3">
 
-    <div class="col-12 col-md-3">
+    <div class="col-12 col-md-4">
       <label class="form-label fw-semibold">Kods</label>
       <input type="text" class="form-control" name="Kods" placeholder="SM2" required>
-      <div class="form-text">Sākas ar SM (piemēram, SM2, SM1.1).</div>
+      <div class="form-text">Sākas ar SM (piemēram, SM2, SM32).</div>
     </div>
 
-    <div class="col-12 col-md-6">
+    <div class="col-12 col-md-8">
       <label class="form-label fw-semibold">Nosaukums</label>
       <input type="text" class="form-control" name="Nosaukums" placeholder="Simulated Annealing" required>
-    </div>
-
-    <div class="col-12 col-md-3">
-      <label class="form-label fw-semibold">Koda prefikss</label>
-      <input type="text" class="form-control" name="KodaPrefiks" placeholder="SM2">
     </div>
 
     <div class="col-12">
@@ -128,8 +123,7 @@
         Kods:      form.Kods.value.trim(),
         Nosaukums: form.Nosaukums.value.trim(),
         Apraksts:  form.Apraksts.value.trim(),
-        ParentID:  form.ParentID.value || null,
-        KodaPrefiks: normalizeKodaPrefiks(form.KodaPrefiks.value, form.Kods.value)
+        ParentID:  form.ParentID.value || null
       };
 
       const selectedTax    = getChecked('taxonomy');

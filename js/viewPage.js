@@ -96,7 +96,7 @@ function setLinkValue(id, item, type) {
     element.removeAttribute("href");
     return;
   }
-  element.textContent = labelFor(item);
+  element.textContent = type === "group" ? (item.Nosaukums || item.ID || "—") : labelFor(item);
   element.href = viewHref(type, item.ID);
 }
 
@@ -201,7 +201,6 @@ function fillTaxonomy(item) {
 
   setValue("fieldKods", item.Kods);
   setValue("fieldNosaukums", item.Nosaukums);
-  setValue("fieldKodaPrefiks", item.KodaPrefiks);
   setValue("fieldApraksts", item.Apraksts);
   setLinkValue("fieldParent", parent, "taxonomy");
   setList("children-list", children, item => linkItem(item, "taxonomy"));
@@ -216,7 +215,6 @@ function fillMethod(item) {
 
   setValue("fieldKods", item.Kods);
   setValue("fieldNosaukums", item.Nosaukums);
-  setValue("fieldKodaPrefiks", item.KodaPrefiks);
   setValue("fieldApraksts", item.Apraksts);
   setLinkValue("fieldParent", parent, "method");
   setList("children-list", children, item => linkItem(item, "method"));
@@ -256,7 +254,6 @@ function fillGroup(item) {
 
   setValue("fieldKods", item.Kods);
   setValue("fieldNosaukums", item.Nosaukums);
-  setValue("fieldKodaPrefiks", item.KodaPrefiks);
   setValue("fieldApraksts", item.Apraksts);
   setList("requirements-list", reqs, item => linkItem(item, "requirement"));
 }

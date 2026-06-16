@@ -7,19 +7,11 @@ const keypressListener = (event) => {
   if (event.key === "Escape") { // Pāriet atpakaļ uz index.html
     const infoDialog = document.getElementById("infoDialog");
     if (infoDialog && !infoDialog.hidden) return;
-    event.preventDefault();
-    window.location.href = "../Home/index.html";
     return;
   }
 
   const infoDialog = document.getElementById("infoDialog");
   if (infoDialog && !infoDialog.hidden) return;
-
-  const target = event.target;
-  const isTyping =
-    target &&
-    ((typeof target.matches === "function" && target.matches("input, textarea, select")) || target.isContentEditable);
-  if (isTyping) return;
 
   switch (event.key.toLowerCase()) {
 

@@ -78,15 +78,11 @@ function normalizeRequirementPrefix(prefix, groupName = "") {
   return initials ? `${initials}-` : "";
 }
 
-function normalizeKodaPrefiks(prefix, code) {
-  return String(prefix || "").trim() || String(code || "").trim();
-}
-
 // Iegūst nākamo ieteicamo kodu elementam, balstoties uz vecāku ID (var būt taxonomy vai method)
 function suggestChildCode(items, parentId) {
   const parent = parentId ? items.find(item => item.ID === parentId) : null;
   const siblings = items.filter(item => (item.ParentID || "") === (parentId || ""));
-  const prefix = parent?.KodaPrefiks || "";
+  const prefix = getDominantCodePrefix(siblings) || (parent?.Kods || "");
   return getNextCodeFromPrefix(siblings, prefix);
 }
 
@@ -95,7 +91,7 @@ function suggestRequirementCode(groupId) {
   if (!groupId || groupId === "__no_group__") return "";
   const group = getAllGroups().find(g => g.ID === groupId);
   const siblings = getAllRequirements().filter(r => r.GrupasID === groupId);
-  const prefix = getDominantCodePrefix(siblings) || normalizeRequirementPrefix(group?.KodaPrefiks, group?.Nosaukums);
+  const prefix = getDominantCodePrefix(siblings) || normalizeRequirementPrefix("", group?.Nosaukums);
   return getNextCodeFromPrefix(siblings, prefix, 3);
 }
 

@@ -3,119 +3,102 @@
     "Kods": "GRP-01",
     "Nosaukums": "General",
     "Apraksts": "",
-    "KodaPrefiks": "G-",
     "SortOrder": 10
   },
   {
     "Kods": "GRP-02",
     "Nosaukums": "Logistics Scenarios",
     "Apraksts": "",
-    "KodaPrefiks": "LS-",
     "SortOrder": 20
   },
   {
     "Kods": "GRP-03",
     "Nosaukums": "Optimization",
     "Apraksts": "",
-    "KodaPrefiks": "O-",
     "SortOrder": 30
   },
   {
     "Kods": "GRP-04",
     "Nosaukums": "Orders",
     "Apraksts": "",
-    "KodaPrefiks": "O-",
     "SortOrder": 40
   },
   {
     "Kods": "GRP-05",
     "Nosaukums": "Order Access",
     "Apraksts": "",
-    "KodaPrefiks": "OA-",
     "SortOrder": 50
   },
   {
     "Kods": "GRP-06",
     "Nosaukums": "Warehouses",
     "Apraksts": "",
-    "KodaPrefiks": "W-",
     "SortOrder": 60
   },
   {
     "Kods": "GRP-07",
     "Nosaukums": "Depots",
     "Apraksts": "",
-    "KodaPrefiks": "D-",
     "SortOrder": 70
   },
   {
     "Kods": "GRP-08",
     "Nosaukums": "Vehicles – General",
     "Apraksts": "",
-    "KodaPrefiks": "VG-",
     "SortOrder": 80
   },
   {
     "Kods": "GRP-09",
     "Nosaukums": "Vehicles – Constraints",
     "Apraksts": "",
-    "KodaPrefiks": "VC-",
     "SortOrder": 90
   },
   {
     "Kods": "GRP-10",
     "Nosaukums": "Vehicles – Work & Rest Time",
     "Apraksts": "",
-    "KodaPrefiks": "VWRT-",
     "SortOrder": 100
   },
   {
     "Kods": "GRP-11",
     "Nosaukums": "Vehicles – Costs",
     "Apraksts": "",
-    "KodaPrefiks": "VC-",
     "SortOrder": 110
   },
   {
     "Kods": "GRP-12",
     "Nosaukums": "Electric Vehicles",
     "Apraksts": "",
-    "KodaPrefiks": "EV-",
     "SortOrder": 120
   },
   {
     "Kods": "GRP-13",
     "Nosaukums": "Charging Infrastructure / Charging Locations",
     "Apraksts": "",
-    "KodaPrefiks": "CICL-",
     "SortOrder": 130
   },
   {
     "Kods": "GRP-14",
     "Nosaukums": "Charging Infrastructure / Charging Costs",
     "Apraksts": "",
-    "KodaPrefiks": "CICC-",
     "SortOrder": 140
   },
   {
     "Kods": "GRP-15",
     "Nosaukums": "Solution Output",
     "Apraksts": "",
-    "KodaPrefiks": "SO-",
     "SortOrder": 150
   },
   {
     "Kods": "GRP-16",
     "Nosaukums": "Business Rules",
     "Apraksts": "",
-    "KodaPrefiks": "BR-",
     "SortOrder": 160
   },
   {
     "Kods": "GRP-17",
     "Nosaukums": "Success Criteria",
     "Apraksts": "",
-    "KodaPrefiks": "SC-",
     "SortOrder": 170
   }
 ]

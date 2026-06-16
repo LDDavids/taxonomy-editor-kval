@@ -37,6 +37,13 @@ function seedKey(item) {
   return item.ID || item.Kods;
 }
 
+function removeElementPrefixField(collectionName, item) {
+  if (collectionName === "taxonomy" || collectionName === "methods" || collectionName === "groups") {
+    delete item.KodaPrefiks;
+  }
+  return item;
+}
+
 async function seed() {
   const client = new MongoClient(URI);
 
@@ -78,11 +85,11 @@ async function seed() {
 
       const normalized = data.map(item => {
         const { ID, ...rest } = item;
-        const doc = {
+        const doc = removeElementPrefixField(name, {
           _id: maps[name].get(seedKey(item)),
           ...rest,
           Kods: item.Kods || ID
-        };
+        });
         if (name === "taxonomy" && doc.ParentID) doc.ParentID = String(maps.taxonomy.get(doc.ParentID));
         if (name === "methods" && doc.ParentID) doc.ParentID = String(maps.methods.get(doc.ParentID));
         if (name === "requirements" && doc.GrupasID) doc.GrupasID = String(maps.groups.get(doc.GrupasID));

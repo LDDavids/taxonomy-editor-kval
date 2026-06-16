@@ -60,6 +60,19 @@ function cleanWrite(body) {
   return item;
 }
 
+function removeCodePrefixField(item) {
+  delete item.KodaPrefiks;
+  return item;
+}
+
+function toElementClient(doc) {
+  return removeCodePrefixField(toClient(doc));
+}
+
+function toGroupClient(doc) {
+  return removeCodePrefixField(toClient(doc));
+}
+
 function parseAuthorsInput(value) {
   return String(value || "")
     .split(/[;,|\n]+/)
@@ -136,7 +149,6 @@ const collectionSchemas = {
       Kods: "string",
       Nosaukums: "string",
       Apraksts: "optionalString",
-      KodaPrefiks: "optionalString",
       ParentID: "optionalNullableId",
       SortOrder: "optionalNumber",
     }
@@ -148,7 +160,6 @@ const collectionSchemas = {
       Kods: "string",
       Nosaukums: "string",
       Apraksts: "optionalString",
-      KodaPrefiks: "optionalString",
       ParentID: "optionalNullableId",
       SortOrder: "optionalNumber",
     }
@@ -172,7 +183,6 @@ const collectionSchemas = {
       Kods: "string",
       Nosaukums: "string",
       Apraksts: "optionalString",
-      KodaPrefiks: "optionalString",
       SortOrder: "optionalNumber",
     }
   },
@@ -445,10 +455,10 @@ async function start() {
           col.reqTax.find({}).toArray(),
         ]);
 
-      const taxonomy = taxonomyRaw.map(d => ({ ...toClient(d), _legacyId: d.ID }));
-      const methods = methodsRaw.map(d => ({ ...toClient(d), _legacyId: d.ID }));
+      const taxonomy = taxonomyRaw.map(d => ({ ...toElementClient(d), _legacyId: d.ID }));
+      const methods = methodsRaw.map(d => ({ ...toElementClient(d), _legacyId: d.ID }));
       const papers = papersRaw.map(d => ({ ...toClient(d), _legacyId: d.ID }));
-      const groups = groupsRaw.map(d => ({ ...toClient(d), _legacyId: d.ID }));
+      const groups = groupsRaw.map(d => ({ ...toGroupClient(d), _legacyId: d.ID }));
       const requirements = requirementsRaw.map(d => ({ ...toClient(d), _legacyId: d.ID }));
 
       const taxMap = buildLegacyIdMap(taxonomy);
@@ -486,7 +496,7 @@ async function start() {
 
   // ── TAXONOMY ──────────────────────────────────────────────────────────────
   app.get('/api/taxonomy', async (req, res) => {
-    try { res.json((await col.taxonomy.find({}).toArray()).map(toClient)); }
+    try { res.json((await col.taxonomy.find({}).toArray()).map(toElementClient)); }
     catch (err) { res.status(500).json({ error: err.message }); }
   });
 
@@ -494,31 +504,31 @@ async function start() {
     try {
       const item = await col.taxonomy.findOne(idQuery(req.params.id));
       if (!item) return res.status(404).json({ error: "Taxonomy item not found" });
-      res.json(toClient(item));
+      res.json(toElementClient(item));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.post('/api/taxonomy', async (req, res) => {
     try {
-      const item = cleanWrite(req.body);
+      const item = removeCodePrefixField(cleanWrite(req.body));
       if (!item.Kods) return res.status(400).json({ error: "Kods is required" });
       if (await col.taxonomy.findOne({ Kods: item.Kods }))
         return res.status(409).json({ error: `Taxonomy '${item.Kods}' already exists` });
       const result = await col.taxonomy.insertOne(item);
-      res.status(201).json(toClient({ ...item, _id: result.insertedId }));
+      res.status(201).json(toElementClient({ ...item, _id: result.insertedId }));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.put('/api/taxonomy/:id', async (req, res) => {
     try {
-      const updates = cleanWrite(req.body);
+      const updates = removeCodePrefixField(cleanWrite(req.body));
       const result = await col.taxonomy.findOneAndUpdate(
         idQuery(req.params.id),
-        { $set: updates },
+        { $set: updates, $unset: { KodaPrefiks: "" } },
         { returnDocument: 'after' }
       );
       if (!result) return res.status(404).json({ error: "Taxonomy item not found" });
-      res.json(toClient(result));
+      res.json(toElementClient(result));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
@@ -545,7 +555,7 @@ async function start() {
 
   // ── METHODS ───────────────────────────────────────────────────────────────
   app.get('/api/methods', async (req, res) => {
-    try { res.json((await col.methods.find({}).toArray()).map(toClient)); }
+    try { res.json((await col.methods.find({}).toArray()).map(toElementClient)); }
     catch (err) { res.status(500).json({ error: err.message }); }
   });
 
@@ -553,31 +563,31 @@ async function start() {
     try {
       const item = await col.methods.findOne(idQuery(req.params.id));
       if (!item) return res.status(404).json({ error: "Method not found" });
-      res.json(toClient(item));
+      res.json(toElementClient(item));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.post('/api/methods', async (req, res) => {
     try {
-      const item = cleanWrite(req.body);
+      const item = removeCodePrefixField(cleanWrite(req.body));
       if (!item.Kods) return res.status(400).json({ error: "Kods is required" });
       if (await col.methods.findOne({ Kods: item.Kods }))
         return res.status(409).json({ error: `Method '${item.Kods}' already exists` });
       const result = await col.methods.insertOne(item);
-      res.status(201).json(toClient({ ...item, _id: result.insertedId }));
+      res.status(201).json(toElementClient({ ...item, _id: result.insertedId }));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.put('/api/methods/:id', async (req, res) => {
     try {
-      const updates = cleanWrite(req.body);
+      const updates = removeCodePrefixField(cleanWrite(req.body));
       const result = await col.methods.findOneAndUpdate(
         idQuery(req.params.id),
-        { $set: updates },
+        { $set: updates, $unset: { KodaPrefiks: "" } },
         { returnDocument: 'after' }
       );
       if (!result) return res.status(404).json({ error: "Method not found" });
-      res.json(toClient(result));
+      res.json(toElementClient(result));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
@@ -656,7 +666,7 @@ async function start() {
 
   // ── GROUPS ────────────────────────────────────────────────────────────────
   app.get('/api/groups', async (req, res) => {
-    try { res.json((await col.groups.find({}).toArray()).map(toClient)); }
+    try { res.json((await col.groups.find({}).toArray()).map(toGroupClient)); }
     catch (err) { res.status(500).json({ error: err.message }); }
   });
 
@@ -664,31 +674,31 @@ async function start() {
     try {
       const group = await col.groups.findOne(idQuery(req.params.id));
       if (!group) return res.status(404).json({ error: "Group not found" });
-      res.json(toClient(group));
+      res.json(toGroupClient(group));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.post('/api/groups', async (req, res) => {
     try {
-      const group = cleanWrite(req.body);
+      const group = removeCodePrefixField(cleanWrite(req.body));
       if (!group.Kods) return res.status(400).json({ error: "Kods is required" });
       if (await col.groups.findOne({ Kods: group.Kods }))
         return res.status(409).json({ error: `Group '${group.Kods}' already exists` });
       const result = await col.groups.insertOne(group);
-      res.status(201).json(toClient({ ...group, _id: result.insertedId }));
+      res.status(201).json(toGroupClient({ ...group, _id: result.insertedId }));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.put('/api/groups/:id', async (req, res) => {
     try {
-      const updates = cleanWrite(req.body);
+      const updates = removeCodePrefixField(cleanWrite(req.body));
       const result = await col.groups.findOneAndUpdate(
         idQuery(req.params.id),
-        { $set: updates },
+        { $set: updates, $unset: { KodaPrefiks: "" } },
         { returnDocument: 'after' }
       );
       if (!result) return res.status(404).json({ error: "Group not found" });
-      res.json(toClient(result));
+      res.json(toGroupClient(result));
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 

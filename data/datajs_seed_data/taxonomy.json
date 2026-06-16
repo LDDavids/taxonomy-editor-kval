@@ -4,839 +4,734 @@
     "Nosaukums": "EVRP",
     "Apraksts": "Electric Vehicle Routing Problem.",
     "ParentID": null,
-    "SortOrder": 10,
-    "KodaPrefiks": "EVRP"
+    "SortOrder": 10
   },
   {
     "Kods": "BM",
     "Nosaukums": "Base Model",
     "Apraksts": "Core business model elements of the Vehicle Routing Problem (VRP).",
     "ParentID": "EVRP",
-    "SortOrder": 10,
-    "KodaPrefiks": "BM"
+    "SortOrder": 10
   },
   {
     "Kods": "BC",
     "Nosaukums": "Base Constraints",
     "Apraksts": "Fundamental constraints that restrict or govern feasible vehicle routing solutions.",
     "ParentID": "EVRP",
-    "SortOrder": 20,
-    "KodaPrefiks": "BC"
+    "SortOrder": 20
   },
   {
     "Kods": "EC",
     "Nosaukums": "EVRP Constraints",
     "Apraksts": "Constraints specific to electric vehicle routing problems.",
     "ParentID": "EVRP",
-    "SortOrder": 30,
-    "KodaPrefiks": "EC"
+    "SortOrder": 30
   },
   {
     "Kods": "ECM",
     "Nosaukums": "Energy Consumption Model",
     "Apraksts": "Model elements of how the energy is consumed during executio of route.",
     "ParentID": "EVRP",
-    "SortOrder": 40,
-    "KodaPrefiks": "ECM"
+    "SortOrder": 40
   },
   {
     "Kods": "ECH",
     "Nosaukums": "Energy Charging Model",
     "Apraksts": "Models and assumptions related to charging electric vehicles.",
     "ParentID": "EVRP",
-    "SortOrder": 50,
-    "KodaPrefiks": "ECH"
+    "SortOrder": 50
   },
   {
     "Kods": "EP",
     "Nosaukums": "Energy Pricing Model",
     "Apraksts": "Models describing how electrical energy is priced and valued within EV routing.",
     "ParentID": "EVRP",
-    "SortOrder": 60,
-    "KodaPrefiks": "EP"
+    "SortOrder": 60
   },
   {
     "Kods": "O",
     "Nosaukums": "Objectives",
     "Apraksts": "Optimization goals used in EVRP and VRP formulations.",
     "ParentID": "EVRP",
-    "SortOrder": 70,
-    "KodaPrefiks": "O"
+    "SortOrder": 70
   },
   {
     "Kods": "BM1",
     "Nosaukums": "Heterogeneous Fleet",
     "Apraksts": "The vehicle fleet consists of vehicles with different characteristics.",
     "ParentID": "BM",
-    "SortOrder": 10,
-    "KodaPrefiks": "BM1"
+    "SortOrder": 10
   },
   {
     "Kods": "BM2",
     "Nosaukums": "Multi-Depot",
     "Apraksts": "Vehicles may start and end their routes at different depots.",
     "ParentID": "BM",
-    "SortOrder": 20,
-    "KodaPrefiks": "BM2"
+    "SortOrder": 20
   },
   {
     "Kods": "BM3",
     "Nosaukums": "Visit Model",
     "Apraksts": "Defines customer service and visit types. This is a mandatory VRP element.",
     "ParentID": "BM",
-    "SortOrder": 30,
-    "KodaPrefiks": "BM3"
+    "SortOrder": 30
   },
   {
     "Kods": "BM4",
     "Nosaukums": "Multi-Trip",
     "Apraksts": "A vehicle can perform multiple trips within a single day.",
     "ParentID": "BM",
-    "SortOrder": 40,
-    "KodaPrefiks": "BM4"
+    "SortOrder": 40
   },
   {
     "Kods": "BM5",
     "Nosaukums": "Multi-Visit",
     "Apraksts": "Customers can be visited more than once, for example when delivering partial demand.",
     "ParentID": "BM",
-    "SortOrder": 50,
-    "KodaPrefiks": "BM5"
+    "SortOrder": 50
   },
   {
     "Kods": "BM6",
     "Nosaukums": "Multi-Day",
     "Apraksts": "Route planning spans multiple days.",
     "ParentID": "BM",
-    "SortOrder": 60,
-    "KodaPrefiks": "BM6"
+    "SortOrder": 60
   },
   {
     "Kods": "BM7",
     "Nosaukums": "Vehicle Model",
     "Apraksts": "The vehicle model captures individual vehicle properties. This is a mandatory VRP element.",
     "ParentID": "BM",
-    "SortOrder": 70,
-    "KodaPrefiks": "BM7"
+    "SortOrder": 70
   },
   {
     "Kods": "BM8",
     "Nosaukums": "Cost Model",
     "Apraksts": "Defines how total routing costs are calculated.",
     "ParentID": "BM",
-    "SortOrder": 80,
-    "KodaPrefiks": "BM8"
+    "SortOrder": 80
   },
   {
     "Kods": "BM9",
     "Nosaukums": "Time-Dependent",
     "Apraksts": "Distance and travel time matrices depend on time.",
     "ParentID": "BM",
-    "SortOrder": 90,
-    "KodaPrefiks": "BM9"
+    "SortOrder": 90
   },
   {
     "Kods": "BM31",
     "Nosaukums": "Delivery",
     "Apraksts": "Delivers goods or services to customers.",
     "ParentID": "BM3",
-    "SortOrder": 10,
-    "KodaPrefiks": "BM31"
+    "SortOrder": 10
   },
   {
     "Kods": "BM32",
     "Nosaukums": "Pickup",
     "Apraksts": "Collects goods or cargo from customers.",
     "ParentID": "BM3",
-    "SortOrder": 20,
-    "KodaPrefiks": "BM32"
+    "SortOrder": 20
   },
   {
     "Kods": "BM33",
     "Nosaukums": "Warehouse / Landfill",
     "Apraksts": "A non-customer stop where loading or unloading is performed.",
     "ParentID": "BM3",
-    "SortOrder": 30,
-    "KodaPrefiks": "BM33"
+    "SortOrder": 30
   },
   {
     "Kods": "BM34",
     "Nosaukums": "Transfer",
     "Apraksts": "Goods can be temporarily stored and collected during another visit.",
     "ParentID": "BM3",
-    "SortOrder": 40,
-    "KodaPrefiks": "BM34"
+    "SortOrder": 40
   },
   {
     "Kods": "BM35",
     "Nosaukums": "Dynamic",
     "Apraksts": "New visits can arise dynamically during execution.",
     "ParentID": "BM3",
-    "SortOrder": 50,
-    "KodaPrefiks": "BM35"
+    "SortOrder": 50
   },
   {
     "Kods": "BM36",
     "Nosaukums": "Alternative Location",
     "Apraksts": "A customer can be served at an alternative location.",
     "ParentID": "BM3",
-    "SortOrder": 60,
-    "KodaPrefiks": "BM36"
+    "SortOrder": 60
   },
   {
     "Kods": "BM37",
     "Nosaukums": "Connected Visits",
     "Apraksts": "Visits must occur simultaneously, for example requiring multiple staff members.",
     "ParentID": "BM3",
-    "SortOrder": 70,
-    "KodaPrefiks": "BM37"
+    "SortOrder": 70
   },
   {
     "Kods": "BM71",
     "Nosaukums": "Fuel Type",
     "Apraksts": "The vehicle energy source, such as electric or diesel.",
     "ParentID": "BM7",
-    "SortOrder": 10,
-    "KodaPrefiks": "BM71"
+    "SortOrder": 10
   },
   {
     "Kods": "BM72",
     "Nosaukums": "Depot Assignment",
     "Apraksts": "The depot to which the vehicle is assigned.",
     "ParentID": "BM7",
-    "SortOrder": 20,
-    "KodaPrefiks": "BM72"
+    "SortOrder": 20
   },
   {
     "Kods": "BM73",
     "Nosaukums": "Capacity",
     "Apraksts": "Maximum cargo capacity the vehicle can transport.",
     "ParentID": "BM7",
-    "SortOrder": 30,
-    "KodaPrefiks": "BM73"
+    "SortOrder": 30
   },
   {
     "Kods": "BM74",
     "Nosaukums": "Compliance",
     "Apraksts": "Compliance with legal and environmental regulations.",
     "ParentID": "BM7",
-    "SortOrder": 40,
-    "KodaPrefiks": "BM74"
+    "SortOrder": 40
   },
   {
     "Kods": "BM75",
     "Nosaukums": "Weight",
     "Apraksts": "Weight of the vehicle and its cargo.",
     "ParentID": "BM7",
-    "SortOrder": 50,
-    "KodaPrefiks": "BM75"
+    "SortOrder": 50
   },
   {
     "Kods": "BM76",
     "Nosaukums": "Departure Time",
     "Apraksts": "The departure time of the vehicle.",
     "ParentID": "BM7",
-    "SortOrder": 60,
-    "KodaPrefiks": "BM76"
+    "SortOrder": 60
   },
   {
     "Kods": "BM81",
     "Nosaukums": "Distance Cost",
     "Apraksts": "Costs incurred based on distance traveled.",
     "ParentID": "BM8",
-    "SortOrder": 10,
-    "KodaPrefiks": "BM81"
+    "SortOrder": 10
   },
   {
     "Kods": "BM82",
     "Nosaukums": "Hourly Wage",
     "Apraksts": "Time-related costs, such as driver wages.",
     "ParentID": "BM8",
-    "SortOrder": 20,
-    "KodaPrefiks": "BM82"
+    "SortOrder": 20
   },
   {
     "Kods": "BM83",
     "Nosaukums": "Waiting Cost",
     "Apraksts": "Costs incurred when a vehicle waits outside a depot.",
     "ParentID": "BM8",
-    "SortOrder": 30,
-    "KodaPrefiks": "BM83"
+    "SortOrder": 30
   },
   {
     "Kods": "BM84",
     "Nosaukums": "Usage Cost",
     "Apraksts": "Fixed costs incurred by activating or using a vehicle.",
     "ParentID": "BM8",
-    "SortOrder": 40,
-    "KodaPrefiks": "BM84"
+    "SortOrder": 40
   },
   {
     "Kods": "BM85",
     "Nosaukums": "Visit Cost",
     "Apraksts": "Costs or profits associated with serving a specific customer.",
     "ParentID": "BM8",
-    "SortOrder": 50,
-    "KodaPrefiks": "BM85"
+    "SortOrder": 50
   },
   {
     "Kods": "BC1",
     "Nosaukums": "Return Policy",
     "Apraksts": "Rules defining whether and how vehicles must return to depots.",
     "ParentID": "BC",
-    "SortOrder": 10,
-    "KodaPrefiks": "BC1"
+    "SortOrder": 10
   },
   {
     "Kods": "BC11",
     "Nosaukums": "Open",
     "Apraksts": "Vehicles are not required to start or end their routes at a depot.",
     "ParentID": "BC1",
-    "SortOrder": 10,
-    "KodaPrefiks": "BC11"
+    "SortOrder": 10
   },
   {
     "Kods": "BC12",
     "Nosaukums": "Depot Return",
     "Apraksts": "Vehicles must return to their starting depot at the end of the route.",
     "ParentID": "BC1",
-    "SortOrder": 20,
-    "KodaPrefiks": "BC12"
+    "SortOrder": 20
   },
   {
     "Kods": "BC2",
     "Nosaukums": "Time Windows",
     "Apraksts": "Service must be performed within specified time intervals.",
     "ParentID": "BC",
-    "SortOrder": 20,
-    "KodaPrefiks": "BC2"
+    "SortOrder": 20
   },
   {
     "Kods": "BC3",
     "Nosaukums": "Capacity",
     "Apraksts": "Vehicle load must not exceed its capacity limits.",
     "ParentID": "BC",
-    "SortOrder": 30,
-    "KodaPrefiks": "BC3"
+    "SortOrder": 30
   },
   {
     "Kods": "BC4",
     "Nosaukums": "Priorities",
     "Apraksts": "Rules defining customer, delivery, or service priorities.",
     "ParentID": "BC",
-    "SortOrder": 40,
-    "KodaPrefiks": "BC4"
+    "SortOrder": 40
   },
   {
     "Kods": "BC5",
     "Nosaukums": "Compliance",
     "Apraksts": "Operational or legal compliance constraints, such as vehicle-cargo compatibility.",
     "ParentID": "BC",
-    "SortOrder": 50,
-    "KodaPrefiks": "BC5"
+    "SortOrder": 50
   },
   {
     "Kods": "BC6",
     "Nosaukums": "Accessibility",
     "Apraksts": "Constraints related to customer or location accessibility, typically known before routing.",
     "ParentID": "BC",
-    "SortOrder": 60,
-    "KodaPrefiks": "BC6"
+    "SortOrder": 60
   },
   {
     "Kods": "BC61",
     "Nosaukums": "Road Side",
     "Apraksts": "Constraints related to road side or driving direction.",
     "ParentID": "BC6",
-    "SortOrder": 10,
-    "KodaPrefiks": "BC61"
+    "SortOrder": 10
   },
   {
     "Kods": "BC62",
     "Nosaukums": "U-Turn",
     "Apraksts": "Restrictions on U-turn or turning maneuvers.",
     "ParentID": "BC6",
-    "SortOrder": 20,
-    "KodaPrefiks": "BC62"
+    "SortOrder": 20
   },
   {
     "Kods": "BC63",
     "Nosaukums": "Zones",
     "Apraksts": "Restricted-access or toll zones.",
     "ParentID": "BC6",
-    "SortOrder": 30,
-    "KodaPrefiks": "BC63"
+    "SortOrder": 30
   },
   {
     "Kods": "BC7",
     "Nosaukums": "Trip Constraints",
     "Apraksts": "Quantitative constraints applied to entire routes, often used when requirements are hard to formalize.",
     "ParentID": "BC",
-    "SortOrder": 70,
-    "KodaPrefiks": "BC7"
+    "SortOrder": 70
   },
   {
     "Kods": "BC71",
     "Nosaukums": "Max Number",
     "Apraksts": "Maximum allowed number of trips.",
     "ParentID": "BC7",
-    "SortOrder": 10,
-    "KodaPrefiks": "BC71"
+    "SortOrder": 10
   },
   {
     "Kods": "BC72",
     "Nosaukums": "Max Cargo",
     "Apraksts": "Maximum cargo volume or load per trip.",
     "ParentID": "BC7",
-    "SortOrder": 20,
-    "KodaPrefiks": "BC72"
+    "SortOrder": 20
   },
   {
     "Kods": "BC73",
     "Nosaukums": "Max Distance",
     "Apraksts": "Maximum allowed route distance.",
     "ParentID": "BC7",
-    "SortOrder": 30,
-    "KodaPrefiks": "BC73"
+    "SortOrder": 30
   },
   {
     "Kods": "BC74",
     "Nosaukums": "Max Time",
     "Apraksts": "Maximum allowed route duration.",
     "ParentID": "BC7",
-    "SortOrder": 40,
-    "KodaPrefiks": "BC74"
+    "SortOrder": 40
   },
   {
     "Kods": "EC1",
     "Nosaukums": "Energy Feasibility",
     "Apraksts": "Energy feasibility defines whether a route can be completed given energy availability and consumption.",
     "ParentID": "EC",
-    "SortOrder": 10,
-    "KodaPrefiks": "EC1"
+    "SortOrder": 10
   },
   {
     "Kods": "EC11",
     "Nosaukums": "Minimum End-of-Route SoC",
     "Apraksts": "Minimum required battery state of charge at the end of a route.",
     "ParentID": "EC1",
-    "SortOrder": 10,
-    "KodaPrefiks": "EC11"
+    "SortOrder": 10
   },
   {
     "Kods": "EC12",
     "Nosaukums": "Non-negative State of Charge",
     "Apraksts": "The battery state of charge must never drop below zero during the route.",
     "ParentID": "EC1",
-    "SortOrder": 20,
-    "KodaPrefiks": "EC12"
+    "SortOrder": 20
   },
   {
     "Kods": "EC2",
     "Nosaukums": "Charging Station Limits",
     "Apraksts": "Constraints related to the capacity and technical limitations of charging stations.",
     "ParentID": "EC",
-    "SortOrder": 20,
-    "KodaPrefiks": "EC2"
+    "SortOrder": 20
   },
   {
     "Kods": "EC21",
     "Nosaukums": "Charging Slots",
     "Apraksts": "Maximum number of electric vehicles that can be charged simultaneously at a charging station.",
     "ParentID": "EC2",
-    "SortOrder": 10,
-    "KodaPrefiks": "EC21"
+    "SortOrder": 10
   },
   {
     "Kods": "EC22",
     "Nosaukums": "Technical Compliance",
     "Apraksts": "Technical constraints related to plug type, charging power, or vehicle–charger compatibility.",
     "ParentID": "EC2",
-    "SortOrder": 20,
-    "KodaPrefiks": "EC22"
+    "SortOrder": 20
   },
   {
     "Kods": "EC3",
     "Nosaukums": "Maximum Number of Charges per Trip",
     "Apraksts": "Maximum number of charging operations allowed during a single route or trip.",
     "ParentID": "EC",
-    "SortOrder": 30,
-    "KodaPrefiks": "EC3"
+    "SortOrder": 30
   },
   {
     "Kods": "ECM1",
     "Nosaukums": "SoC Representation",
     "Apraksts": "Representation of the battery State of Charge (SoC).",
     "ParentID": "ECM",
-    "SortOrder": 10,
-    "KodaPrefiks": "ECM1"
+    "SortOrder": 10
   },
   {
     "Kods": "ECM2",
     "Nosaukums": "Driving Consumption Model",
     "Apraksts": "Energy consumption model during vehicle movement.",
     "ParentID": "ECM",
-    "SortOrder": 20,
-    "KodaPrefiks": "ECM2"
+    "SortOrder": 20
   },
   {
     "Kods": "ECM3",
     "Nosaukums": "Visit Consumption Model",
     "Apraksts": "Energy consumed at a service or visit location.",
     "ParentID": "ECM",
-    "SortOrder": 30,
-    "KodaPrefiks": "ECM3"
+    "SortOrder": 30
   },
   {
     "Kods": "ECM4",
     "Nosaukums": "Battery Capacity",
     "Apraksts": "Maximum energy storage capacity of the battery in kWh.",
     "ParentID": "ECM",
-    "SortOrder": 40,
-    "KodaPrefiks": "ECM4"
+    "SortOrder": 40
   },
   {
     "Kods": "ECM5",
     "Nosaukums": "Battery Degradation",
     "Apraksts": "Reduced battery capacity due to aging and wear.",
     "ParentID": "ECM",
-    "SortOrder": 50,
-    "KodaPrefiks": "ECM5"
+    "SortOrder": 50
   },
   {
     "Kods": "ECM11",
     "Nosaukums": "Continuous",
     "Apraksts": "Continuous representation of battery energy levels.",
     "ParentID": "ECM1",
-    "SortOrder": 10,
-    "KodaPrefiks": "ECM11"
+    "SortOrder": 10
   },
   {
     "Kods": "ECM12",
     "Nosaukums": "Discrete",
     "Apraksts": "Discrete State of Charge levels.",
     "ParentID": "ECM1",
-    "SortOrder": 20,
-    "KodaPrefiks": "ECM12"
+    "SortOrder": 20
   },
   {
     "Kods": "ECM21",
     "Nosaukums": "Constant",
     "Apraksts": "Constant energy consumption rate in kWh per kilometer.",
     "ParentID": "ECM2",
-    "SortOrder": 10,
-    "KodaPrefiks": "ECM21"
+    "SortOrder": 10
   },
   {
     "Kods": "ECM22",
     "Nosaukums": "Physics-Based",
     "Apraksts": "Energy consumption model based on physical parameters.",
     "ParentID": "ECM2",
-    "SortOrder": 20,
-    "KodaPrefiks": "ECM22"
+    "SortOrder": 20
   },
   {
     "Kods": "ECM23",
     "Nosaukums": "Data-Driven",
     "Apraksts": "Empirical or machine-learning-based energy estimation.",
     "ParentID": "ECM2",
-    "SortOrder": 30,
-    "KodaPrefiks": "ECM23"
+    "SortOrder": 30
   },
   {
     "Kods": "ECM221",
     "Nosaukums": "Speed",
     "Apraksts": "Energy consumption depends on the speed profile.",
     "ParentID": "ECM22",
-    "SortOrder": 10,
-    "KodaPrefiks": "ECM221"
+    "SortOrder": 10
   },
   {
     "Kods": "ECM222",
     "Nosaukums": "Topography",
     "Apraksts": "Energy consumption depends on terrain elevation changes.",
     "ParentID": "ECM22",
-    "SortOrder": 20,
-    "KodaPrefiks": "ECM222"
+    "SortOrder": 20
   },
   {
     "Kods": "ECM223",
     "Nosaukums": "Weather",
     "Apraksts": "Energy consumption influenced by temperature and wind.",
     "ParentID": "ECM22",
-    "SortOrder": 30,
-    "KodaPrefiks": "ECM223"
+    "SortOrder": 30
   },
   {
     "Kods": "ECM224",
     "Nosaukums": "Load",
     "Apraksts": "Energy consumption influenced by vehicle and cargo weight.",
     "ParentID": "ECM22",
-    "SortOrder": 40,
-    "KodaPrefiks": "ECM224"
+    "SortOrder": 40
   },
   {
     "Kods": "ECH1",
     "Nosaukums": "Charging Type",
     "Apraksts": "Type of charging used by electric vehicles.",
     "ParentID": "ECH",
-    "SortOrder": 10,
-    "KodaPrefiks": "ECH1"
+    "SortOrder": 10
   },
   {
     "Kods": "ECH13",
     "Nosaukums": "Battery Swap",
     "Apraksts": "Battery is swapped instead of being charged.",
     "ParentID": "ECH1",
-    "SortOrder": 10,
-    "KodaPrefiks": "ECH13"
+    "SortOrder": 10
   },
   {
     "Kods": "ECH14",
     "Nosaukums": "No Charging",
     "Apraksts": "Vehicles are not charged during routes; assumed to be charged overnight at the depot.",
     "ParentID": "ECH1",
-    "SortOrder": 20,
-    "KodaPrefiks": "ECH14"
+    "SortOrder": 20
   },
   {
     "Kods": "ECH15",
     "Nosaukums": "Charging Station",
     "Apraksts": "Charging occurs at dedicated charging stations.",
     "ParentID": "ECH1",
-    "SortOrder": 30,
-    "KodaPrefiks": "ECH15"
+    "SortOrder": 30
   },
   {
     "Kods": "ECH2",
     "Nosaukums": "Charging Policy",
     "Apraksts": "Rules defining how charging is performed.",
     "ParentID": "ECH",
-    "SortOrder": 20,
-    "KodaPrefiks": "ECH2"
+    "SortOrder": 20
   },
   {
     "Kods": "ECH21",
     "Nosaukums": "Full Charging",
     "Apraksts": "Vehicle is always charged to 100%.",
     "ParentID": "ECH2",
-    "SortOrder": 10,
-    "KodaPrefiks": "ECH21"
+    "SortOrder": 10
   },
   {
     "Kods": "ECH22",
     "Nosaukums": "Partial Charging",
     "Apraksts": "Vehicle is charged only partially.",
     "ParentID": "ECH2",
-    "SortOrder": 20,
-    "KodaPrefiks": "ECH22"
+    "SortOrder": 20
   },
   {
     "Kods": "ECH3",
     "Nosaukums": "Charging Curve",
     "Apraksts": "Shape of the charging power over time.",
     "ParentID": "ECH",
-    "SortOrder": 30,
-    "KodaPrefiks": "ECH3"
+    "SortOrder": 30
   },
   {
     "Kods": "ECH31",
     "Nosaukums": "Linear",
     "Apraksts": "Constant charging speed over time.",
     "ParentID": "ECH3",
-    "SortOrder": 10,
-    "KodaPrefiks": "ECH31"
+    "SortOrder": 10
   },
   {
     "Kods": "ECH32",
     "Nosaukums": "Non-linear",
     "Apraksts": "Realistic charging curve with decreasing charging speed.",
     "ParentID": "ECH3",
-    "SortOrder": 20,
-    "KodaPrefiks": "ECH32"
+    "SortOrder": 20
   },
   {
     "Kods": "ECH4",
     "Nosaukums": "Station Specific",
     "Apraksts": "Characteristics specific to charging stations.",
     "ParentID": "ECH",
-    "SortOrder": 40,
-    "KodaPrefiks": "ECH4"
+    "SortOrder": 40
   },
   {
     "Kods": "ECH41",
     "Nosaukums": "Simultaneous Slots (Capacity)",
     "Apraksts": "Maximum number of electric vehicles that can be charged simultaneously.",
     "ParentID": "ECH4",
-    "SortOrder": 10,
-    "KodaPrefiks": "ECH41"
+    "SortOrder": 10
   },
   {
     "Kods": "ECH42",
     "Nosaukums": "Waiting Time Model",
     "Apraksts": "Model for waiting time before charging starts.",
     "ParentID": "ECH4",
-    "SortOrder": 20,
-    "KodaPrefiks": "ECH42"
+    "SortOrder": 20
   },
   {
     "Kods": "ECH43",
     "Nosaukums": "Charging Power",
     "Apraksts": "Available range of charging power.",
     "ParentID": "ECH4",
-    "SortOrder": 30,
-    "KodaPrefiks": "ECH43"
+    "SortOrder": 30
   },
   {
     "Kods": "ECH44",
     "Nosaukums": "On the Road Charging",
     "Apraksts": "Charging occurs while driving.",
     "ParentID": "ECH4",
-    "SortOrder": 40,
-    "KodaPrefiks": "ECH44"
+    "SortOrder": 40
   },
   {
     "Kods": "ECH45",
     "Nosaukums": "Mobile Charging",
     "Apraksts": "Charging is provided by a mobile charging station.",
     "ParentID": "ECH4",
-    "SortOrder": 50,
-    "KodaPrefiks": "ECH45"
+    "SortOrder": 50
   },
   {
     "Kods": "ECH46",
     "Nosaukums": "Depot Charging Only",
     "Apraksts": "Charging is allowed only at depots.",
     "ParentID": "ECH4",
-    "SortOrder": 60,
-    "KodaPrefiks": "ECH46"
+    "SortOrder": 60
   },
   {
     "Kods": "ECH5",
     "Nosaukums": "Station Visit Model",
     "Apraksts": "Modeling of how charging stations are visited.",
     "ParentID": "ECH",
-    "SortOrder": 50,
-    "KodaPrefiks": "ECH5"
+    "SortOrder": 50
   },
   {
     "Kods": "ECH51",
     "Nosaukums": "Replicated",
     "Apraksts": "Charging stations are replicated for each visit.",
     "ParentID": "ECH5",
-    "SortOrder": 10,
-    "KodaPrefiks": "ECH51"
+    "SortOrder": 10
   },
   {
     "Kods": "ECH52",
     "Nosaukums": "Path-based",
     "Apraksts": "Paths between visits include optional charging opportunities.",
     "ParentID": "ECH5",
-    "SortOrder": 20,
-    "KodaPrefiks": "ECH52"
+    "SortOrder": 20
   },
   {
     "Kods": "ECH53",
     "Nosaukums": "Detour",
     "Apraksts": "Vehicle detours to the nearest charging station when unable to reach the next visit.",
     "ParentID": "ECH5",
-    "SortOrder": 30,
-    "KodaPrefiks": "ECH53"
+    "SortOrder": 30
   },
   {
     "Kods": "EP1",
     "Nosaukums": "Uniform Price",
     "Apraksts": "A fixed electricity price applied uniformly across the entire route.",
     "ParentID": "EP",
-    "SortOrder": 10,
-    "KodaPrefiks": "EP1"
+    "SortOrder": 10
   },
   {
     "Kods": "EP2",
     "Nosaukums": "Station Dependent Price",
     "Apraksts": "Each charging station has its own electricity tariff.",
     "ParentID": "EP",
-    "SortOrder": 20,
-    "KodaPrefiks": "EP2"
+    "SortOrder": 20
   },
   {
     "Kods": "EP3",
     "Nosaukums": "Time Varying Price",
     "Apraksts": "Electricity price varies depending on the time of day.",
     "ParentID": "EP",
-    "SortOrder": 30,
-    "KodaPrefiks": "EP3"
+    "SortOrder": 30
   },
   {
     "Kods": "EP4",
     "Nosaukums": "Energy Valuation",
     "Apraksts": "Economic valuation of the remaining energy stored in the battery.",
     "ParentID": "EP",
-    "SortOrder": 40,
-    "KodaPrefiks": "EP4"
+    "SortOrder": 40
   },
   {
     "Kods": "O1",
     "Nosaukums": "Minimize Cost",
     "Apraksts": "Minimize total operational cost.",
     "ParentID": "O",
-    "SortOrder": 10,
-    "KodaPrefiks": "O1"
+    "SortOrder": 10
   },
   {
     "Kods": "O2",
     "Nosaukums": "Maximize Profit",
     "Apraksts": "Maximize total profit.",
     "ParentID": "O",
-    "SortOrder": 20,
-    "KodaPrefiks": "O2"
+    "SortOrder": 20
   },
   {
     "Kods": "O3",
     "Nosaukums": "Minimize Emissions",
     "Apraksts": "Minimize CO₂ and other pollutant emissions.",
     "ParentID": "O",
-    "SortOrder": 30,
-    "KodaPrefiks": "O3"
+    "SortOrder": 30
   },
   {
     "Kods": "O4",
     "Nosaukums": "Minimize Energy Consumption",
     "Apraksts": "Minimize total energy consumption.",
     "ParentID": "O",
-    "SortOrder": 40,
-    "KodaPrefiks": "O4"
+    "SortOrder": 40
   },
   {
     "Kods": "O5",
     "Nosaukums": "Minimize Distance",
     "Apraksts": "Minimize total traveled distance.",
     "ParentID": "O",
-    "SortOrder": 50,
-    "KodaPrefiks": "O5"
+    "SortOrder": 50
   },
   {
     "Kods": "O6",
     "Nosaukums": "Minimize Time",
     "Apraksts": "Minimize total travel or operation time.",
     "ParentID": "O",
-    "SortOrder": 60,
-    "KodaPrefiks": "O6"
+    "SortOrder": 60
   },
   {
     "Kods": "O7",
     "Nosaukums": "Maximize Customer Satisfaction",
     "Apraksts": "Maximize customer satisfaction, for example by minimizing time window violations.",
     "ParentID": "O",
-    "SortOrder": 70,
-    "KodaPrefiks": "O7"
+    "SortOrder": 70
   },
   {
     "Kods": "O8",
     "Nosaukums": "Minimize Vehicles",
     "Apraksts": "Minimize the number of vehicles used.",
     "ParentID": "O",
-    "SortOrder": 80,
-    "KodaPrefiks": "O8"
+    "SortOrder": 80
   }
 ]
