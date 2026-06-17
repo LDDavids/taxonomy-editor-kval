@@ -14,6 +14,8 @@
   <script src="../../js/authorUtils.js"></script>
   <script src="../../js/gapStats.js"></script>
   <script src="../../js/linkPanels.js"></script>
+  <script src="../../js/ai/aiService.js"></script>
+  <script src="../../js/ai/pdfPaperAssistant.js"></script>
   <script src="../../js/escapeListener.js"></script>
 </head>
 <body class="container-fluid py-2">
@@ -44,6 +46,18 @@
     <div class="col-12">
       <label class="form-label fw-semibold">Nosaukums</label>
       <input type="text" class="form-control" name="Nosaukums" id="fieldNosaukums" required>
+    </div>
+
+    <div class="col-12">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="aiSuggestPaper">
+          Nolasīt PDF ar AI
+        </button>
+        <span class="small text-muted" id="aiSuggestStatus">
+          Pievieno raksta PDF, lai AI pārbaudītu datus un esošās saites.
+        </span>
+      </div>
+      <input type="file" class="form-control form-control-sm mt-2" id="aiPaperPdf" accept="application/pdf,.pdf">
     </div>
 
     <div class="col-12">
@@ -106,6 +120,15 @@
 
       renderTaxonomyList('taxonomy-list', linkedTax);
       renderMethodsList('methods-list', linkedMethods);
+
+      initPaperPdfAiTool({
+        formId: 'mainForm',
+        buttonId: 'aiSuggestPaper',
+        statusId: 'aiSuggestStatus',
+        fileInputId: 'aiPaperPdf',
+        includeExistingLinks: true,
+        markChanges: true
+      });
 
     }).catch(err => alert("Kļūda ielādējot datus: " + err.message));
 

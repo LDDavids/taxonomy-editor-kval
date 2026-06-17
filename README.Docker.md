@@ -20,6 +20,24 @@ API ir pieejams:
 http://localhost:3000/api/data
 ```
 
+## AI funkcija
+
+Lietotne strādā arī bez AI atslēgas. Lai ieslēgtu Google AI Studio / Gemini izsaukumus, izveido `.env` failu pēc `.env.example` parauga:
+
+```env
+AI_ENABLED=true
+AI_PROVIDER=google
+GOOGLE_AI_API_KEY=your_google_ai_studio_key
+AI_MODEL=gemini-flash-latest
+```
+
+Pārbaude:
+
+```bash
+curl http://localhost:3000/api/ai/status
+curl -X POST http://localhost:3000/api/ai/generate -H "Content-Type: application/json" -d "{\"prompt\":\"Explain how AI works in a few words\"}"
+```
+
 ## Sākuma datu ielāde
 
 Pilnos seed datus no `data/datajs_seed_data` ielādē tikai tad, kad to palaiž manuāli:

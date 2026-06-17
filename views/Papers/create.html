@@ -14,6 +14,8 @@
   <script src="../../js/authorUtils.js"></script>
   <script src="../../js/gapStats.js"></script>
   <script src="../../js/linkPanels.js"></script>
+  <script src="../../js/ai/aiService.js"></script>
+  <script src="../../js/ai/pdfPaperAssistant.js"></script>
   <script src="../../js/escapeListener.js"></script>
 </head>
 <body class="container-fluid py-2">
@@ -25,6 +27,7 @@
     </div>
     <div class="d-flex gap-2">
       <button type="submit" form="mainForm" class="btn btn-primary px-4">Saglabāt</button>
+      <button type="submit" form="mainForm" class="btn btn-outline-primary" name="saveAction" value="next">Saglabāt +</button>
       <a href="../Home/index.html" class="btn btn-outline-secondary">Atpakaļ</a>
     </div>
   </div>
@@ -44,6 +47,18 @@
     <div class="col-12">
       <label class="form-label fw-semibold">Nosaukums</label>
       <input type="text" class="form-control" name="Nosaukums" required>
+    </div>
+
+    <div class="col-12">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="aiSuggestPaper">
+          Nolasīt PDF ar AI
+        </button>
+        <span class="small text-muted" id="aiSuggestStatus">
+          Pievieno raksta PDF, lai AI aizpildītu datus no dokumenta.
+        </span>
+      </div>
+      <input type="file" class="form-control form-control-sm mt-2" id="aiPaperPdf" accept="application/pdf,.pdf">
     </div>
 
     <div class="col-12">
@@ -93,9 +108,19 @@
       renderMethodsList('methods-list');
     }).catch(err => alert("Kļūda ielādējot datus: " + err.message));
 
+    initPaperPdfAiTool({
+      formId: 'mainForm',
+      buttonId: 'aiSuggestPaper',
+      statusId: 'aiSuggestStatus',
+      fileInputId: 'aiPaperPdf',
+      includeExistingLinks: true,
+      markChanges: true
+    });
+
     document.getElementById('mainForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       const form = e.target;
+      const saveAction = e.submitter?.value || 'home';
 
       const autori = parseAuthorsInput(form.Autori.value);
 
@@ -115,7 +140,7 @@
           await setPaperTaxonomyIds(created.ID, new Set(selectedTax));
         if (selectedMethods.length > 0)
           await setPaperMethodIds(created.ID, new Set(selectedMethods));
-        window.location.href = '../Home/index.html';
+        window.location.href = saveAction === 'next' ? 'create.html' : '../Home/index.html';
       } catch (err) { window.alert(err.message); }
     });
   </script>

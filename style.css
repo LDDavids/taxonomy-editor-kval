@@ -1,9 +1,10 @@
-/* Novērš horizontālo scroll */
+/* === Global page guards === */
 html, body {
   overflow-x: hidden;
   max-width: 100vw;
 }
 
+/* === Home/index page layout === */
 body.home-page {
   height: 100vh;
   margin-top: 0 !important;
@@ -64,6 +65,7 @@ body.home-page > .d-flex {
   overflow: hidden !important;
 }
 
+/* === Papers sort controls === */
 .paper-sort-controls {
   flex-wrap: nowrap !important;
 }
@@ -82,6 +84,7 @@ body.home-page > .d-flex {
   line-height: 1.2;
 }
 
+/* === Column layout controls === */
 .column-layout-controls {
   display: none;
 }
@@ -183,6 +186,7 @@ body.home-page > .d-flex {
   user-select: none;
 }
 
+/* === Data import/export panels === */
 .data-actions {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -196,13 +200,14 @@ body.home-page > .d-flex {
   background: #fff;
 }
 
-/* Taxonomy — katrs elements pilnā platumā */
+/* === Link panel containers === */
 #taxonomy {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
+/* === Shared link item base style === */
 .taxonomy-item,
 .method-item,
 .requirement-item,
@@ -230,7 +235,7 @@ body.home-page > .d-flex {
   font-weight: bold;
 }
 
-
+/* === Gap status color scheme === */
 .taxonomy-item.missing-requirements,
 .requirement-item.missing-requirements,
 .paper-item.missing-requirements,
@@ -271,6 +276,27 @@ body.home-page > .d-flex {
 
 .taxonomy-item.dimmed { opacity: 0.35; }
 
+/* === AI link suggestion markers === */
+.taxonomy-item.ai-link-added,
+.method-item.ai-link-added {
+  outline: 2px solid #198754;
+  outline-offset: -2px;
+  background-color: #eaf7ef !important;
+}
+
+.taxonomy-item.ai-link-added.checked,
+.method-item.ai-link-added.checked {
+  background-color: #198754 !important;
+  color: #fff;
+}
+
+.taxonomy-item.ai-link-removed,
+.method-item.ai-link-removed {
+  background-color: #dc3545 !important;
+  color: #fff;
+}
+
+/* === Checked item overrides keep gap colors readable === */
 .taxonomy-item.active.missing-requirements,
 .taxonomy-item.active.missing-papers,
 .taxonomy-item.active.covered,
@@ -311,7 +337,7 @@ body.home-page > .d-flex {
   opacity: 1;
 }
 
-/* Papers — wrapping tiles */
+/* === Papers panel items === */
 #papers {
   display: flex;
   flex-direction: column;
@@ -330,6 +356,7 @@ body.home-page > .d-flex {
 .paper-item.checked a:visited { color: #fff !important; }
 .paper-item.dimmed { opacity: 0.35; }
 
+/* === Checked item text contrast === */
 .taxonomy-item.checked .text-muted,
 .taxonomy-item.checked .text-secondary,
 .requirement-item.checked .text-muted,
@@ -341,7 +368,7 @@ body.home-page > .d-flex {
   color: #fff !important;
 }
 
-/* Requirements ar grupām */
+/* === Requirements panel and group headers === */
 #requirements {
   display: flex;
   flex-direction: column;
@@ -368,7 +395,7 @@ body.home-page > .d-flex {
 }
 .requirement-item.dimmed { opacity: 0.35; }
 
-/* Methods — katrs elements pilnā platumā */
+/* === Methods panel items === */
 #methods {
   display: flex;
   flex-direction: column;
@@ -383,6 +410,7 @@ body.home-page > .d-flex {
 }
 .method-item.dimmed { opacity: 0.35; }
 
+/* === Scroll behavior for panels === */
 #requirements,
 #taxonomy,
 #papers,
@@ -401,7 +429,7 @@ body.home-page #methods {
   overflow-y: scroll;
 }
 
-/* Taxonomy atkāpes pēc līmeņa */
+/* === Tree level indentation === */
 .taxonomy-item.t-level-0 { margin-left: 0px; }
 .taxonomy-item.t-level-1 { margin-left: 12px; }
 .taxonomy-item.t-level-2 { margin-left: 24px; }
@@ -409,7 +437,6 @@ body.home-page #methods {
 .taxonomy-item.t-level-4 { margin-left: 48px; }
 .taxonomy-item.t-level-5 { margin-left: 60px; }
 
-/* Methods atkāpes pēc līmeņa */
 .method-item.t-level-0 { margin-left: 0px; }
 .method-item.t-level-1 { margin-left: 12px; }
 .method-item.t-level-2 { margin-left: 24px; }
@@ -423,6 +450,7 @@ body.home-page #methods {
   min-width: 0;
 }
 
+/* === Drag and drop item states === */
 .drag-handle {
   flex: 0 0 auto;
   width: 14px;
@@ -476,7 +504,7 @@ body.home-page #methods {
   background-color: rgba(13, 110, 253, 0.08);
 }
 
-/* Edit mode pogas */
+/* === Item action buttons === */
 .item-actions {
   display: inline-flex;
   gap: 4px;
@@ -511,6 +539,7 @@ body.home-page #methods {
   font-weight: 600;
 }
 
+/* === Create/update page panel scroll === */
 body:not([data-entity]) .panel-scroll {
   max-height: min(42vh, 420px);
   overflow-y: auto;
@@ -518,6 +547,7 @@ body:not([data-entity]) .panel-scroll {
   scrollbar-gutter: stable;
 }
 
+/* === Info modal and color legend === */
 .color-legend-backdrop {
   position: fixed;
   inset: 0;
@@ -613,6 +643,7 @@ body:not([data-entity]) .panel-scroll {
   background: #007bff;
 }
 
+/* === Keyboard shortcut list === */
 .shortcut-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));

@@ -1,9 +1,5 @@
 /**
- * function compareTreeItems(a, b) - salīdzina divus objektus pēc SortOrder, ja tas ir skaitlis, 
- * un pēc Kods alfabētiski, ja SortOrder nav vai ir vienādi.
- * @param {*} a 
- * @param {*} b 
- * @returns 
+ * sortUtils.js — koku un rakstu kārtošanas palīgi.
  */
 
 function compareTreeItems(a, b) {

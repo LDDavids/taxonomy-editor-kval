@@ -36,6 +36,7 @@ function makeCheckbox(panelId, id, labelHtml, isChecked = false, level = 0, item
   // Stāvokļa vizuāla pārslēgšana, kad checkbox mainās
   div.querySelector('input').addEventListener('change', function () {
     div.classList.toggle('checked', this.checked);
+    div.classList.remove('ai-link-added', 'ai-link-removed');
   });
 
   return div;

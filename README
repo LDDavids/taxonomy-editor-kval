@@ -9,3 +9,5 @@ Kā palaist doto projektu:
 4. Terminālī palaiž `node server\index.js` lai palaistu serveri
 5. Serveri var aizpildīt ar test datiem ar `node server/seed.js`
 6. Serveri var aizpildīt ar oriģinālā json datiem ar `node server/seed.js datajs_seed_data`
+
+Lai izmantotu LLM rīku, jāizveido .env fails pēc .env.example piemēru. Šobrīd strādā ar Google piedāvātajiem LLM.
