@@ -116,6 +116,8 @@ const collectionSchemas = {
   },
 };
 
+const deprecatedImportFields = new Set(["KodaPrefiks"]);
+
 function isObjectIdLike(value) {
   if (typeof value === "string") return ObjectId.isValid(value) || value.length > 0;
   return Boolean(value && typeof value === "object" && typeof value.$oid === "string" && ObjectId.isValid(value.$oid));
@@ -162,7 +164,9 @@ function validateCollectionImport(collectionName, docs) {
     }
 
     Object.keys(doc).forEach(field => {
-      if (!allowedFields.has(field)) errors.push(`${collectionName}[${index}] has unknown field '${field}'.`);
+      if (!allowedFields.has(field) && !deprecatedImportFields.has(field)) {
+        errors.push(`${collectionName}[${index}] has unknown field '${field}'.`);
+      }
     });
 
     schema.required.forEach(field => {
@@ -181,9 +185,17 @@ function validateCollectionImport(collectionName, docs) {
   return errors;
 }
 
+function normalizeImportDoc(doc) {
+  if (!doc || typeof doc !== "object" || Array.isArray(doc)) return doc;
+  const normalized = { ...doc };
+  deprecatedImportFields.forEach(field => delete normalized[field]);
+  return normalized;
+}
+
 module.exports = {
   restoreObjectIds,
   toMongoExportLines,
   getImportCollectionData,
-  validateCollectionImport
+  validateCollectionImport,
+  normalizeImportDoc
 };

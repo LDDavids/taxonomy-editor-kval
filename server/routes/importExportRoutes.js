@@ -6,7 +6,8 @@ const {
   restoreObjectIds,
   toMongoExportLines,
   getImportCollectionData,
-  validateCollectionImport
+  validateCollectionImport,
+  normalizeImportDoc
 } = require('../utils/importExportUtils');
 
 function registerImportExportRoutes(app, exportCollections, exportCollectionNames, dbName) {
@@ -89,7 +90,7 @@ function registerImportExportRoutes(app, exportCollections, exportCollectionName
       const counts = {};
       for (const name of names) {
         const collection = exportCollections[name];
-        const docs = collections[name].map(restoreObjectIds);
+        const docs = collections[name].map(normalizeImportDoc).map(restoreObjectIds);
         await collection.deleteMany({});
         if (docs.length > 0) await collection.insertMany(docs);
         counts[name] = docs.length;
@@ -123,7 +124,7 @@ function registerImportExportRoutes(app, exportCollections, exportCollectionName
         });
       }
 
-      const docs = data.map(restoreObjectIds);
+      const docs = data.map(normalizeImportDoc).map(restoreObjectIds);
       await exportCollections[collection].deleteMany({});
       if (docs.length > 0) await exportCollections[collection].insertMany(docs);
       res.json({ success: true, imported: { [collection]: docs.length } });
