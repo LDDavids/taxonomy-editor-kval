@@ -3,11 +3,12 @@
  */
 
 function updateView() {
-  if (selected.papers.size > 0)       return updateFromPaperSelection();
-  if (selected.requirements.size > 0) return updateFromRequirementSelection();
-  if (selected.taxonomy.size > 0)     return updateFromTaxonomySelection();
-  if (selected.methods.size > 0)      return updateFromMethodSelection();
-  showAllView();
+  if (selected.papers.size > 0) updateFromPaperSelection();
+  else if (selected.requirements.size > 0) updateFromRequirementSelection();
+  else if (selected.taxonomy.size > 0) updateFromTaxonomySelection();
+  else if (selected.methods.size > 0) updateFromMethodSelection();
+  else showAllView();
+  if (typeof renderTraceModeSummary === "function") renderTraceModeSummary();
 }
 
 function showAllView() {

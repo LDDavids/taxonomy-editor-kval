@@ -18,6 +18,7 @@
   <script src="../../js/sortUtils.js"></script>
   <script src="../../js/filters.js"></script>
   <script src="../../js/traceLogic.js"></script>
+  <script src="../../js/traceModeSummary.js"></script>
   <script src="../../js/authorUtils.js"></script>
   <script src="../../js/columnLayout.js"></script>
   <script src="../../js/gapStats.js"></script>
@@ -30,7 +31,7 @@
 
 <body class="container-fluid mt-2 p-0 home-page">
 
-<div class="d-flex align-items-center gap-3 mb-3 flex-wrap p-2">
+<div class="d-flex align-items-center gap-3 flex-wrap p-2">
   <div>
     <h1 class="h3 mb-1">Taxonomy Explorer</h1>
     <p class="text-muted mb-0">Pārvaldi prasības, taxonomy, rakstus un metodes.</p>
@@ -62,6 +63,9 @@
   <button type="button" class="btn btn-sm btn-outline-secondary column-layout-controls" id="resetColumnLayout">Atjaunot kolonnas</button>
 
   <button type="button" class="btn btn-sm btn-outline-secondary" id="info" aria-haspopup="dialog" aria-controls="infoDialog">Info</button>
+</div>
+<div class="trace-mode-summary-slot">
+  <div id="traceModeSummary" class="trace-mode-summary" hidden></div>
 </div>
 
 <div class="explorer-grid">

@@ -14,7 +14,7 @@
   <script src="../../js/authorUtils.js"></script>
   <script src="../../js/gapStats.js"></script>
   <script src="../../js/linkPanels.js"></script>
-  <script src="../../js/ai/aiService.js"></script>
+  <script src="../../js/ai/paperAiClient.js"></script>
   <script src="../../js/ai/pdfPaperAssistant.js"></script>
   <script src="../../js/escapeListener.js"></script>
 </head>
@@ -33,22 +33,29 @@
 
   <form id="mainForm" class="row g-3">
 
-    <div class="col-12 col-md-6">
-      <label class="form-label fw-semibold">Gads</label>
-      <input type="number" class="form-control" name="Gads" id="fieldGads" min="1900" max="2100" required>
-    </div>
-
-    <div class="col-12 col-md-6">
-      <label class="form-label fw-semibold">URL</label>
-      <input type="url" class="form-control" name="URL" id="fieldURL" placeholder="https://...">
-    </div>
-
     <div class="col-12">
       <label class="form-label fw-semibold">Nosaukums</label>
       <input type="text" class="form-control" name="Nosaukums" id="fieldNosaukums" required>
     </div>
 
+    <div class="col-12 col-md-4">
+      <label class="form-label fw-semibold">Gads</label>
+      <input type="number" class="form-control" name="Gads" id="fieldGads" min="1900" max="2100" required>
+    </div>
+
+    <div class="col-12 col-md-8">
+      <label class="form-label fw-semibold">URL</label>
+      <input type="url" class="form-control paper-url-field" name="URL" id="fieldURL" placeholder="https://...">
+    </div>
+
     <div class="col-12">
+      <label class="form-label fw-semibold">Autori</label>
+      <input type="text" class="form-control" name="Autori" id="fieldAutori" placeholder="Vārds Uzvārds, Vārds Uzvārds">
+      <div class="form-text">Vairākus autorus atdali ar komatu vai semikolu.</div>
+    </div>
+
+    <div class="col-12">
+      <input type="file" class="form-control form-control-sm mb-2" id="aiPaperPdf" accept="application/pdf,.pdf">
       <div class="d-flex align-items-center gap-2 flex-wrap">
         <button type="button" class="btn btn-outline-secondary btn-sm" id="aiSuggestPaper">
           Nolasīt PDF ar AI
@@ -57,13 +64,6 @@
           Pievieno raksta PDF, lai AI pārbaudītu datus un esošās saites.
         </span>
       </div>
-      <input type="file" class="form-control form-control-sm mt-2" id="aiPaperPdf" accept="application/pdf,.pdf">
-    </div>
-
-    <div class="col-12">
-      <label class="form-label fw-semibold">Autori</label>
-      <input type="text" class="form-control" name="Autori" id="fieldAutori" placeholder="Vārds Uzvārds, Vārds Uzvārds">
-      <div class="form-text">Vairākus autorus atdali ar komatu vai semikolu.</div>
     </div>
 
     <div class="col-12 mt-2">
