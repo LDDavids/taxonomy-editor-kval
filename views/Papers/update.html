@@ -33,44 +33,48 @@
 
   <form id="mainForm" class="row g-3">
 
-    <div class="col-12">
-      <label class="form-label fw-semibold">Nosaukums</label>
-      <input type="text" class="form-control" name="Nosaukums" id="fieldNosaukums" required>
-    </div>
+    <div class="col-12 col-xl-6">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label fw-semibold">Nosaukums</label>
+          <input type="text" class="form-control" name="Nosaukums" id="fieldNosaukums" required>
+        </div>
 
-    <div class="col-12 col-md-4">
-      <label class="form-label fw-semibold">Gads</label>
-      <input type="number" class="form-control" name="Gads" id="fieldGads" min="1900" max="2100" required>
-    </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Gads</label>
+          <input type="number" class="form-control" name="Gads" id="fieldGads" min="1900" max="2100" required>
+        </div>
 
-    <div class="col-12 col-md-8">
-      <label class="form-label fw-semibold">URL</label>
-      <input type="url" class="form-control paper-url-field" name="URL" id="fieldURL" placeholder="https://...">
-    </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">URL</label>
+          <input type="url" class="form-control paper-url-field" name="URL" id="fieldURL" placeholder="https://...">
+        </div>
 
-    <div class="col-12">
-      <label class="form-label fw-semibold">Autori</label>
-      <input type="text" class="form-control" name="Autori" id="fieldAutori" placeholder="Vārds Uzvārds, Vārds Uzvārds">
-      <div class="form-text">Vairākus autorus atdali ar komatu vai semikolu.</div>
-    </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Autori</label>
+          <input type="text" class="form-control" name="Autori" id="fieldAutori" placeholder="Vārds Uzvārds, Vārds Uzvārds">
+          <div class="form-text">Vairākus autorus atdali ar komatu vai semikolu.</div>
+        </div>
 
-    <div class="col-12">
-      <input type="file" class="form-control form-control-sm mb-2" id="aiPaperPdf" accept="application/pdf,.pdf">
-      <div class="d-flex align-items-center gap-2 flex-wrap">
-        <button type="button" class="btn btn-outline-secondary btn-sm" id="aiSuggestPaper">
-          Nolasīt PDF ar AI
-        </button>
-        <span class="small text-muted" id="aiSuggestStatus">
-          Pievieno raksta PDF, lai AI pārbaudītu datus un esošās saites.
-        </span>
+        <div class="col-12">
+          <input type="file" class="form-control form-control-sm mb-2" id="aiPaperPdf" accept="application/pdf,.pdf">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="aiSuggestPaper">
+              Nolasīt PDF ar AI
+            </button>
+            <span class="small text-muted" id="aiSuggestStatus">
+              Pievieno raksta PDF, lai AI pārbaudītu datus un esošās saites.
+            </span>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="col-12 mt-2">
+    <div class="col-12 col-xl-6 link-side">
       <h5 class="mb-3">Saites</h5>
-      <div class="row gx-2">
+      <div class="row gx-2 link-side-row">
 
-        <div class="col-lg-6 col-md-6">
+        <div class="col-lg-6 col-md-6 link-side-col">
           <div class="card h-100">
             <div class="card-header d-flex align-items-center justify-content-between py-2">
               <span class="fw-semibold">Taxonomy</span>
@@ -83,7 +87,7 @@
           </div>
         </div>
 
-        <div class="col-lg-6 col-md-6">
+        <div class="col-lg-6 col-md-6 link-side-col">
           <div class="card h-100">
             <div class="card-header d-flex align-items-center justify-content-between py-2">
               <span class="fw-semibold">Methods</span>

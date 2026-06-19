@@ -29,7 +29,6 @@
   --color-parent: #111;
   --color-backdrop: rgba(33, 37, 41, 0.35);
   --color-dialog-shadow: rgba(33, 37, 41, 0.22);
-  --field-label-width: 5.25rem;
 }
 
 /* === Global page guards === */
@@ -52,25 +51,22 @@ body.home-page > .d-flex {
 
 /* === Create/update/view field rows === */
 body:not(.home-page) .row.g-3 > [class*="col-"]:has(> .form-label) {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  flex-wrap: wrap;
+  display: block;
 }
 
 body:not(.home-page) .row.g-3 > [class*="col-"]:has(> textarea.form-control),
 body:not(.home-page) .row.g-3 > [class*="col-"]:has(> .min-vh-0) {
-  align-items: start;
+  display: block;
 }
 
 body:not(.home-page) .row.g-3 > [class*="col-"]:has(> textarea.form-control) > .form-label,
 body:not(.home-page) .row.g-3 > [class*="col-"]:has(> .min-vh-0) > .form-label {
-  padding-top: 0.35rem;
+  padding-top: 0;
 }
 
 body:not(.home-page) .form-label {
-  flex: 0 0 var(--field-label-width);
-  margin-bottom: 0;
+  display: block;
+  margin-bottom: 0.25rem;
 }
 
 body:not(.home-page) .form-text {
@@ -80,7 +76,7 @@ body:not(.home-page) .form-text {
 
 body:not(.home-page) .row.g-3 > [class*="col-"]:has(> .form-label) > .form-control,
 body:not(.home-page) .row.g-3 > [class*="col-"]:has(> .form-label) > .form-select {
-  width: auto;
+  width: 100%;
 }
 
 body:not(.home-page) .row.g-3 > [class*="col-"]:has(> .form-label) > input[type="number"].form-control,
@@ -113,10 +109,6 @@ body:not(.home-page) .row.g-3 > [class*="col-"]:has(> .form-label) > #fieldGroup
 
 .paper-url-field {
   font-size: 0.875rem;
-}
-
-body:not(.home-page) .row.g-3 > [class*="col-"]:has(> .paper-url-field) > .form-label {
-  flex-basis: 2.25rem;
 }
 
 .explorer-grid {
@@ -714,11 +706,85 @@ body.home-page #methods {
 }
 
 /* === Create/update page panel scroll === */
+body:not(.home-page):not([data-entity]):has(.link-side) {
+  box-sizing: border-box;
+}
+
+body:not([data-entity]) .link-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body:not([data-entity]) .link-side-row {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body:not([data-entity]) .link-side-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+}
+
+body:not([data-entity]) .link-side-col > .card {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+
 body:not([data-entity]) .panel-scroll {
+  flex: 1 1 auto;
+  min-height: 18rem;
   max-height: min(58vh, 640px);
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-gutter: stable;
+}
+
+@media (min-width: 1200px) and (min-height: 680px) {
+  body:not(.home-page):not([data-entity]):has(.link-side) {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  body:not(.home-page):not([data-entity]):has(.link-side) > .d-flex {
+    flex: 0 0 auto;
+  }
+
+  body:not(.home-page):not([data-entity]):has(.link-side) > #mainForm {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    align-items: stretch;
+    padding-bottom: 0.25rem;
+  }
+
+  body:not([data-entity]) .link-side {
+    height: calc(100% - var(--bs-gutter-y, 0px));
+    max-height: calc(100% - var(--bs-gutter-y, 0px));
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  body:not([data-entity]) .link-side > h5 {
+    flex: 0 0 auto;
+    margin-bottom: 0.5rem !important;
+  }
+
+  body:not([data-entity]) .panel-scroll {
+    min-height: 0;
+    max-height: none;
+  }
 }
 
 /* === Info modal and color legend === */

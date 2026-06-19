@@ -30,33 +30,37 @@
 
   <form id="mainForm" class="row g-3">
 
-    <div class="col-12 col-md-4">
-      <label class="form-label fw-semibold">Kods</label>
-      <input type="text" class="form-control" name="Kods" id="fieldKods" required>
+    <div class="col-12 col-xl-6">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label fw-semibold">Kods</label>
+          <input type="text" class="form-control" name="Kods" id="fieldKods" required>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label fw-semibold">Nosaukums</label>
+          <input type="text" class="form-control" name="Nosaukums" id="fieldNosaukums" required>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label fw-semibold">Apraksts</label>
+          <textarea class="form-control" name="Apraksts" id="fieldApraksts" rows="2"></textarea>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label fw-semibold">Vecāks (Parent)</label>
+          <select class="form-select" name="ParentID" id="parentSelect">
+            <option value="">— Nav vecāka —</option>
+          </select>
+        </div>
+      </div>
     </div>
 
-    <div class="col-12 col-md-8">
-      <label class="form-label fw-semibold">Nosaukums</label>
-      <input type="text" class="form-control" name="Nosaukums" id="fieldNosaukums" required>
-    </div>
-
-    <div class="col-12">
-      <label class="form-label fw-semibold">Apraksts</label>
-      <textarea class="form-control" name="Apraksts" id="fieldApraksts" rows="2"></textarea>
-    </div>
-
-    <div class="col-12 col-lg-6">
-      <label class="form-label fw-semibold">Vecāks (Parent)</label>
-      <select class="form-select" name="ParentID" id="parentSelect">
-        <option value="">— Nav vecāka —</option>
-      </select>
-    </div>
-
-    <div class="col-12 mt-2">
+    <div class="col-12 col-xl-6 link-side">
       <h5 class="mb-3">Saites</h5>
-      <div class="row gx-2">
+      <div class="row gx-2 link-side-row">
 
-        <div class="col-lg-12 col-md-12">
+        <div class="col-lg-12 col-md-12 link-side-col">
           <div class="card h-100">
             <div class="card-header d-flex align-items-center justify-content-between py-2">
               <span class="fw-semibold">Papers</span>
