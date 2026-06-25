@@ -1,5 +1,5 @@
 /**
- * aiService.js — kopīgi AI API izsaukumi pārlūka pusē.
+ * paperAiClient.js — pārlūka puses API izsaukumi paper PDF AI analīzei.
  */
 
 function readFileAsDataUrl(file) {
@@ -19,6 +19,9 @@ async function suggestPaperFromPdf({ title = "", url = "", pdf, existingTaxonomy
     body: JSON.stringify({ title, url, pdfBase64, pdfName: pdf.name, existingTaxonomyIds, existingMethodIds })
   });
   const suggestion = await res.json();
+  console.log("--- AI paper prompt start ---");
+  console.log(suggestion.debugPrompt || "AI prompts netika izveidots.");
+  console.log("--- AI paper prompt end ---");
   if (!res.ok) throw new Error(suggestion.error || "AI ieteikums neizdevās.");
   return suggestion;
 }

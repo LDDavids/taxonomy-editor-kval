@@ -12,7 +12,16 @@ const {
   normalizePdfBase64,
   pdfBase64ByteLength
 } = require('../utils/aiPaperUtils');
-const { toElementClient } = require('../utils/clientTransforms');
+const { idQuery, toClient, toElementClient } = require('../utils/clientTransforms');
+
+function numberOrNull(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+function firstText(...values) {
+  return values.map(value => String(value || "").trim()).find(Boolean) || "";
+}
 
 function registerAiRoutes(app, col) {
   app.get('/api/ai/status', (req, res) => {
@@ -41,6 +50,7 @@ function registerAiRoutes(app, col) {
   });
 
   app.post('/api/papers/ai-suggest', async (req, res) => {
+    let debugPrompt = "";
     try {
       const title = String(req.body?.title || "").trim();
       const url = String(req.body?.url || "").trim();
@@ -74,7 +84,7 @@ Strict matching rules:
 - Extract authors and publication year from the PDF.
 - Assign taxonomyIds and methodIds only when the PDF content supports them.
 - Existing selected links are provided as context. Keep them only if the PDF supports them; remove them from the returned arrays if the PDF does not support them.
-- Choose only IDs from the provided lists. The lists contain only selectable leaf elements; do not invent parent IDs.
+- Choose only IDs from the provided lists. The lists contain only selectable leaf elements; do not use parent IDs.
 - Return valid JSON only, without markdown or explanatory text.
 
 User input:
@@ -104,9 +114,14 @@ JSON shape:
   "taxonomyIds": ["taxonomy ID from the provided list"],
   "methodIds": ["method ID from the provided list"],
   "confidence": 0.0,
-  "notes": "short note"
+      "notes": "short note"
 }
 `;
+      debugPrompt = prompt;
+
+      console.log("\n--- AI paper prompt start ---");
+      console.log(prompt);
+      console.log("--- AI paper prompt end ---\n");
 
       const aiResult = await generateAiContent([
         { text: prompt },
@@ -137,6 +152,7 @@ JSON shape:
           notes: title
             ? "PDF neatbilst ievadītajam raksta nosaukumam vai nav nolasāms."
             : "PDF nav nolasāms kā zinātnisks raksts.",
+          debugPrompt,
           model: aiResult.model,
           provider: aiResult.provider
         });
@@ -152,11 +168,128 @@ JSON shape:
         methodIds: cleanAiIds(suggestion.methodIds, methodItems.map(item => item.ID)),
         confidence: Number.isFinite(Number(suggestion.confidence)) ? Number(suggestion.confidence) : null,
         notes: suggestion.notes || "",
+        debugPrompt,
         model: aiResult.model,
         provider: aiResult.provider
       });
     } catch (err) {
-      res.status(400).json({ error: err.message });
+      res.status(400).json({ error: err.message, debugPrompt });
+    }
+  });
+
+  app.post('/api/papers/taxonomy-evaluate', async (req, res) => {
+    let debugPrompt = "";
+    try {
+      const paperId = String(req.body?.paperId || "").trim();
+      const taxonomyId = String(req.body?.taxonomyId || "").trim();
+      const pdfBase64 = normalizePdfBase64(req.body?.pdfBase64);
+      const pdfName = String(req.body?.pdfName || "").trim();
+
+      if (!paperId) return res.status(400).json({ error: "Izvēlies rakstu." });
+      if (!taxonomyId) return res.status(400).json({ error: "Izvēlies vienu taxonomy elementu." });
+      if (!pdfBase64) return res.status(400).json({ error: "Pievieno raksta PDF failu." });
+      if (pdfBase64ByteLength(pdfBase64) > 20 * 1024 * 1024) {
+        return res.status(400).json({ error: "PDF fails ir par lielu. Maksimālais izmērs ir 20 MB." });
+      }
+
+      const [paperDoc, taxonomyDoc] = await Promise.all([
+        col.papers.findOne(idQuery(paperId)),
+        col.taxonomy.findOne(idQuery(taxonomyId))
+      ]);
+
+      const paper = toClient(paperDoc);
+      const taxonomy = toElementClient(taxonomyDoc);
+
+      if (!paper) return res.status(404).json({ error: "Raksts netika atrasts." });
+      if (!taxonomy) return res.status(404).json({ error: "Taxonomy elements netika atrasts." });
+
+      const prompt = `
+You evaluate whether one taxonomy element is supported by one scientific paper PDF.
+
+Strict rules:
+- Use the attached PDF as the only evidence source for the decision.
+- First check whether the PDF appears to be the selected paper. Compare the selected title with the PDF title; ignore case and extra whitespace only.
+- If the PDF is not readable, is not a scientific paper, or does not match the selected paper title, return matches=false.
+- Decide matches=true only when the paper text clearly supports that the selected taxonomy element applies to the paper.
+- Decide matches=false when the evidence is absent, weak, only indirectly related, or contradictory.
+- Return linkConfidence as a number from 0.0 to 1.0 estimating confidence in the paper-taxonomy link decision.
+- Always return a non-empty explanation.
+- Return valid JSON only, without markdown or extra text.
+- Write explanation and evidence in English.
+
+Selected paper:
+${JSON.stringify({
+  ID: paper.ID,
+  Nosaukums: paper.Nosaukums || "",
+  Autori: paper.Autori || [],
+  Gads: paper.Gads || null,
+  URL: paper.URL || null
+})}
+
+PDF filename:
+${pdfName || "(not provided)"}
+
+Selected taxonomy element:
+${JSON.stringify({
+  ID: taxonomy.ID,
+  Kods: taxonomy.Kods || "",
+  Nosaukums: taxonomy.Nosaukums || "",
+  Apraksts: taxonomy.Apraksts || ""
+})}
+
+JSON shape:
+{
+  "matches": true,
+  "linkConfidence": 0.0,
+  "explanation": "short English explanation why the paper-taxonomy link matches or does not match",
+  "evidence": "short English summary of the strongest evidence or missing evidence"
+}
+`;
+      debugPrompt = prompt;
+
+      console.log("\n--- AI taxonomy evaluation prompt start ---");
+      console.log(prompt);
+      console.log("--- AI taxonomy evaluation prompt end ---\n");
+
+      const aiResult = await generateAiContent([
+        { text: prompt },
+        {
+          inline_data: {
+            mime_type: "application/pdf",
+            data: pdfBase64
+          }
+        }
+      ]);
+      const evaluation = parseAiJson(aiResult.text);
+      const linkConfidence = numberOrNull(evaluation.linkConfidence ?? evaluation.confidence ?? evaluation.confidenceScore);
+      const explanation = firstText(
+        evaluation.explanation,
+        evaluation.skaidrojums,
+        evaluation.reason,
+        evaluation.reasoning,
+        evaluation.notes
+      );
+      const evidence = firstText(
+        evaluation.evidence,
+        evaluation.pamatojums,
+        evaluation.supportingEvidence,
+        evaluation.missingEvidence
+      );
+
+      res.json({
+        paper,
+        taxonomy,
+        matches: Boolean(evaluation.matches),
+        linkConfidence,
+        confidence: linkConfidence,
+        explanation,
+        evidence,
+        debugPrompt,
+        model: aiResult.model,
+        provider: aiResult.provider
+      });
+    } catch (err) {
+      res.status(400).json({ error: err.message, debugPrompt });
     }
   });
 }

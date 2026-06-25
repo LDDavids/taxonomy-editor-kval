@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <title>LLM Test</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="icon" sizes="32x32" href="https://info.mappost.eu/wp-content/uploads/2022/01/favicon.png">
+  <link rel="stylesheet" href="../../style.css">
+  <script src="../../js/dataService.js"></script>
+  <script src="../../js/sortUtils.js"></script>
+  <script src="../../js/services/papersService.js"></script>
+  <script src="../../js/services/taxonomyService.js"></script>
+  <script src="../../js/services/requirementsService.js"></script>
+  <script src="../../js/services/methodsService.js"></script>
+  <script src="../../js/services/groupService.js"></script>
+  <script src="../../js/authorUtils.js"></script>
+  <script src="../../js/gapStats.js"></script>
+  <script src="../../js/linkPanels.js"></script>
+  <script src="../../js/ai/paperAiClient.js"></script>
+  <script src="../../js/ai/paperTaxonomyEval.js"></script>
+  <script src="../../js/escapeListener.js"></script>
+</head>
+
+<body class="container-fluid py-2 llm-test-page">
+  <div class="d-flex align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h1 class="h3 mb-1">LLM Test</h1>
+      <p class="text-muted mb-0">Pārbaudi, vai raksta PDF teksts atbilst vienam taxonomy elementam.</p>
+    </div>
+    <a href="../Home/index.html" class="btn btn-outline-secondary">Atpakaļ</a>
+  </div>
+
+  <form id="taxonomyEvalForm" class="row g-3">
+    <div class="col-12 col-xl-5 llm-test-controls">
+      <div class="row g-3 llm-test-controls-inner">
+        <div class="col-12">
+          <label class="form-label fw-semibold" for="paperPdf">Raksta PDF</label>
+          <input type="file" class="form-control" id="paperPdf" accept="application/pdf,.pdf" required>
+          <div class="form-text">PDF jāatbilst izvēlētajam rakstam.</div>
+        </div>
+
+        <div class="col-12 d-flex align-items-center gap-2 flex-wrap">
+          <button type="submit" class="btn btn-primary" id="evaluateButton">Pārbaudīt atbilstību</button>
+          <span class="small text-muted" id="evaluationStatus">Izvēlies rakstu, taxonomy elementu un PDF.</span>
+        </div>
+
+        <div class="col-12 llm-test-result-slot">
+          <div class="border rounded p-3" id="resultPanel">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+              <h2 class="h5 mb-0">Rezultāts</h2>
+              <span class="badge text-bg-secondary" id="matchBadge">Nav pārbaudīts</span>
+            </div>
+            <div class="llm-test-result-scroll">
+              <dl class="row mb-0">
+                <dt class="col-sm-4">Saites pārliecība</dt>
+                <dd class="col-sm-8" id="linkConfidenceValue">-</dd>
+                <dt class="col-sm-4">Skaidrojums</dt>
+                <dd class="col-sm-8 text-break" id="explanationValue">-</dd>
+                <dt class="col-sm-4">Pamatojums</dt>
+                <dd class="col-sm-8 text-break" id="evidenceValue">-</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-7 link-side">
+      <h5 class="mb-3">Izvēle</h5>
+      <div class="row gx-2 link-side-row">
+        <div class="col-lg-6 col-md-6 link-side-col">
+          <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between py-2">
+              <span class="fw-semibold">Papers</span>
+              <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('papers')">Notīrīt</button>
+            </div>
+            <div class="card-body p-1 panel-scroll"><div id="papers-list"></div></div>
+          </div>
+        </div>
+
+        <div class="col-lg-6 col-md-6 link-side-col">
+          <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between py-2">
+              <span class="fw-semibold">Taxonomy</span>
+              <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('taxonomy')">Notīrīt</button>
+            </div>
+            <div class="card-body p-1 panel-scroll"><div id="taxonomy-list"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </form>
+
+  <script>
+    const paperPdf = document.getElementById("paperPdf");
+    const form = document.getElementById("taxonomyEvalForm");
+    const button = document.getElementById("evaluateButton");
+    const statusEl = document.getElementById("evaluationStatus");
+    const resultPanel = document.getElementById("resultPanel");
+    const matchBadge = document.getElementById("matchBadge");
+    const linkConfidenceValue = document.getElementById("linkConfidenceValue");
+    const explanationValue = document.getElementById("explanationValue");
+    const evidenceValue = document.getElementById("evidenceValue");
+
+    function setStatus(text, isError = false) {
+      statusEl.textContent = text;
+      statusEl.className = isError ? "small text-danger" : "small text-muted";
+    }
+
+    function keepSingleSelection(panelId) {
+      document.querySelectorAll(`[data-panel="${panelId}"] input.link-check`).forEach(input => {
+        input.addEventListener("change", () => {
+          if (!input.checked) return;
+          document.querySelectorAll(`[data-panel="${panelId}"] input.link-check`).forEach(other => {
+            if (other === input) return;
+            other.checked = false;
+            const item = other.closest("[data-panel]");
+            if (item) item.classList.remove("checked");
+          });
+        });
+      });
+    }
+
+    function renderResult(evaluation) {
+      const linkConfidence = evaluation.linkConfidence ?? evaluation.confidence;
+      matchBadge.textContent = evaluation.matches ? "Atbilst" : "Neatbilst";
+      matchBadge.className = evaluation.matches ? "badge text-bg-success" : "badge text-bg-danger";
+      linkConfidenceValue.textContent = linkConfidence === null || linkConfidence === undefined
+        ? "-"
+        : `${Math.round(Number(linkConfidence) * 100)}%`;
+      explanationValue.textContent = evaluation.explanation || evaluation.skaidrojums || evaluation.reason || "-";
+      evidenceValue.textContent = evaluation.evidence || evaluation.pamatojums || evaluation.supportingEvidence || "-";
+    }
+
+    initData().then(() => {
+      renderPapersList("papers-list");
+      renderTaxonomyList("taxonomy-list");
+      keepSingleSelection("papers");
+      keepSingleSelection("taxonomy");
+      setStatus("Izvēlies rakstu, taxonomy elementu un PDF.");
+    }).catch(err => {
+      setStatus("Kļūda ielādējot datus: " + err.message, true);
+    });
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const pdf = paperPdf.files[0];
+      const selectedPapers = getChecked("papers");
+      const selectedTaxonomy = getChecked("taxonomy");
+      if (selectedPapers.length !== 1) {
+        setStatus("Izvēlies tieši vienu rakstu.", true);
+        return;
+      }
+      if (selectedTaxonomy.length !== 1) {
+        setStatus("Izvēlies tieši vienu taxonomy elementu.", true);
+        return;
+      }
+      if (!pdf) {
+        setStatus("Pievieno PDF failu.", true);
+        return;
+      }
+
+      button.disabled = true;
+      matchBadge.textContent = "Pārbauda...";
+      matchBadge.className = "badge text-bg-secondary";
+      linkConfidenceValue.textContent = "-";
+      explanationValue.textContent = "-";
+      evidenceValue.textContent = "-";
+      setStatus("AI salīdzina PDF tekstu ar izvēlēto taxonomy elementu...");
+
+      try {
+        const evaluation = await evaluatePaperTaxonomyFromPdf({
+          paperId: selectedPapers[0],
+          taxonomyId: selectedTaxonomy[0],
+          pdf
+        });
+        renderResult(evaluation);
+        setStatus("Pārbaude pabeigta.");
+      } catch (err) {
+        setStatus(err.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -50,7 +50,7 @@ function getExportCollections(col) {
 }
 
 function registerStaticRoutes() {
-  ["Data", "Groups", "Methods", "Papers", "Requirements", "Taxonomy", "Home"].forEach(viewDir => {
+  ["Data", "Groups", "Methods", "Papers", "Requirements", "Taxonomy", "Home", "LLMTest"].forEach(viewDir => {
     app.use(`/${viewDir}`, express.static(path.join(APP_ROOT, 'views', viewDir)));
   });
   app.use(express.static(APP_ROOT));

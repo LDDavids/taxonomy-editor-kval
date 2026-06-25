@@ -256,6 +256,103 @@ function renderMethods(activeElements, isSourcePanel) {
   renderMethodsNode(null, 0, activeIds, hasSel, isSourcePanel || false, getAllMethods());
 }
 
+function getGapMapStatus(paperCount, requirementCount) {
+  if (paperCount > 0 && requirementCount === 0) return "missing-requirements";
+  if (paperCount === 0 && requirementCount > 0) return "missing-papers";
+  if (paperCount > 0 && requirementCount > 0) return "covered";
+  return "empty";
+}
+
+function getTaxonomyGapStats(taxonomyId) {
+  const paperLinks = getAllPaperTaxonomyLinks();
+  const requirementLinks = getAllRequirementTaxonomyLinks();
+  const paperIds = new Set();
+  const requirementIds = new Set();
+
+  paperLinks.forEach(link => {
+    if (link.TaxID === taxonomyId) paperIds.add(link.PaperID);
+  });
+  requirementLinks.forEach(link => {
+    if (link.TaxID === taxonomyId) requirementIds.add(link.ReqID);
+  });
+
+  const paperCount = paperIds.size;
+  const requirementCount = requirementIds.size;
+  return {
+    paperCount,
+    requirementCount,
+    linkCount: paperCount + requirementCount,
+    status: getGapMapStatus(paperCount, requirementCount)
+  };
+}
+
+function getRequirementGapStats(requirementId) {
+  const taxonomyIds = new Set();
+  const paperIds = new Set();
+
+  getAllRequirementTaxonomyLinks().forEach(link => {
+    if (link.ReqID === requirementId) taxonomyIds.add(link.TaxID);
+  });
+  getAllPaperTaxonomyLinks().forEach(link => {
+    if (taxonomyIds.has(link.TaxID)) paperIds.add(link.PaperID);
+  });
+
+  const taxonomyCount = taxonomyIds.size;
+  const paperCount = paperIds.size;
+  return {
+    taxonomyCount,
+    paperCount,
+    linkCount: taxonomyCount + paperCount,
+    status: getGapMapStatus(paperCount, taxonomyCount)
+  };
+}
+
+function getPaperGapStats(paperId) {
+  const taxonomyIds = new Set();
+  const requirementIds = new Set();
+
+  getAllPaperTaxonomyLinks().forEach(link => {
+    if (link.PaperID === paperId) taxonomyIds.add(link.TaxID);
+  });
+  getAllRequirementTaxonomyLinks().forEach(link => {
+    if (taxonomyIds.has(link.TaxID)) requirementIds.add(link.ReqID);
+  });
+
+  const taxonomyCount = taxonomyIds.size;
+  const requirementCount = requirementIds.size;
+  return {
+    taxonomyCount,
+    requirementCount,
+    linkCount: taxonomyCount + requirementCount,
+    status: getGapMapStatus(taxonomyCount, requirementCount)
+  };
+}
+
+function getMethodGapStats(methodId) {
+  const paperIds = new Set();
+  const taxonomyIds = new Set();
+  const requirementIds = new Set();
+
+  getAllPaperMethodLinks().forEach(link => {
+    if (link.MethodID === methodId) paperIds.add(link.PaperID);
+  });
+  getAllPaperTaxonomyLinks().forEach(link => {
+    if (paperIds.has(link.PaperID)) taxonomyIds.add(link.TaxID);
+  });
+  getAllRequirementTaxonomyLinks().forEach(link => {
+    if (taxonomyIds.has(link.TaxID)) requirementIds.add(link.ReqID);
+  });
+
+  const paperCount = paperIds.size;
+  const requirementCount = requirementIds.size;
+  return {
+    paperCount,
+    requirementCount,
+    linkCount: paperCount + requirementCount,
+    status: getGapMapStatus(paperCount, requirementCount)
+  };
+}
+
 function syncEditModeButtons() {
   if (editMode === "enable") {
     $(".edit-only-btn").show();

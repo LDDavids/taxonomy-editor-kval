@@ -749,6 +749,34 @@ body:not([data-entity]) .panel-scroll {
   scrollbar-gutter: stable;
 }
 
+body.llm-test-page {
+  min-height: 100vh;
+}
+
+body.llm-test-page .link-side,
+body.llm-test-page .link-side-row,
+body.llm-test-page .link-side-col,
+body.llm-test-page .link-side-col > .card {
+  height: auto !important;
+  max-height: none !important;
+}
+
+body.llm-test-page #resultPanel {
+  display: flex;
+  flex-direction: column;
+  min-height: 14rem;
+  max-height: 20rem;
+  overflow: hidden;
+}
+
+body.llm-test-page .llm-test-result-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+}
+
 @media (min-width: 1200px) and (min-height: 680px) {
   body:not(.home-page):not([data-entity]):has(.link-side) {
     height: 100vh;
@@ -785,6 +813,79 @@ body:not([data-entity]) .panel-scroll {
     min-height: 0;
     max-height: none;
   }
+
+  body.llm-test-page {
+    height: 100vh !important;
+    display: flex !important;
+    flex-direction: column;
+    overflow: hidden !important;
+  }
+
+  body.llm-test-page > .d-flex {
+    flex: 0 0 auto;
+  }
+
+  body.llm-test-page > #taxonomyEvalForm {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    align-items: stretch;
+    padding-bottom: 0.25rem;
+  }
+
+  body.llm-test-page .llm-test-controls {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  body.llm-test-page .llm-test-controls-inner {
+    flex: 1 1 auto;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  body.llm-test-page .llm-test-result-slot {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  body.llm-test-page #resultPanel {
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+  }
+
+  body.llm-test-page .link-side {
+    height: calc(100% - var(--bs-gutter-y, 0px)) !important;
+    max-height: calc(100% - var(--bs-gutter-y, 0px)) !important;
+  }
+
+  body.llm-test-page .link-side-row {
+    flex: 1 1 auto;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0;
+  }
+
+  body.llm-test-page .link-side-col,
+  body.llm-test-page .link-side-col > .card {
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0;
+  }
+}
+
+body.llm-test-page .panel-scroll {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
 }
 
 /* === Info modal and color legend === */
