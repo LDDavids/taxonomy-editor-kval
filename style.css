@@ -237,17 +237,9 @@ body:not(.home-page) .row.g-3 > [class*="col-"]:has(> .form-label) > #fieldGroup
 }
 
 .paper-sort-select {
-  width: 86px;
-  min-width: 86px;
+  width: 94px;
+  min-width: 94px;
   font-size: 0.75rem;
-}
-
-.paper-sort-direction {
-  width: 32px;
-  min-width: 32px;
-  padding-left: 0;
-  padding-right: 0;
-  line-height: 1.2;
 }
 
 /* === Column layout controls === */
@@ -753,28 +745,35 @@ body.llm-test-page {
   min-height: 100vh;
 }
 
-body.llm-test-page .link-side,
-body.llm-test-page .link-side-row,
-body.llm-test-page .link-side-col,
-body.llm-test-page .link-side-col > .card {
-  height: auto !important;
-  max-height: none !important;
-}
-
 body.llm-test-page #resultPanel {
-  display: flex;
-  flex-direction: column;
   min-height: 14rem;
-  max-height: 20rem;
-  overflow: hidden;
 }
 
 body.llm-test-page .llm-test-result-scroll {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-gutter: stable;
+  overflow: visible;
+}
+
+body.llm-test-page #batchResults table {
+  table-layout: fixed;
+}
+
+body.llm-test-page #batchResults .llm-taxonomy-col {
+  width: 22%;
+}
+
+body.llm-test-page #batchResults .llm-status-col {
+  width: 16%;
+}
+
+body.llm-test-page #batchResults .llm-explanation-col,
+body.llm-test-page #batchResults .llm-evidence-col {
+  width: 31%;
+}
+
+body.llm-test-page #batchResults th,
+body.llm-test-page #batchResults td {
+  overflow-wrap: anywhere;
+  vertical-align: top;
 }
 
 @media (min-width: 1200px) and (min-height: 680px) {
@@ -814,78 +813,127 @@ body.llm-test-page .llm-test-result-scroll {
     max-height: none;
   }
 
-  body.llm-test-page {
-    height: 100vh !important;
-    display: flex !important;
-    flex-direction: column;
-    overflow: hidden !important;
-  }
+}
 
-  body.llm-test-page > .d-flex {
-    flex: 0 0 auto;
+body.llm-test-page {
+  height: auto !important;
+  min-height: 100vh !important;
+  overflow-y: auto !important;
+}
+
+body.llm-test-page > #taxonomyEvalForm,
+body.llm-test-page .llm-test-controls,
+body.llm-test-page .llm-test-controls-inner,
+body.llm-test-page .llm-test-result-slot {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+@media (min-width: 1200px) {
+  body.llm-test-page {
+    display: block !important;
+    height: auto !important;
+    min-height: 100vh !important;
+    overflow-y: auto !important;
   }
 
   body.llm-test-page > #taxonomyEvalForm {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: hidden;
-    align-items: stretch;
-    padding-bottom: 0.25rem;
-  }
-
-  body.llm-test-page .llm-test-controls {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  body.llm-test-page .llm-test-controls-inner {
-    flex: 1 1 auto;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  body.llm-test-page .llm-test-result-slot {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  body.llm-test-page #resultPanel {
-    height: 100%;
-    min-height: 0;
-    max-height: none;
+    align-items: flex-start;
+    overflow: visible !important;
   }
 
   body.llm-test-page .link-side {
-    height: calc(100% - var(--bs-gutter-y, 0px)) !important;
-    max-height: calc(100% - var(--bs-gutter-y, 0px)) !important;
+    position: sticky;
+    top: 0.5rem;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 1rem) !important;
+    max-height: calc(100vh - 1rem) !important;
+    min-height: 0;
+    overflow: visible !important;
   }
 
   body.llm-test-page .link-side-row {
     flex: 1 1 auto;
+    min-height: 0;
     height: auto !important;
     max-height: none !important;
-    min-height: 0;
+    overflow: hidden !important;
   }
 
-  body.llm-test-page .link-side-col,
+  body.llm-test-page .link-side-col {
+    display: flex;
+    flex-direction: column;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0;
+    overflow: hidden !important;
+  }
+
   body.llm-test-page .link-side-col > .card {
     height: 100% !important;
     max-height: 100% !important;
     min-height: 0;
+    overflow: hidden !important;
+  }
+
+  body.llm-test-page .panel-scroll {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
   }
 }
 
-body.llm-test-page .panel-scroll {
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
+@media (min-width: 992px) {
+  html:has(body.llm-test-page),
+  body.llm-test-page {
+    height: auto !important;
+    min-height: 100vh !important;
+    overflow-y: auto !important;
+  }
+
+  body.llm-test-page > #taxonomyEvalForm {
+    overflow: visible !important;
+    align-items: flex-start !important;
+  }
+
+  body.llm-test-page #taxonomyEvalForm > .link-side {
+    position: sticky !important;
+    top: 0.5rem !important;
+    align-self: flex-start !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: calc(100vh - 1rem) !important;
+    max-height: calc(100vh - 1rem) !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  body.llm-test-page #taxonomyEvalForm > .link-side > .link-side-row {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.llm-test-page #taxonomyEvalForm .link-side-col,
+  body.llm-test-page #taxonomyEvalForm .link-side-col > .card {
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.llm-test-page #taxonomyEvalForm .panel-scroll {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
 }
 
 /* === Info modal and color legend === */

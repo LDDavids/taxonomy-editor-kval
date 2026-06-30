@@ -42,13 +42,7 @@ $(function () {
   });
 
   $("#paperSortBy").on("change", function () {
-    paperSortBy = $(this).val() || "year";
-    syncPaperSortControls();
-    updateView();
-  });
-
-  $("#paperSortDirection").on("click", function () {
-    paperSortDirection = paperSortDirection === "asc" ? "desc" : "asc";
+    paperSortBy = $(this).val() || "year-desc";
     syncPaperSortControls();
     updateView();
   });
@@ -362,17 +356,7 @@ function getTaxonomyDropMode(element, event) {
 }
 
 function syncPaperSortControls() {
-  const isAscending = paperSortDirection === "asc";
-  const labels = {
-    year: isAscending ? "Sort oldest first" : "Sort newest first",
-    title: isAscending ? "Sort A to Z" : "Sort Z to A"
-  };
-  const label = labels[paperSortBy] || labels.year;
   $("#paperSortBy").val(paperSortBy);
-  $("#paperSortDirection")
-    .text(isAscending ? "↑" : "↓")
-    .attr("aria-label", label)
-    .attr("title", label);
 }
 
 function toggleBranchSelection(targetSet, branchIds, ancestorIds = new Set()) {

@@ -38,7 +38,16 @@ function comparePaperItems(a, b, sortBy) {
   return comparePaperStrings(a, b, "Nosaukums");
 }
 
-function sortedPapers(items, sortBy = "year", direction = "desc") {
+function parsePaperSort(sortValue = "year-desc") {
+  const [field, direction] = String(sortValue).split("-");
+  return {
+    sortBy: field === "title" ? "title" : "year",
+    direction: direction === "asc" ? "asc" : "desc"
+  };
+}
+
+function sortedPapers(items, sortValue = "year-desc") {
+  const { sortBy, direction } = parsePaperSort(sortValue);
   const multiplier = direction === "asc" ? 1 : -1;
   return items.slice().sort((a, b) => {
     const result = comparePaperItems(a, b, sortBy);

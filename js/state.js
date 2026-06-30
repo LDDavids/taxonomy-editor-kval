@@ -35,5 +35,4 @@ let pendingSourceAnchor = {
 };
 
 // Papers kārtošana.
-let paperSortBy = "year";
-let paperSortDirection = "desc";
+let paperSortBy = "year-desc";

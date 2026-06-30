@@ -34,7 +34,7 @@
 <div class="d-flex align-items-center gap-3 flex-wrap p-2">
   <div>
     <h1 class="h3 mb-1">Taxonomy Explorer</h1>
-    <p class="text-muted mb-0">Pārvaldi prasības, taxonomy, rakstus un metodes.</p>
+    <p class="text-muted mb-0">Pārvaldi prasības, taksonomiju, rakstus un metodes.</p>
   </div>
 
   <div class="btn-group btn-group-sm" role="group" id="filterMode">
@@ -57,12 +57,15 @@
     <input type="radio" class="btn-check" name="edit" id="editEnable" value="enable">
     <label class="btn btn-outline-danger" for="editEnable">Rediģēt</label>
   </div>
-
-  <span id="loadingIndicator" class="text-muted fst-italic small">Ielādē datus...</span>
-  <a href="../Data/index.html" class="btn btn-sm btn-outline-secondary">Dati</a>
   <button type="button" class="btn btn-sm btn-outline-secondary column-layout-controls" id="resetColumnLayout">Atjaunot kolonnas</button>
 
-  <button type="button" class="btn btn-sm btn-outline-secondary" id="info" aria-haspopup="dialog" aria-controls="infoDialog">Info</button>
+  <span id="loadingIndicator" class="text-muted fst-italic small">Ielādē datus...</span>
+
+  <div class="d-flex align-items-center gap-2 flex-wrap ms-auto">
+    <button type="button" class="btn btn-sm btn-outline-secondary" id="info" aria-haspopup="dialog" aria-controls="infoDialog">Info</button>
+    <a href="../Data/index.html" class="btn btn-sm btn-outline-secondary">Dati</a>
+    <a href="../LLMTest/index.html" class="btn btn-sm btn-outline-primary">LLM Test</a>
+  </div>
 </div>
 <div class="trace-mode-summary-slot">
   <div id="traceModeSummary" class="trace-mode-summary" hidden></div>
@@ -91,7 +94,7 @@
   <div class="explorer-column p-1" data-column="taxonomy">
     <div class="card h-100">
       <div class="card-header d-flex align-items-center justify-content-between">
-        <h4 class="card-title column-drag-title mb-0" draggable="true" data-column="taxonomy">Taxonomy</h4>
+        <h4 class="card-title column-drag-title mb-0" draggable="true" data-column="taxonomy">Taksonomija</h4>
         <div class="d-flex gap-1">
           <a href="../Taxonomy/create.html" class="btn btn-sm btn-outline-primary edit-only-btn">Add</a>
         </div>
@@ -110,10 +113,11 @@
         <h4 class="card-title column-drag-title mb-0" draggable="true" data-column="papers">Papers</h4>
         <div class="d-flex gap-1 align-items-center paper-sort-controls">
           <select class="form-select form-select-sm paper-sort-select" id="paperSortBy" aria-label="Sort papers">
-            <option value="year" selected>Year</option>
-            <option value="title">Title</option>
+            <option value="year-desc" selected>Gads ↓</option>
+            <option value="year-asc">Gads ↑</option>
+            <option value="title-asc">A → Z</option>
+            <option value="title-desc">Z → A</option>
           </select>
-          <button type="button" class="btn btn-sm btn-outline-secondary paper-sort-direction" id="paperSortDirection" aria-label="Sort newest first" title="Sort newest first">↓</button>
           <a href="../Papers/create.html" class="btn btn-sm btn-outline-primary edit-only-btn">Add</a>
         </div>
       </div>
