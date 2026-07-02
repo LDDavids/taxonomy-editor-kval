@@ -18,11 +18,11 @@
   <script src="../../js/ai/pdfPaperAssistant.js"></script>
   <script src="../../js/escapeListener.js"></script>
 </head>
-<body class="container-fluid py-2">
+<body class="container-fluid py-2 paper-form-page">
 
   <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
-      <h1 class="h4 mb-0">Create Paper</h1>
+      <h1 class="h4 mb-0">Jauns raksts</h1>
       <p class="text-muted mb-0">Pievieno jaunu zinātnisko rakstu un tā saites.</p>
     </div>
     <div class="d-flex gap-2">
@@ -59,14 +59,26 @@
 
         <div class="col-12">
           <input type="file" class="form-control form-control-sm mb-2" id="aiPaperPdf" accept="application/pdf,.pdf">
+          <div class="form-text mb-2">Atļauts PDF fails līdz 20 MB.</div>
+          <div class="ai-link-mode-panel mb-2">
+            <div class="btn-group btn-group-sm" role="group" aria-label="AI saišu pārbaudes režīms">
+              <input type="radio" class="btn-check" name="aiLinkMode" id="aiLinkModeAll" value="all" autocomplete="off" checked>
+              <label class="btn btn-outline-secondary" for="aiLinkModeAll">Visas saites</label>
+              <input type="radio" class="btn-check" name="aiLinkMode" id="aiLinkModeSingle" value="single" autocomplete="off">
+              <label class="btn btn-outline-secondary" for="aiLinkModeSingle">Viena saite</label>
+            </div>
+            <div class="ai-link-mode-description" id="aiLinkModeDescription">
+              AI pārbaudīs visas iespējamās taxonomy un method saites.
+            </div>
+          </div>
           <div class="d-flex align-items-center gap-2 flex-wrap">
             <button type="button" class="btn btn-outline-secondary btn-sm" id="aiSuggestPaper">
-              Nolasīt PDF ar AI
+              Pārbaudīt ar AI
             </button>
             <span class="small text-muted" id="aiSuggestStatus">
-              Pievieno raksta PDF, lai AI aizpildītu datus no dokumenta.
             </span>
           </div>
+          <div id="aiTaxonomyLinkResults" class="mt-3"></div>
         </div>
       </div>
     </div>
@@ -78,9 +90,8 @@
         <div class="col-lg-6 col-md-6 link-side-col">
           <div class="card h-100">
             <div class="card-header d-flex align-items-center justify-content-between py-2">
-              <span class="fw-semibold">Taxonomy</span>
+              <span class="fw-semibold">Taksonomija</span>
               <div class="d-flex gap-1">
-                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectAll('taxonomy')">Visi</button>
                 <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('taxonomy')">Notīrīt</button>
               </div>
             </div>
@@ -91,9 +102,8 @@
         <div class="col-lg-6 col-md-6 link-side-col">
           <div class="card h-100">
             <div class="card-header d-flex align-items-center justify-content-between py-2">
-              <span class="fw-semibold">Methods</span>
+              <span class="fw-semibold">Metodes</span>
               <div class="d-flex gap-1">
-                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectAll('methods')">Visi</button>
                 <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('methods')">Notīrīt</button>
               </div>
             </div>
@@ -107,16 +117,24 @@
   </form>
 
   <script>
+    function setPaperFormStatus(message, className = "text-danger") {
+      const status = document.getElementById('aiSuggestStatus');
+      if (!status) return;
+      status.className = `small ${className}`;
+      status.textContent = message;
+    }
+
     initData().then(() => {
       renderTaxonomyList('taxonomy-list');
       renderMethodsList('methods-list');
-    }).catch(err => alert("Kļūda ielādējot datus: " + err.message));
+    }).catch(err => setPaperFormStatus("Kļūda ielādējot datus: " + err.message));
 
     initPaperPdfAiTool({
       formId: 'mainForm',
       buttonId: 'aiSuggestPaper',
       statusId: 'aiSuggestStatus',
       fileInputId: 'aiPaperPdf',
+      resultsId: 'aiTaxonomyLinkResults',
       includeExistingLinks: true,
       markChanges: true
     });
@@ -140,14 +158,23 @@
 
       try {
         const created = await createPaper(paper);
-        if (selectedTax.length > 0)
-          await setPaperTaxonomyIds(created.ID, new Set(selectedTax));
-        if (selectedMethods.length > 0)
-          await setPaperMethodIds(created.ID, new Set(selectedMethods));
-        window.location.href = saveAction === 'next' ? 'create.html' : '../Home/index.html';
-      } catch (err) { window.alert(err.message); }
+        try {
+          if (selectedTax.length > 0)
+            await setPaperTaxonomyIds(created.ID, new Set(selectedTax));
+          if (selectedMethods.length > 0)
+            await setPaperMethodIds(created.ID, new Set(selectedMethods));
+          window.location.href = saveAction === 'next' ? 'create.html' : '../Home/index.html';
+        } catch (linkErr) {
+          sessionStorage.setItem(
+            'paperFormStatus',
+            `Raksts tika izveidots, bet saišu saglabāšana neizdevās: ${linkErr.message}. Pārbaudi un saglabā saites šeit.`
+          );
+          window.location.href = `update.html?id=${encodeURIComponent(created.ID)}`;
+        }
+      } catch (err) {
+        setPaperFormStatus(err.message);
+      }
     });
   </script>
 </body>
 </html>
-

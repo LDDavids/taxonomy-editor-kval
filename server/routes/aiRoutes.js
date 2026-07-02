@@ -47,6 +47,33 @@ function normalizeTaxonomyEvaluation(evaluation) {
   };
 }
 
+function normalizeLinkEvaluation(evaluation, fallbackType = "", fallbackId = "") {
+  const linkType = String(evaluation.linkType || evaluation.type || fallbackType || "taxonomy").toLowerCase() === "method"
+    ? "method"
+    : "taxonomy";
+  const elementId = String(
+    evaluation.elementId
+    || evaluation.linkId
+    || (linkType === "method" ? evaluation.methodId : evaluation.taxonomyId)
+    || evaluation.ID
+    || evaluation.id
+    || fallbackId
+    || ""
+  );
+  const linkConfidence = numberOrNull(evaluation.linkConfidence ?? evaluation.confidence ?? evaluation.confidenceScore);
+  return {
+    linkType,
+    elementId,
+    taxonomyId: linkType === "taxonomy" ? elementId : undefined,
+    methodId: linkType === "method" ? elementId : undefined,
+    matches: Boolean(evaluation.matches),
+    linkConfidence,
+    confidence: linkConfidence,
+    explanation: firstText(evaluation.explanation, evaluation.reason, evaluation.reasoning, evaluation.notes),
+    evidence: firstText(evaluation.evidence, evaluation.supportingEvidence, evaluation.missingEvidence)
+  };
+}
+
 function getPdfTitleCheck(aiJson, selectedTitle) {
   const pdfTitle = firstText(aiJson.pdfTitle, aiJson.PDFTitle, aiJson.titleInPdf);
   const declared = aiJson.titleMatchesSelectedPaper;
@@ -204,6 +231,517 @@ JSON shape:
         methodIds: cleanAiIds(suggestion.methodIds, methodItems.map(item => item.ID)),
         confidence: Number.isFinite(Number(suggestion.confidence)) ? Number(suggestion.confidence) : null,
         notes: suggestion.notes || "",
+        debugPrompt,
+        model: aiResult.model,
+        provider: aiResult.provider
+      });
+    } catch (err) {
+      res.status(400).json({ error: err.message, debugPrompt });
+    }
+  });
+
+  app.post('/api/papers/ai-suggest-links', async (req, res) => {
+    const debugPrompts = {};
+    try {
+      const title = String(req.body?.title || "").trim();
+      const url = String(req.body?.url || "").trim();
+      const existingTaxonomyIds = Array.isArray(req.body?.existingTaxonomyIds) ? req.body.existingTaxonomyIds.map(String) : [];
+      const existingMethodIds = Array.isArray(req.body?.existingMethodIds) ? req.body.existingMethodIds.map(String) : [];
+      const pdfBase64 = normalizePdfBase64(req.body?.pdfBase64);
+      const pdfName = String(req.body?.pdfName || "").trim();
+
+      if (!pdfBase64) return res.status(400).json({ error: "Pievieno raksta PDF failu." });
+      if (pdfBase64ByteLength(pdfBase64) > 20 * 1024 * 1024) {
+        return res.status(400).json({ error: "PDF fails ir par lielu. Maksimālais izmērs ir 20 MB." });
+      }
+
+      const [taxonomyDocs, methodDocs] = await Promise.all([
+        col.taxonomy.find({}).sort({ SortOrder: 1, Kods: 1 }).toArray(),
+        col.methods.find({}).sort({ SortOrder: 1, Kods: 1 }).toArray()
+      ]);
+      const taxonomyItems = compactAiItems(leafOnlyItems(taxonomyDocs.map(toElementClient)));
+      const methodItems = compactAiItems(leafOnlyItems(methodDocs.map(toElementClient)));
+      const allowedTaxonomyIds = taxonomyItems.map(item => item.ID);
+      const allowedMethodIds = methodItems.map(item => item.ID);
+      const existingTaxIds = cleanAiIds(existingTaxonomyIds, allowedTaxonomyIds);
+      const existingMethIds = cleanAiIds(existingMethodIds, allowedMethodIds);
+      const existingTaxonomy = taxonomyItems.filter(item => existingTaxIds.includes(String(item.ID)));
+      const existingMethods = methodItems.filter(item => existingMethIds.includes(String(item.ID)));
+
+      const metadataPrompt = `
+You help fill metadata and find candidate taxonomy and method links for one Electric Vehicle Routing Problem research paper.
+
+Strict rules:
+- Use the attached PDF as the only evidence source.
+- First extract the exact title printed in the attached PDF itself. Do not copy, reuse, infer, or guess the title from the user-provided title.
+- If a user title is provided, compare the extracted PDF title with the user title. Ignore case and extra whitespace only; do not accept translated, shortened, expanded, or meaning-equivalent titles.
+- If a user title is provided and the extracted PDF title does not match exactly, return found=false, titleMatchesSelectedPaper=false, candidateTaxonomyIds=[], and candidateMethodIds=[].
+- If no user title is provided, return the extracted PDF title as Nosaukums.
+- Extract authors and publication year from the PDF.
+- Return candidateTaxonomyIds and candidateMethodIds containing leaf IDs that could plausibly match the paper.
+- Existing links are provided separately. Include them in the matching candidate array even if evidence appears weak, because the next stage must verify whether existing links are correct or incorrect.
+- Choose only IDs from the provided leaf lists.
+- Return valid JSON only, without markdown or extra text.
+
+User input:
+Title: ${title || "(not provided)"}
+URL: ${url || "(not provided)"}
+PDF filename: ${pdfName || "(not provided)"}
+
+Existing selected taxonomy leaf elements:
+${JSON.stringify(existingTaxonomy)}
+
+Existing selected method leaf elements:
+${JSON.stringify(existingMethods)}
+
+Available taxonomy leaf elements:
+${JSON.stringify(taxonomyItems)}
+
+Available method leaf elements:
+${JSON.stringify(methodItems)}
+
+JSON shape:
+{
+  "found": true,
+  "pdfTitle": "exact title extracted from the PDF or null",
+  "titleMatchesSelectedPaper": true,
+  "Nosaukums": "exact original paper title or null",
+  "URL": "paper URL or null",
+  "Gads": 2024,
+  "Autori": ["Author Name"],
+  "candidateTaxonomyIds": ["taxonomy ID from the provided list"],
+  "candidateMethodIds": ["method ID from the provided list"]
+}
+`;
+      debugPrompts.metadataPrompt = metadataPrompt;
+
+      console.log("\n--- AI paper metadata + link candidate prompt start ---");
+      console.log(metadataPrompt);
+      console.log("--- AI paper metadata + link candidate prompt end ---\n");
+
+      const metadataResult = await generateAiContent([
+        { text: metadataPrompt },
+        {
+          inline_data: {
+            mime_type: "application/pdf",
+            data: pdfBase64
+          }
+        }
+      ]);
+      const metadata = parseAiJson(metadataResult.text);
+      const returnedTitle = firstText(metadata.Nosaukums, metadata.pdfTitle);
+      const titleCheck = title ? getPdfTitleCheck(metadata, title) : {
+        pdfTitle: firstText(metadata.pdfTitle, metadata.Nosaukums),
+        titleMatchesSelectedPaper: Boolean(returnedTitle)
+      };
+      const found = Boolean(metadata.found) && Boolean(returnedTitle) && (!title || titleCheck.titleMatchesSelectedPaper);
+
+      if (!found) {
+        return res.json({
+          found: false,
+          pdfTitle: titleCheck.pdfTitle,
+          titleMatchesSelectedPaper: false,
+          Nosaukums: title || returnedTitle || "",
+          URL: url || null,
+          Gads: null,
+          Autori: [],
+          taxonomyIds: [],
+          methodIds: [],
+          taxonomyEvaluations: [],
+          methodEvaluations: [],
+          linkEvaluations: [],
+          notes: title
+            ? `PDF title does not match selected paper title. PDF title: "${titleCheck.pdfTitle || "not found"}".`
+            : "PDF nav nolasāms kā zinātnisks raksts.",
+          debugPrompts,
+          model: metadataResult.model,
+          provider: metadataResult.provider
+        });
+      }
+
+      const candidateTaxIds = cleanAiIds(extractAiIds(firstArray(
+        metadata.candidateTaxonomyIds,
+        metadata.taxonomyIds
+      )), allowedTaxonomyIds);
+      const candidateMethIds = cleanAiIds(extractAiIds(firstArray(
+        metadata.candidateMethodIds,
+        metadata.methodIds
+      )), allowedMethodIds);
+      const mergedTaxIds = cleanAiIds([...candidateTaxIds, ...existingTaxIds], allowedTaxonomyIds);
+      const mergedMethIds = cleanAiIds([...candidateMethIds, ...existingMethIds], allowedMethodIds);
+      const existingTaxSet = new Set(existingTaxIds.map(String));
+      const existingMethSet = new Set(existingMethIds.map(String));
+      const candidateTaxItems = taxonomyItems.filter(item => mergedTaxIds.includes(String(item.ID)));
+      const candidateMethItems = methodItems.filter(item => mergedMethIds.includes(String(item.ID)));
+      const candidateLinksForPrompt = [
+        ...candidateTaxItems.map(item => ({ linkType: "taxonomy", ...item, isExistingLink: existingTaxSet.has(String(item.ID)) })),
+        ...candidateMethItems.map(item => ({ linkType: "method", ...item, isExistingLink: existingMethSet.has(String(item.ID)) }))
+      ];
+
+      let linkEvaluations = [];
+      let detailModel = metadataResult.model;
+      let detailProvider = metadataResult.provider;
+
+      if (candidateLinksForPrompt.length > 0) {
+        const detailPrompt = `
+You evaluate candidate taxonomy and method links for one Electric Vehicle Routing Problem research paper.
+
+Strict rules:
+- Use the attached PDF as the only evidence source.
+- Evaluate every candidate in the provided list; do not omit any candidate.
+- Decide matches=true only when the paper text clearly supports that taxonomy or method element.
+- Decide matches=false when the evidence is absent, weak, only indirectly related, or contradictory.
+- Some candidates have isExistingLink=true. For each existing link, explicitly explain whether the existing link is correct or why it does not match the paper.
+- Return linkConfidence as a number from 0.0 to 1.0 estimating confidence in the link decision.
+- Always return a non-empty English explanation and evidence string for each candidate.
+- Choose only linkType and elementId pairs from the provided candidate list.
+- Return valid JSON only, without markdown or extra text.
+
+Paper metadata extracted from PDF:
+${JSON.stringify({
+  Nosaukums: title || returnedTitle,
+  pdfTitle: titleCheck.pdfTitle || returnedTitle,
+  Autori: Array.isArray(metadata.Autori) ? metadata.Autori : [],
+  Gads: metadata.Gads || null,
+  URL: metadata.URL || url || null
+})}
+
+Candidate leaf links:
+${JSON.stringify(candidateLinksForPrompt)}
+
+JSON shape:
+{
+  "evaluations": [
+    {
+      "linkType": "taxonomy or method",
+      "elementId": "ID from the candidate list",
+      "matches": true,
+      "linkConfidence": 0.0,
+      "explanation": "short English explanation why this link matches or does not match",
+      "evidence": "short English summary of the strongest evidence or missing evidence"
+    }
+  ]
+}
+`;
+        debugPrompts.detailPrompt = detailPrompt;
+
+        console.log("\n--- AI paper link detail prompt start ---");
+        console.log(detailPrompt);
+        console.log("--- AI paper link detail prompt end ---\n");
+
+        const detailResult = await generateAiContent([
+          { text: detailPrompt },
+          {
+            inline_data: {
+              mime_type: "application/pdf",
+              data: pdfBase64
+            }
+          }
+        ]);
+        detailModel = detailResult.model;
+        detailProvider = detailResult.provider;
+        const detailJson = parseAiJson(detailResult.text);
+        const allowedKeys = new Set([
+          ...mergedTaxIds.map(id => `taxonomy:${String(id)}`),
+          ...mergedMethIds.map(id => `method:${String(id)}`)
+        ]);
+        const returnedEvaluations = firstArray(detailJson.evaluations, detailJson.results)
+          .map(item => normalizeLinkEvaluation(item))
+          .filter(item => allowedKeys.has(`${item.linkType}:${String(item.elementId)}`));
+        const returnedKeys = new Set(returnedEvaluations.map(item => `${item.linkType}:${String(item.elementId)}`));
+        const missingEvaluations = candidateLinksForPrompt
+          .filter(item => !returnedKeys.has(`${item.linkType}:${String(item.ID)}`))
+          .map(item => normalizeLinkEvaluation({
+            linkType: item.linkType,
+            elementId: item.ID,
+            matches: false,
+            linkConfidence: null,
+            explanation: "The model did not return an evaluation for this candidate.",
+            evidence: "No evidence was returned for this candidate."
+          }));
+        linkEvaluations = [...returnedEvaluations, ...missingEvaluations].map(item => {
+          const sourceItems = item.linkType === "method" ? candidateMethItems : candidateTaxItems;
+          const source = sourceItems.find(candidate => String(candidate.ID) === String(item.elementId)) || null;
+          return {
+            ...item,
+            isExistingLink: item.linkType === "method" ? existingMethSet.has(String(item.elementId)) : existingTaxSet.has(String(item.elementId)),
+            taxonomy: item.linkType === "taxonomy" ? source : null,
+            method: item.linkType === "method" ? source : null
+          };
+        });
+      }
+
+      const taxonomyEvaluations = linkEvaluations.filter(item => item.linkType === "taxonomy");
+      const methodEvaluations = linkEvaluations.filter(item => item.linkType === "method");
+      const taxonomyIds = taxonomyEvaluations.filter(item => item.matches).map(item => item.elementId);
+      const methodIds = methodEvaluations.filter(item => item.matches).map(item => item.elementId);
+
+      res.json({
+        found: true,
+        pdfTitle: titleCheck.pdfTitle || returnedTitle,
+        titleMatchesSelectedPaper: true,
+        Nosaukums: title || returnedTitle,
+        URL: url || null,
+        Gads: Number.isFinite(Number(metadata.Gads)) ? Number(metadata.Gads) : null,
+        Autori: Array.isArray(metadata.Autori) ? metadata.Autori.map(String).filter(Boolean) : [],
+        taxonomyIds,
+        methodIds,
+        taxonomyEvaluations,
+        methodEvaluations,
+        linkEvaluations,
+        debugPrompts,
+        model: detailModel,
+        provider: detailProvider
+      });
+    } catch (err) {
+      res.status(400).json({ error: err.message, debugPrompts });
+    }
+  });
+
+  app.post('/api/papers/link-evaluate-draft', async (req, res) => {
+    let debugPrompt = "";
+    try {
+      const title = String(req.body?.title || "").trim();
+      const linkType = String(req.body?.linkType || "taxonomy").toLowerCase() === "method" ? "method" : "taxonomy";
+      const elementId = String(req.body?.elementId || req.body?.taxonomyId || req.body?.methodId || "").trim();
+      const pdfBase64 = normalizePdfBase64(req.body?.pdfBase64);
+      const pdfName = String(req.body?.pdfName || "").trim();
+      const isExistingLink = Boolean(req.body?.isExistingLink);
+
+      if (!title) return res.status(400).json({ error: "Ievadi raksta nosaukumu." });
+      if (!elementId) return res.status(400).json({ error: "Izvēlies vienu saites elementu." });
+      if (!pdfBase64) return res.status(400).json({ error: "Pievieno raksta PDF failu." });
+      if (pdfBase64ByteLength(pdfBase64) > 20 * 1024 * 1024) {
+        return res.status(400).json({ error: "PDF fails ir par lielu. Maksimālais izmērs ir 20 MB." });
+      }
+
+      const collection = linkType === "method" ? col.methods : col.taxonomy;
+      const [elementDoc, elementDocs] = await Promise.all([
+        collection.findOne(idQuery(elementId)),
+        collection.find({}).toArray()
+      ]);
+      const element = toElementClient(elementDoc);
+      if (!element) return res.status(404).json({ error: linkType === "method" ? "Method elements netika atrasts." : "Taxonomy elements netika atrasts." });
+
+      const allItems = elementDocs.map(toElementClient);
+      const hasChildren = allItems.some(item => String(item.ParentID || "") === String(element.ID));
+      if (hasChildren) {
+        return res.status(400).json({ error: "Izvēlies bērna elementu. Vecāku elementus LLM salīdzināšanai neizmanto." });
+      }
+
+      const prompt = `
+You evaluate whether one taxonomy or method element is supported by one scientific paper PDF.
+
+Strict rules:
+- Use the attached PDF as the only evidence source for the decision.
+- First extract the exact title printed in the attached PDF itself. Do not copy, reuse, infer, or guess the title from the user-provided title.
+- Compare the extracted PDF title with the selected paper title. Ignore case and extra whitespace only; do not accept translated, shortened, expanded, or meaning-equivalent titles.
+- If the PDF is not readable, is not a scientific paper, or does not match the selected paper title exactly, return titleMatchesSelectedPaper=false and matches=false.
+- The selected link is currently marked in the form: ${isExistingLink ? "true" : "false"}.
+- If the link is currently marked, explicitly explain whether the selected link is correct or why it does not match the paper.
+- Decide matches=true only when the paper text clearly supports that the selected element applies to the paper.
+- Decide matches=false when the evidence is absent, weak, only indirectly related, or contradictory.
+- Return linkConfidence as a number from 0.0 to 1.0 estimating confidence in the link decision.
+- Always return a non-empty English explanation and evidence string.
+- Return valid JSON only, without markdown or extra text.
+
+Selected paper title:
+${title}
+
+PDF filename:
+${pdfName || "(not provided)"}
+
+Selected link:
+${JSON.stringify({
+  linkType,
+  ID: element.ID,
+  Kods: element.Kods || "",
+  Nosaukums: element.Nosaukums || "",
+  Apraksts: element.Apraksts || ""
+})}
+
+JSON shape:
+{
+  "pdfTitle": "exact title extracted from the PDF or null",
+  "titleMatchesSelectedPaper": true,
+  "linkType": "${linkType}",
+  "elementId": "selected element ID",
+  "matches": true,
+  "linkConfidence": 0.0,
+  "explanation": "short English explanation why this link matches or does not match",
+  "evidence": "short English summary of the strongest evidence or missing evidence"
+}
+`;
+      debugPrompt = prompt;
+
+      console.log("\n--- AI draft link evaluation prompt start ---");
+      console.log(prompt);
+      console.log("--- AI draft link evaluation prompt end ---\n");
+
+      const aiResult = await generateAiContent([
+        { text: prompt },
+        {
+          inline_data: {
+            mime_type: "application/pdf",
+            data: pdfBase64
+          }
+        }
+      ]);
+      const evaluation = parseAiJson(aiResult.text);
+      const titleCheck = getPdfTitleCheck(evaluation, title);
+      const normalizedEvaluation = normalizeLinkEvaluation({
+        ...evaluation,
+        linkType,
+        elementId: element.ID
+      }, linkType, element.ID);
+      const finalEvaluation = titleCheck.titleMatchesSelectedPaper ? normalizedEvaluation : normalizeLinkEvaluation({
+        linkType,
+        elementId: element.ID,
+        matches: false,
+        linkConfidence: 0,
+        explanation: "The attached PDF title does not exactly match the selected paper title, so the link was not evaluated as a match.",
+        evidence: titleCheck.pdfTitle
+          ? `PDF title: "${titleCheck.pdfTitle}". Selected title: "${title}".`
+          : "The model did not return a readable PDF title."
+      }, linkType, element.ID);
+
+      res.json({
+        pdfTitle: titleCheck.pdfTitle,
+        titleMatchesSelectedPaper: titleCheck.titleMatchesSelectedPaper,
+        linkType,
+        elementId: element.ID,
+        taxonomyId: linkType === "taxonomy" ? element.ID : undefined,
+        methodId: linkType === "method" ? element.ID : undefined,
+        taxonomy: linkType === "taxonomy" ? element : null,
+        method: linkType === "method" ? element : null,
+        isExistingLink,
+        matches: finalEvaluation.matches,
+        linkConfidence: finalEvaluation.linkConfidence,
+        confidence: finalEvaluation.linkConfidence,
+        explanation: finalEvaluation.explanation,
+        evidence: finalEvaluation.evidence,
+        debugPrompt,
+        model: aiResult.model,
+        provider: aiResult.provider
+      });
+    } catch (err) {
+      res.status(400).json({ error: err.message, debugPrompt });
+    }
+  });
+
+  app.post('/api/papers/taxonomy-evaluate-draft', async (req, res) => {
+    let debugPrompt = "";
+    try {
+      const title = String(req.body?.title || "").trim();
+      const taxonomyId = String(req.body?.taxonomyId || "").trim();
+      const pdfBase64 = normalizePdfBase64(req.body?.pdfBase64);
+      const pdfName = String(req.body?.pdfName || "").trim();
+      const isExistingLink = Boolean(req.body?.isExistingLink);
+
+      if (!title) return res.status(400).json({ error: "Ievadi raksta nosaukumu." });
+      if (!taxonomyId) return res.status(400).json({ error: "Izvēlies vienu taxonomy elementu." });
+      if (!pdfBase64) return res.status(400).json({ error: "Pievieno raksta PDF failu." });
+      if (pdfBase64ByteLength(pdfBase64) > 20 * 1024 * 1024) {
+        return res.status(400).json({ error: "PDF fails ir par lielu. Maksimālais izmērs ir 20 MB." });
+      }
+
+      const [taxonomyDoc, taxonomyDocs] = await Promise.all([
+        col.taxonomy.findOne(idQuery(taxonomyId)),
+        col.taxonomy.find({}).toArray()
+      ]);
+      const taxonomy = toElementClient(taxonomyDoc);
+      if (!taxonomy) return res.status(404).json({ error: "Taxonomy elements netika atrasts." });
+
+      const allTaxonomyItems = taxonomyDocs.map(toElementClient);
+      const hasChildren = allTaxonomyItems.some(item => String(item.ParentID || "") === String(taxonomy.ID));
+      if (hasChildren) {
+        return res.status(400).json({ error: "Izvēlies bērna taxonomy elementu. Vecāku elementus LLM salīdzināšanai neizmanto." });
+      }
+
+      const prompt = `
+You evaluate whether one taxonomy element is supported by one scientific paper PDF.
+
+Strict rules:
+- Use the attached PDF as the only evidence source for the decision.
+- First extract the exact title printed in the attached PDF itself. Do not copy, reuse, infer, or guess the title from the user-provided title.
+- Compare the extracted PDF title with the selected paper title. Ignore case and extra whitespace only; do not accept translated, shortened, expanded, or meaning-equivalent titles.
+- If the PDF is not readable, is not a scientific paper, or does not match the selected paper title exactly, return titleMatchesSelectedPaper=false and matches=false.
+- The selected paper-taxonomy link is currently marked in the form: ${isExistingLink ? "true" : "false"}.
+- If the link is currently marked, explicitly explain whether the selected link is correct or why it does not match the paper.
+- Decide matches=true only when the paper text clearly supports that the selected taxonomy element applies to the paper.
+- Decide matches=false when the evidence is absent, weak, only indirectly related, or contradictory.
+- Return linkConfidence as a number from 0.0 to 1.0 estimating confidence in the paper-taxonomy link decision.
+- Always return a non-empty English explanation and evidence string.
+- Return valid JSON only, without markdown or extra text.
+
+Selected paper title:
+${title}
+
+PDF filename:
+${pdfName || "(not provided)"}
+
+Selected taxonomy element:
+${JSON.stringify({
+  ID: taxonomy.ID,
+  Kods: taxonomy.Kods || "",
+  Nosaukums: taxonomy.Nosaukums || "",
+  Apraksts: taxonomy.Apraksts || ""
+})}
+
+JSON shape:
+{
+  "pdfTitle": "exact title extracted from the PDF or null",
+  "titleMatchesSelectedPaper": true,
+  "taxonomyId": "selected taxonomy ID",
+  "matches": true,
+  "linkConfidence": 0.0,
+  "explanation": "short English explanation why this paper-taxonomy link matches or does not match",
+  "evidence": "short English summary of the strongest evidence or missing evidence"
+}
+`;
+      debugPrompt = prompt;
+
+      console.log("\n--- AI draft taxonomy evaluation prompt start ---");
+      console.log(prompt);
+      console.log("--- AI draft taxonomy evaluation prompt end ---\n");
+
+      const aiResult = await generateAiContent([
+        { text: prompt },
+        {
+          inline_data: {
+            mime_type: "application/pdf",
+            data: pdfBase64
+          }
+        }
+      ]);
+      const evaluation = parseAiJson(aiResult.text);
+      const titleCheck = getPdfTitleCheck(evaluation, title);
+      const normalizedEvaluation = normalizeTaxonomyEvaluation({
+        ...evaluation,
+        taxonomyId: taxonomy.ID
+      });
+      const finalEvaluation = titleCheck.titleMatchesSelectedPaper ? normalizedEvaluation : {
+        taxonomyId: taxonomy.ID,
+        matches: false,
+        linkConfidence: 0,
+        confidence: 0,
+        explanation: "The attached PDF title does not exactly match the selected paper title, so the taxonomy link was not evaluated as a match.",
+        evidence: titleCheck.pdfTitle
+          ? `PDF title: "${titleCheck.pdfTitle}". Selected title: "${title}".`
+          : "The model did not return a readable PDF title."
+      };
+
+      res.json({
+        pdfTitle: titleCheck.pdfTitle,
+        titleMatchesSelectedPaper: titleCheck.titleMatchesSelectedPaper,
+        taxonomy,
+        taxonomyId: taxonomy.ID,
+        isExistingLink,
+        matches: finalEvaluation.matches,
+        linkConfidence: finalEvaluation.linkConfidence,
+        confidence: finalEvaluation.linkConfidence,
+        explanation: finalEvaluation.explanation,
+        evidence: finalEvaluation.evidence,
         debugPrompt,
         model: aiResult.model,
         provider: aiResult.provider

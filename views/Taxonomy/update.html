@@ -20,7 +20,7 @@
 
   <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
-      <h1 class="h4 mb-0" id="pageTitle">Update Taxonomy Item</h1>
+      <h1 class="h4 mb-0" id="pageTitle">Atjaunot taksonomijas elementu</h1>
       <p class="text-muted mb-0">Atjauno esošu taxonomy elementu un tā saites.</p>
     </div>
     <div class="d-flex gap-2">
@@ -64,9 +64,8 @@
         <div class="col-lg-6 col-md-6 link-side-col">
           <div class="card h-100">
             <div class="card-header d-flex align-items-center justify-content-between py-2">
-              <span class="fw-semibold">Requirements</span>
+              <span class="fw-semibold">Prasības</span>
               <div class="d-flex gap-1">
-                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectAll('requirements')">Visi</button>
                 <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('requirements')">Notīrīt</button>
               </div>
             </div>
@@ -77,9 +76,8 @@
         <div class="col-lg-6 col-md-6 link-side-col">
           <div class="card h-100">
             <div class="card-header d-flex align-items-center justify-content-between py-2">
-              <span class="fw-semibold">Papers</span>
+              <span class="fw-semibold">Raksti</span>
               <div class="d-flex gap-1">
-                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectAll('papers')">Visi</button>
                 <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('papers')">Notīrīt</button>
               </div>
             </div>
@@ -103,7 +101,6 @@
       document.getElementById('fieldKods').value      = item.Kods      || '';
       document.getElementById('fieldNosaukums').value = item.Nosaukums || '';
       document.getElementById('fieldApraksts').value  = item.Apraksts  || '';
-      document.getElementById('pageTitle').textContent = `Update: ${item.Kods || ''} — ${item.Nosaukums || ''}`;
 
       // Parent dropdown — izslēdz pašu elementu
       const select = document.getElementById('parentSelect');

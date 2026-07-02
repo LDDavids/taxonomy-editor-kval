@@ -79,6 +79,19 @@ body:not(.home-page) .row.g-3 > [class*="col-"]:has(> .form-label) > .form-selec
   width: 100%;
 }
 
+body:not(.home-page) #mainForm .form-control,
+body:not(.home-page) #mainForm .form-select {
+  background-color: var(--color-bg-muted);
+  border-color: var(--color-border-muted);
+}
+
+body:not(.home-page) #mainForm .form-control:focus,
+body:not(.home-page) #mainForm .form-select:focus {
+  background-color: var(--color-bg);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 0.16rem var(--color-primary-soft);
+}
+
 body:not(.home-page) .row.g-3 > [class*="col-"]:has(> .form-label) > input[type="number"].form-control,
 body:not(.home-page) .row.g-3 > [class*="col-"]:has(> .form-label) > #fieldGads {
   flex: 0 0 6.5rem;
@@ -228,7 +241,8 @@ body:not(.home-page) .row.g-3 > [class*="col-"]:has(> .form-label) > #fieldGroup
 }
 
 .trace-mode-arrow {
-  color: var(--color-empty);
+  color: var(--color-text);
+  font-size: 0.85rem;
 }
 
 /* === Papers sort controls === */
@@ -452,6 +466,52 @@ body:not(.home-page) .row.g-3 > [class*="col-"]:has(> .form-label) > #fieldGroup
 .method-item.ai-link-removed {
   background-color: var(--color-danger) !important;
   color: var(--color-bg);
+}
+
+.taxonomy-item.ai-single-link-selected,
+.method-item.ai-single-link-selected {
+  outline: 3px solid var(--color-primary);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 9999px rgba(13, 110, 253, 0.12);
+}
+
+.taxonomy-item.ai-single-link-selected::after,
+.method-item.ai-single-link-selected::after {
+  content: "TEST";
+  flex: 0 0 auto;
+  margin-left: auto;
+  min-width: 2.35rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: right;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+  color: var(--color-primary);
+}
+
+.taxonomy-item.ai-single-link-selected > span,
+.method-item.ai-single-link-selected > span {
+  min-width: 0;
+}
+
+.ai-link-mode-panel {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-bg-muted);
+}
+
+.ai-link-mode-description {
+  flex: 1 1 16rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--color-text);
 }
 
 /* === Checked item overrides keep gap colors readable === */
@@ -776,6 +836,38 @@ body.llm-test-page #batchResults td {
   vertical-align: top;
 }
 
+.ai-taxonomy-results table {
+  table-layout: fixed;
+}
+
+.ai-taxonomy-results th,
+.ai-taxonomy-results td {
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+
+.ai-link-result-details {
+  border: 1px solid var(--color-border-soft);
+  border-radius: 6px;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+.ai-link-result-details > summary {
+  background: var(--color-bg-muted);
+  color: var(--color-text-strong);
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.5rem 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+
+.ai-link-result-details .ai-taxonomy-results {
+  border-top: 1px solid var(--color-border-soft);
+}
+
 @media (min-width: 1200px) and (min-height: 680px) {
   body:not(.home-page):not([data-entity]):has(.link-side) {
     height: 100vh;
@@ -927,12 +1019,51 @@ body.llm-test-page .llm-test-result-slot {
     overflow: hidden !important;
   }
 
-  body.llm-test-page #taxonomyEvalForm .panel-scroll {
+body.llm-test-page #taxonomyEvalForm .panel-scroll {
     flex: 1 1 auto !important;
     min-height: 0 !important;
     max-height: none !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
+  }
+}
+
+body.paper-form-page {
+  height: auto !important;
+  min-height: 100vh !important;
+  overflow-y: auto !important;
+}
+
+body.paper-form-page > #mainForm,
+body.paper-form-page > #mainForm > .col-12:first-child,
+body.paper-form-page > #mainForm > .col-12:first-child > .row {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+body.paper-form-page .link-side {
+  min-height: 0;
+}
+
+@media (min-width: 1200px) and (min-height: 680px) {
+  body.paper-form-page {
+    display: block !important;
+    height: auto !important;
+    min-height: 100vh !important;
+    overflow-y: auto !important;
+  }
+
+  body.paper-form-page > #mainForm {
+    display: flex;
+    align-items: flex-start !important;
+    overflow: visible !important;
+  }
+
+  body.paper-form-page .link-side {
+    height: calc(100vh - 7rem) !important;
+    max-height: calc(100vh - 7rem) !important;
+    overflow: hidden !important;
   }
 }
 
