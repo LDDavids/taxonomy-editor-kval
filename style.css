@@ -45,6 +45,82 @@ body.home-page {
   flex-direction: column;
 }
 
+.home-header {
+  --trace-node-block-size: 1.125rem;
+  --trace-node-gap: 0.25rem;
+  --trace-diagram-padding-block: 0.75rem;
+  --trace-diagram-clearance: 0.25rem;
+  --trace-diagram-block-size: calc(
+    var(--trace-node-block-size) +
+    var(--trace-node-block-size) +
+    var(--trace-node-block-size) +
+    var(--trace-node-gap) +
+    var(--trace-node-gap) +
+    var(--trace-diagram-padding-block) +
+    var(--trace-diagram-clearance)
+  );
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-rows: auto auto;
+  gap: 4px;
+  padding: 8px 8px 4px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  background: var(--color-bg);
+}
+
+.home-header-main,
+.home-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.home-header-main {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  min-height: var(--trace-diagram-block-size);
+}
+
+.home-toolbar {
+  justify-content: flex-end;
+}
+
+.home-title {
+  flex: 0 0 auto;
+  min-width: 190px;
+}
+
+.home-title h1 {
+  line-height: 1.1;
+}
+
+.home-actions,
+.home-mode-controls,
+.home-status-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.home-actions,
+.home-status-controls {
+  flex: 0 0 auto;
+  justify-content: flex-end;
+}
+
+.home-mode-controls {
+  flex: 0 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.home-status-controls {
+  margin-left: auto;
+  min-width: 190px;
+}
+
 body.home-page > .d-flex {
   flex: 0 0 auto;
 }
@@ -176,73 +252,153 @@ body:not(.home-page) .row.g-3 > [class*="col-"]:has(> .form-label) > #fieldGroup
 
 /* === Trace mode summary === */
 .trace-mode-summary-slot {
-  min-height: 34px;
-  padding: 0 8px 6px;
+  flex: 1 1 auto;
+  height: var(--trace-diagram-block-size);
+  min-width: min(100%, 320px);
+  min-height: var(--trace-diagram-block-size);
+  padding: 0;
   display: flex;
   align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 
 .trace-mode-summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  display: block;
   max-width: 100%;
-  padding: 2px 8px;
+  padding: 0;
   font-size: 0.72rem;
   line-height: 1.25;
 }
 
-.trace-mode-badge {
-  flex: 0 0 auto;
-  font-weight: 700;
-  color: var(--color-text-strong);
+.trace-example-diagram {
+  display: grid;
+  grid-template-columns: max-content 46px max-content 46px max-content 46px max-content;
+  gap: 6px;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  max-height: var(--trace-diagram-block-size);
+  padding: 4px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-bg-muted);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
 }
 
-.trace-mode-details {
+.trace-example-column {
   display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--trace-node-gap);
+  min-height: calc(
+    var(--trace-node-block-size) +
+    var(--trace-node-block-size) +
+    var(--trace-node-block-size) +
+    var(--trace-node-gap) +
+    var(--trace-node-gap)
+  );
+}
+
+.trace-example-node {
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  min-width: 0;
-  color: var(--color-text-black);
-  overflow-x: auto;
-  scrollbar-width: thin;
+  justify-content: center;
+  min-height: var(--trace-node-block-size);
+  padding: 2px 6px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 4px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 0.68rem;
+  font-weight: 600;
   white-space: nowrap;
 }
 
-.trace-mode-node {
-  font-weight: 600;
-  color: var(--color-text-black);
-}
-
-.trace-mode-node.source {
-  color: var(--color-primary);
+.trace-example-node.source {
+  background-color: var(--color-primary-active);
+  border-color: var(--color-primary-active);
+  color: white;
   font-weight: 700;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 2px;
 }
 
-.trace-mode-link {
-  padding: 0 2px;
-  border-bottom: 2px solid transparent;
-  font-weight: 700;
-  line-height: 1.25;
+.trace-example-node.common {
+  border-color: var(--color-success);
+  box-shadow: inset 0 0 0 1px var(--color-success);
 }
 
-.trace-mode-link.and {
-  text-decoration: underline;
-  text-decoration-color: var(--color-danger);
+.trace-example-node.more,
+.trace-example-node.empty {
+  color: var(--color-text-muted);
+  background: var(--color-bg);
+}
+
+.trace-example-lines {
+  position: relative;
+  height: var(--trace-line-height, 46px);
+  width: 46px;
+}
+
+.trace-example-lines svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.trace-example-lines path {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.trace-example-lines.and path {
+  stroke: var(--color-danger);
+}
+
+.trace-example-lines.or path {
+  stroke: var(--color-success-text);
+}
+
+.trace-example-lines path.common {
+  stroke: var(--color-success);
+}
+
+.trace-example-lines marker path {
+  fill: var(--color-success-text);
+  stroke: none;
+  marker-end: none;
+}
+
+.trace-example-lines.and marker path {
+  fill: var(--color-danger);
+}
+
+.trace-example-lines.and .trace-example-mode {
   color: var(--color-danger);
 }
 
-.trace-mode-link.or {
-  text-decoration: underline;
-  text-decoration-color: var(--color-success);
+.trace-example-lines.or .trace-example-mode {
   color: var(--color-success-text);
 }
 
-.trace-mode-arrow {
-  color: var(--color-text);
-  font-size: 0.85rem;
+.trace-example-mode {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  padding: 0 5px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-text-strong);
+  font-size: 0.62rem;
+  font-weight: 700;
 }
 
 /* === Papers sort controls === */

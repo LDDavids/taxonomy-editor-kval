@@ -20,6 +20,21 @@ $(function () {
     setPendingSourceAnchor(source, $(element).data("id"), elementRect.top - containerRect.top);
   }
 
+  function getDeleteItemLabel(type, id) {
+    const getters = {
+      taxonomy: getTaxonomyById,
+      method: getMethodById,
+      paper: getPaperById,
+      requirement: getRequirementById,
+      group: getGroupById
+    };
+    const item = getters[type]?.(id);
+    if (!item) return id;
+    if (type === "paper") return item.Nosaukums || item.Kods || id;
+    if (type === "requirement") return [item.Kods, item.Apraksts || item.Nosaukums].filter(Boolean).join(" ") || id;
+    return [item.Kods, item.Nosaukums].filter(Boolean).join(" ") || item.Nosaukums || id;
+  }
+
   // Filtra režīma maiņa (OR / AND)
   $("#filterMode input[name='mode']").on("change", function () {
     filterMode = $(this).val();
@@ -81,7 +96,7 @@ $(function () {
         requirement: "prasību",
         group:       "grupu (prasības netiek dzēstas)"
       };
-      if (!window.confirm(`Dzēst ${labels[type] || id} '${id}'?`)) return;
+      if (!window.confirm(`Dzēst ${labels[type] || id} '${getDeleteItemLabel(type, id)}'?`)) return;
  
       const actions = {
         method:      { fn: deleteMethod,       clear: selected.methods },

@@ -27,7 +27,7 @@ let displayMode = "highlight";
 // "enable" – ļauj rediģēt taxonomy struktūru un saites.
 let editMode = "disable"; 
 
-// Show only related režīmā notur tikko klikšķināto source elementu redzamu.
+// Show related režīmā notur tikko klikšķināto source elementu redzamu.
 let pendingSourceAnchor = {
   source: null,
   id: null,
