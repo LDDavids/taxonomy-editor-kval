@@ -6,6 +6,7 @@ const { getAiConfig, generateAiText, generateAiContent } = require('../aiService
 const {
   parseAiJson,
   compactAiItems,
+  compactAiTreeItems,
   leafOnlyItems,
   cleanAiIds,
   normalizeExactTitle,
@@ -86,6 +87,11 @@ function getPdfTitleCheck(aiJson, selectedTitle) {
   return { pdfTitle, titleMatchesSelectedPaper };
 }
 
+function getTaxonomyParentAnnotationRule() {
+  return `- Taxonomy parent elements are valid annotation targets. Use a parent taxonomy ID only when the paper supports the broader concept but the evidence is not specific enough to confidently choose one child element.
+- Prefer a leaf taxonomy ID when the paper clearly supports that specific concept. Do not return both a parent and its child for the same evidence unless the paper independently supports both levels.`;
+}
+
 function registerAiRoutes(app, col) {
   app.get('/api/ai/status', (req, res) => {
     const config = getAiConfig();
@@ -130,7 +136,7 @@ function registerAiRoutes(app, col) {
         col.taxonomy.find({}).sort({ SortOrder: 1, Kods: 1 }).toArray(),
         col.methods.find({}).sort({ SortOrder: 1, Kods: 1 }).toArray()
       ]);
-      const taxonomyItems = compactAiItems(leafOnlyItems(taxonomy.map(toElementClient)));
+      const taxonomyItems = compactAiTreeItems(taxonomy.map(toElementClient));
       const methodItems = compactAiItems(leafOnlyItems(methods.map(toElementClient)));
       const existingTaxonomy = taxonomyItems.filter(item => existingTaxonomyIds.includes(String(item.ID)));
       const existingMethods = methodItems.filter(item => existingMethodIds.includes(String(item.ID)));
@@ -146,8 +152,9 @@ Strict matching rules:
 - Never translate, rewrite, or localize the paper title. Preserve the original title exactly.
 - Extract authors and publication year from the PDF.
 - Assign taxonomyIds and methodIds only when the PDF content supports them.
+- ${getTaxonomyParentAnnotationRule()}
 - Existing selected links are provided as context. Keep them only if the PDF supports them; remove them from the returned arrays if the PDF does not support them.
-- Choose only IDs from the provided lists. The lists contain only selectable leaf elements; do not use parent IDs.
+- Choose only IDs from the provided lists. Taxonomy IDs may be parent or leaf elements; method IDs are leaf elements.
 - Return valid JSON only, without markdown or explanatory text.
 
 User input:
@@ -155,13 +162,13 @@ Title: ${title || "(not provided)"}
 URL: ${url || "(not provided)"}
 PDF filename: ${pdfName || "(not provided)"}
 
-Existing selected taxonomy leaf elements:
+Existing selected taxonomy elements:
 ${JSON.stringify(existingTaxonomy)}
 
 Existing selected method leaf elements:
 ${JSON.stringify(existingMethods)}
 
-Available taxonomy leaf elements:
+Available taxonomy elements:
 ${JSON.stringify(taxonomyItems)}
 
 Available method leaf elements:
@@ -259,7 +266,7 @@ JSON shape:
         col.taxonomy.find({}).sort({ SortOrder: 1, Kods: 1 }).toArray(),
         col.methods.find({}).sort({ SortOrder: 1, Kods: 1 }).toArray()
       ]);
-      const taxonomyItems = compactAiItems(leafOnlyItems(taxonomyDocs.map(toElementClient)));
+      const taxonomyItems = compactAiTreeItems(taxonomyDocs.map(toElementClient));
       const methodItems = compactAiItems(leafOnlyItems(methodDocs.map(toElementClient)));
       const allowedTaxonomyIds = taxonomyItems.map(item => item.ID);
       const allowedMethodIds = methodItems.map(item => item.ID);
@@ -278,9 +285,10 @@ Strict rules:
 - If a user title is provided and the extracted PDF title does not match exactly, return found=false, titleMatchesSelectedPaper=false, candidateTaxonomyIds=[], and candidateMethodIds=[].
 - If no user title is provided, return the extracted PDF title as Nosaukums.
 - Extract authors and publication year from the PDF.
-- Return candidateTaxonomyIds and candidateMethodIds containing leaf IDs that could plausibly match the paper.
+- Return candidateTaxonomyIds and candidateMethodIds containing IDs that could plausibly match the paper.
+- ${getTaxonomyParentAnnotationRule()}
 - Existing links are provided separately. Include them in the matching candidate array even if evidence appears weak, because the next stage must verify whether existing links are correct or incorrect.
-- Choose only IDs from the provided leaf lists.
+- Choose only IDs from the provided lists. Taxonomy IDs may be parent or leaf elements; method IDs are leaf elements.
 - Return valid JSON only, without markdown or extra text.
 
 User input:
@@ -288,13 +296,13 @@ Title: ${title || "(not provided)"}
 URL: ${url || "(not provided)"}
 PDF filename: ${pdfName || "(not provided)"}
 
-Existing selected taxonomy leaf elements:
+Existing selected taxonomy elements:
 ${JSON.stringify(existingTaxonomy)}
 
 Existing selected method leaf elements:
 ${JSON.stringify(existingMethods)}
 
-Available taxonomy leaf elements:
+Available taxonomy elements:
 ${JSON.stringify(taxonomyItems)}
 
 Available method leaf elements:
@@ -525,8 +533,8 @@ JSON shape:
 
       const allItems = elementDocs.map(toElementClient);
       const hasChildren = allItems.some(item => String(item.ParentID || "") === String(element.ID));
-      if (hasChildren) {
-        return res.status(400).json({ error: "Izvēlies bērna elementu. Vecāku elementus LLM salīdzināšanai neizmanto." });
+      if (hasChildren && linkType === "method") {
+        return res.status(400).json({ error: "Izvēlies bērna method elementu. Vecāku method elementus LLM salīdzināšanai neizmanto." });
       }
 
       const prompt = `
@@ -540,6 +548,7 @@ Strict rules:
 - The selected link is currently marked in the form: ${isExistingLink ? "true" : "false"}.
 - If the link is currently marked, explicitly explain whether the selected link is correct or why it does not match the paper.
 - Decide matches=true only when the paper text clearly supports that the selected element applies to the paper.
+- ${linkType === "taxonomy" ? getTaxonomyParentAnnotationRule() : "Method parent elements are not valid annotation targets; evaluate only the selected method element."}
 - Decide matches=false when the evidence is absent, weak, only indirectly related, or contradictory.
 - Return linkConfidence as a number from 0.0 to 1.0 estimating confidence in the link decision.
 - Always return a non-empty English explanation and evidence string.
@@ -654,9 +663,6 @@ JSON shape:
 
       const allTaxonomyItems = taxonomyDocs.map(toElementClient);
       const hasChildren = allTaxonomyItems.some(item => String(item.ParentID || "") === String(taxonomy.ID));
-      if (hasChildren) {
-        return res.status(400).json({ error: "Izvēlies bērna taxonomy elementu. Vecāku elementus LLM salīdzināšanai neizmanto." });
-      }
 
       const prompt = `
 You evaluate whether one taxonomy element is supported by one scientific paper PDF.
@@ -669,6 +675,7 @@ Strict rules:
 - The selected paper-taxonomy link is currently marked in the form: ${isExistingLink ? "true" : "false"}.
 - If the link is currently marked, explicitly explain whether the selected link is correct or why it does not match the paper.
 - Decide matches=true only when the paper text clearly supports that the selected taxonomy element applies to the paper.
+- ${getTaxonomyParentAnnotationRule()}
 - Decide matches=false when the evidence is absent, weak, only indirectly related, or contradictory.
 - Return linkConfidence as a number from 0.0 to 1.0 estimating confidence in the paper-taxonomy link decision.
 - Always return a non-empty English explanation and evidence string.
@@ -778,9 +785,6 @@ JSON shape:
       if (!taxonomy) return res.status(404).json({ error: "Taxonomy elements netika atrasts." });
       const allTaxonomyItems = (await col.taxonomy.find({}).toArray()).map(toElementClient);
       const hasChildren = allTaxonomyItems.some(item => String(item.ParentID || "") === String(taxonomy.ID));
-      if (hasChildren) {
-        return res.status(400).json({ error: "Izvēlies bērna taxonomy elementu. Vecāku elementus LLM salīdzināšanai neizmanto." });
-      }
       const existingLink = await col.paperTax.findOne({ PaperID: paper.ID, TaxID: taxonomy.ID });
 
       const prompt = `
@@ -793,6 +797,7 @@ Strict rules:
 - If the link already exists, explicitly explain whether the existing link is correct or why it does not match the paper.
 - If the PDF is not readable, is not a scientific paper, or does not match the selected paper title exactly, return titleMatchesSelectedPaper=false and matches=false.
 - Decide matches=true only when the paper text clearly supports that the selected taxonomy element applies to the paper.
+- ${getTaxonomyParentAnnotationRule()}
 - Decide matches=false when the evidence is absent, weak, only indirectly related, or contradictory.
 - Return linkConfidence as a number from 0.0 to 1.0 estimating confidence in the paper-taxonomy link decision.
 - Always return a non-empty explanation.
@@ -901,7 +906,7 @@ JSON shape:
       const paper = toClient(paperDoc);
       if (!paper) return res.status(404).json({ error: "Raksts netika atrasts." });
 
-      const taxonomyItems = compactAiItems(leafOnlyItems(taxonomyDocs.map(toElementClient)));
+      const taxonomyItems = compactAiTreeItems(taxonomyDocs.map(toElementClient));
       const allowedIds = taxonomyItems.map(item => item.ID);
       const existingPaperTaxLinks = await col.paperTax.find({ PaperID: paper.ID }, { projection: { _id: 0 } }).toArray();
       const existingTaxonomyIds = cleanAiIds(existingPaperTaxLinks.map(link => link.TaxID), allowedIds);
@@ -912,7 +917,7 @@ You are doing stage 1 of a two-stage paper-taxonomy check for a Electric Vehicle
 
 Goal:
 - Read the attached scientific paper PDF.
-- Compare it with all available taxonomy leaf elements.
+- Compare it with all available taxonomy elements.
 - Return only taxonomy IDs that could plausibly match the paper.
 - Existing paper-taxonomy links are provided separately. They must be included in candidateTaxonomyIds even if the PDF evidence appears weak, because stage 2 must verify whether existing links are correct or incorrect.
 
@@ -921,6 +926,7 @@ Strict rules:
 - First extract the exact title printed in the attached PDF itself. Do not copy, reuse, infer, or guess the title from the selected paper metadata. Compare the extracted PDF title with the selected paper title. Ignore case and extra whitespace only; do not accept translated, shortened, expanded, or meaning-equivalent titles.
 - If the PDF is not readable, is not a scientific paper, or does not match the selected paper title exactly, return titleMatchesSelectedPaper=false, paperMatchesPdf=false, and candidateTaxonomyIds=[].
 - Include a taxonomy ID when the paper text gives direct or plausible support for that taxonomy element.
+- ${getTaxonomyParentAnnotationRule()}
 - Include uncertain but plausible candidates; stage 2 will verify them.
 - Exclude clearly unrelated taxonomy elements.
 - Choose only IDs from the provided taxonomy list.
@@ -1048,7 +1054,7 @@ JSON shape:
       const paper = toClient(paperDoc);
       if (!paper) return res.status(404).json({ error: "Raksts netika atrasts." });
 
-      const taxonomyItems = compactAiItems(leafOnlyItems(taxonomyDocs.map(toElementClient)));
+      const taxonomyItems = compactAiTreeItems(taxonomyDocs.map(toElementClient));
       const allowedIds = taxonomyItems.map(item => item.ID);
       const existingPaperTaxLinks = await col.paperTax.find({ PaperID: paper.ID }, { projection: { _id: 0 } }).toArray();
       const existingTaxonomyIds = cleanAiIds(existingPaperTaxLinks.map(link => link.TaxID), allowedIds);
@@ -1088,6 +1094,7 @@ Strict rules:
 - If the PDF is not readable, is not a scientific paper, or does not match the selected paper title exactly, return titleMatchesSelectedPaper=false and mark every evaluation as matches=false.
 - Evaluate every candidate in the provided list; do not omit any candidate.
 - Decide matches=true only when the paper text clearly supports that taxonomy element.
+- ${getTaxonomyParentAnnotationRule()}
 - Decide matches=false when the evidence is absent, weak, only indirectly related, or contradictory.
 - Return linkConfidence as a number from 0.0 to 1.0 estimating confidence in the paper-taxonomy link decision.
 - Always return a non-empty English explanation and evidence string for each candidate.
@@ -1211,7 +1218,7 @@ JSON shape:
       const paper = toClient(paperDoc);
       if (!paper) return res.status(404).json({ error: "Raksts netika atrasts." });
 
-      const taxonomyItems = compactAiItems(leafOnlyItems(taxonomyDocs.map(toElementClient)));
+      const taxonomyItems = compactAiTreeItems(taxonomyDocs.map(toElementClient));
       const allowedIds = taxonomyItems.map(item => item.ID);
       const existingPaperTaxLinks = await col.paperTax.find({ PaperID: paper.ID }, { projection: { _id: 0 } }).toArray();
       const existingTaxonomyIds = cleanAiIds(existingPaperTaxLinks.map(link => link.TaxID), allowedIds);
@@ -1222,7 +1229,7 @@ You are doing stage 1 of a two-stage paper-taxonomy check for a Electric Vehicle
 
 Goal:
 - Read the attached scientific paper PDF.
-- Compare it with all available taxonomy leaf elements.
+- Compare it with all available taxonomy elements.
 - Return only taxonomy IDs that could plausibly match the paper.
 - Existing paper-taxonomy links are provided separately. They must be included in candidateTaxonomyIds even if the PDF evidence appears weak, because stage 2 must verify whether existing links are correct or incorrect.
 
@@ -1231,6 +1238,7 @@ Strict rules:
 - First check whether the PDF appears to be the selected paper. Compare the selected title with the PDF title; ignore case and extra whitespace only.
 - If the PDF is not readable, is not a scientific paper, or does not match the selected paper title, return paperMatchesPdf=false and candidateTaxonomyIds=[].
 - Include a taxonomy ID when the paper text gives direct or plausible support for that taxonomy element.
+- ${getTaxonomyParentAnnotationRule()}
 - Include uncertain but plausible candidates; stage 2 will verify them.
 - Exclude clearly unrelated taxonomy elements.
 - Choose only IDs from the provided taxonomy list.
@@ -1322,6 +1330,7 @@ Strict rules:
 - Use the attached PDF as the only evidence source.
 - Evaluate every candidate in the provided list; do not omit any candidate.
 - Decide matches=true only when the paper text clearly supports that taxonomy element.
+- ${getTaxonomyParentAnnotationRule()}
 - Decide matches=false when the evidence is absent, weak, only indirectly related, or contradictory.
 - Return linkConfidence as a number from 0.0 to 1.0 estimating confidence in the paper-taxonomy link decision.
 - Always return a non-empty English explanation and evidence string for each candidate.

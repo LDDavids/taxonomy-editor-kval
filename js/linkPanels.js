@@ -5,7 +5,7 @@
 
 // ── Checkbox elements ─────────────────────────────────────────────────────────
 // Pievienots jauns parametrs 'itemClass' (piemēram, 'taxonomy-item' vai 'method-item')
-function makeCheckbox(panelId, id, labelHtml, isChecked = false, level = 0, itemClass = '') {
+function makeCheckbox(panelId, id, labelHtml, isChecked = false, level = 0, itemClass = '', title = '') {
   const div = document.createElement('div');
   
   // Saliekam klases precīzi pēc style.css struktūras: [itemClass].t-level-[X]
@@ -14,11 +14,12 @@ function makeCheckbox(panelId, id, labelHtml, isChecked = false, level = 0, item
   div.className = `${baseClass} t-level-${level} ${isChecked ? 'checked' : ''}`;
   div.dataset.panel = panelId;
   div.style.cursor = 'pointer';
+  if (title) div.title = title;
   
   div.innerHTML = `
     <input type="checkbox" class="form-check-input link-check flex-shrink-0 me-2"
            id="chk-${panelId}-${id}" value="${id}" ${isChecked ? 'checked' : ''}>
-    <span class="w-100 d-block m-0" style="cursor:pointer; user-select:none;">
+    <span class="item-label w-100 d-block m-0" style="cursor:pointer; user-select:none;">
       ${labelHtml}
     </span>
   `;
@@ -52,17 +53,22 @@ function renderTree(panelId, parent, level, items, checkedIds, container, itemCl
       const isChecked = checkedIds.has(t.ID);
       const hasChildren = items.some(child => child.ParentID === t.ID);
       let gapStatus = "";
+      let title = "";
       if (itemClass === 'taxonomy-item') {
-        gapStatus = hasChildren ? "parent-node" : getTaxonomyGapStats(t.ID).status;
+        const gapInfo = hasChildren ? null : getTaxonomyGapInfo(t.ID);
+        gapStatus = getTaxonomyVisualStatus(t.ID, hasChildren);
+        if (gapInfo) gapStatus = `${gapStatus} ${gapInfo.className}`;
+        title = hasChildren ? "Vecāka elements" : (gapInfo ? gapInfo.title : "");
       } else if (itemClass === 'method-item') {
         gapStatus = hasChildren ? "parent-node" : getMethodGapStats(t.ID).status;
+        title = hasChildren ? "Vecāka elements" : getMethodGapInfo(t.ID).title;
       }
       
       // Izveido elementu, padodot attiecīgā paneļa CSS klases nosaukumu
       container.appendChild(makeCheckbox(
         panelId, t.ID,
-        `<span class="fw-bold text-secondary me-1 small">${t.Kods}</span> <span>${t.Nosaukums}</span>`,
-        isChecked, level, `${itemClass} ${gapStatus}`.trim()
+        `<strong>${t.Kods}</strong> ${t.Nosaukums}`,
+        isChecked, level, `${itemClass} ${gapStatus}`.trim(), title
       ));
       
       // Rekursīvi tūlīt ielādē bērnus dziļumā
@@ -92,11 +98,12 @@ function renderRequirementsList(containerId, checkedIds = new Set()) {
     container.appendChild(header);
     sortedItems(reqs).forEach(r => {
       const gapStatus = getRequirementGapStats(r.ID).status;
+      const gapInfo = getRequirementGapInfo(r.ID);
       // Šeit izmanto standarta requirement-item klasi, ja nepieciešams, vai atstāj tukšu
       container.appendChild(makeCheckbox(
         'requirements', r.ID,
         `<strong>${r.Kods}</strong> <span class="text-muted small">${r.Apraksts}</span>`,
-        checkedIds.has(r.ID), 0, `requirement-item ${gapStatus}`
+        checkedIds.has(r.ID), 0, `requirement-item ${gapStatus}`, gapInfo.title
       ));
     });
   });
@@ -110,10 +117,11 @@ function renderRequirementsList(containerId, checkedIds = new Set()) {
 
     sortedItems(noGroupReqs).forEach(r => {
       const gapStatus = getRequirementGapStats(r.ID).status;
+      const gapInfo = getRequirementGapInfo(r.ID);
       container.appendChild(makeCheckbox(
         'requirements', r.ID,
         `<strong>${r.Kods}</strong> <span class="text-muted small">${r.Apraksts}</span>`,
-        checkedIds.has(r.ID), 0, `requirement-item ${gapStatus}`
+        checkedIds.has(r.ID), 0, `requirement-item ${gapStatus}`, gapInfo.title
       ));
     });
   }
@@ -125,6 +133,7 @@ function renderPapersList(containerId, checkedIds = new Set()) {
   getAllPapers().forEach(p => {
     const autori = formatAuthors(p.Autori);
     const gapStatus = getPaperGapStats(p.ID).status;
+    const gapInfo = getPaperGapInfo(p.ID);
     const href = p.URL
       ? p.URL
       : `https://scholar.google.com/scholar?q=${encodeURIComponent(p.Nosaukums)}`;
@@ -135,7 +144,7 @@ function renderPapersList(containerId, checkedIds = new Set()) {
           <a href="${href}" target="_blank" rel="noopener"><strong>${p.Nosaukums}</strong></a>
           <small class="text-muted">(${p.Gads})</small>
       </span>`,
-      checkedIds.has(p.ID), 0, `paper-item ${gapStatus}`
+      checkedIds.has(p.ID), 0, `paper-item ${gapStatus}`, gapInfo.title
     ));
   });
 }

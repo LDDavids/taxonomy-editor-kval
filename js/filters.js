@@ -66,6 +66,25 @@ function getExpandedSelectedMethodIds() {
   return expandTreeIds(selected.methods, getAllMethods());
 }
 
+function expandTaxIdsForContext(taxIds) {
+  const taxonomy = getAllTaxonomy();
+  const expanded = new Set(taxIds || []);
+  [...expanded].forEach(id => {
+    getDescendantIds(id, taxonomy).forEach(childId => expanded.add(childId));
+    getAncestorIds(id, taxonomy).forEach(parentId => expanded.add(parentId));
+  });
+  return expanded;
+}
+
+function expandTaxIdsForChildContext(taxIds) {
+  const taxonomy = getAllTaxonomy();
+  const expanded = new Set(taxIds || []);
+  [...expanded].forEach(id => {
+    getDescendantIds(id, taxonomy).forEach(childId => expanded.add(childId));
+  });
+  return expanded;
+}
+
 // Filtrē rakstu ID pēc taxonomy ID kopas — izmanto PAPER_TAX
 function filterPaperIdsByTaxIds(taxIds, mode = filterMode) {
   if (!taxIds || taxIds.size === 0) return getAllPaperIds();

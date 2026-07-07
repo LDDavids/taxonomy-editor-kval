@@ -80,10 +80,10 @@ function restorePendingSourceAnchor() {
 }
 
 function renderTraceResult(result, source) {
-  renderPapers(result.papers, source === "papers");
-  renderTaxonomy(result.taxonomy, source === "taxonomy");
-  renderRequirements(result.requirements, source === "requirements");
-  renderMethods(result.methods, source === "methods");
+  renderPapers(result.papers, source === "papers", result.paperContext);
+  renderTaxonomy(result.taxonomy, source === "taxonomy", result.taxonomyContext);
+  renderRequirements(result.requirements, source === "requirements", result.requirementContext);
+  renderMethods(result.methods, source === "methods", result.methodContext);
   restorePendingSourceAnchor();
 }
 

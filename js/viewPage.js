@@ -34,13 +34,41 @@ function hasTreeChildren(item, items) {
 
 function gapClassFor(item, type) {
   if (type === "taxonomy") {
-    return hasTreeChildren(item, TAXONOMY) ? "parent-node" : getTaxonomyGapStats(item.ID).status;
+    const hasChildren = hasTreeChildren(item, TAXONOMY);
+    const gapInfo = hasChildren ? null : getTaxonomyGapInfo(item.ID);
+    return [
+      getTaxonomyVisualStatus(item.ID, hasChildren),
+      gapInfo ? gapInfo.className : ""
+    ].filter(Boolean).join(" ");
   }
   if (type === "method") {
     return hasTreeChildren(item, METHODS) ? "parent-node" : getMethodGapStats(item.ID).status;
   }
   if (type === "requirement") return getRequirementGapStats(item.ID).status;
   if (type === "paper") return getPaperGapStats(item.ID).status;
+  return "";
+}
+
+function itemTitleFor(item, type) {
+  if (type === "taxonomy") {
+    const hasChildren = hasTreeChildren(item, TAXONOMY);
+    if (hasChildren) return "Vecāka elements";
+    const gapInfo = getTaxonomyGapInfo(item.ID);
+    return gapInfo ? gapInfo.title : "";
+  }
+  if (type === "method") {
+    if (hasTreeChildren(item, METHODS)) return "Vecāka elements";
+    const gapInfo = getMethodGapInfo(item.ID);
+    return gapInfo ? gapInfo.title : "";
+  }
+  if (type === "requirement") {
+    const gapInfo = getRequirementGapInfo(item.ID);
+    return gapInfo ? gapInfo.title : "";
+  }
+  if (type === "paper") {
+    const gapInfo = getPaperGapInfo(item.ID);
+    return gapInfo ? gapInfo.title : "";
+  }
   return "";
 }
 
@@ -114,20 +142,24 @@ function linkItem(item, type) {
     "text-decoration-none",
     "text-reset"
   ].filter(Boolean).join(" ");
+  const title = itemTitleFor(item, type);
+  const titleAttr = title ? ` title="${title}"` : "";
 
   const content = type === "requirement"
     ? `<span class="item-label w-100 d-block m-0"><strong>${item.Kods || ""}</strong> <small>${item.Apraksts || ""}</small></span>`
     : `<span class="item-label w-100 d-block m-0"><strong>${item.Kods || ""}</strong> ${item.Nosaukums || item.Apraksts || ""}</span>`;
 
-  return `<a class="${classes}" href="${viewHref(type, item.ID)}">${content}</a>`;
+  return `<a class="${classes}" href="${viewHref(type, item.ID)}"${titleAttr}>${content}</a>`;
 }
 
 function paperItem(paper) {
   const autori = formatAuthors(paper.Autori);
   const href = viewHref("paper", paper.ID);
   const gapClass = gapClassFor(paper, "paper");
+  const title = itemTitleFor(paper, "paper");
+  const titleAttr = title ? ` title="${title}"` : "";
   return `
-    <a class="paper-item ${gapClass} text-decoration-none text-reset" href="${href}">
+    <a class="paper-item ${gapClass} text-decoration-none text-reset" href="${href}"${titleAttr}>
       <span class="item-label w-100 d-block m-0">
         <small>${autori}</small>
         <strong>${paper.Nosaukums || paper.Kods || ""}</strong>

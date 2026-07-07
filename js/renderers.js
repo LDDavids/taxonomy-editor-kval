@@ -2,55 +2,63 @@
  * renderers.js — DOM renderēšanas funkcijas.
  */
 
-function renderTaxonomyNode(parent, level, activeIds, hasSel, isSourcePanel, taxonomy = getAllTaxonomy()) {
+function renderTaxonomyNode(parent, level, activeIds, hasSel, isSourcePanel, taxonomy = getAllTaxonomy(), contextIds = new Set()) {
   taxonomy
     .filter(t => t.ParentID === parent)
     .sort(compareTreeItems)
     .forEach(t => {
       const isActive    = activeIds.has(t.ID);
+      const isContext   = !isActive && contextIds.has(t.ID);
       const hasChildren = taxonomy.some(child => child.ParentID === t.ID);
-      if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive) {
-        renderTaxonomyNode(t.ID, level + 1, activeIds, hasSel, isSourcePanel, taxonomy);
+      if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive && !isContext) {
+        renderTaxonomyNode(t.ID, level + 1, activeIds, hasSel, isSourcePanel, taxonomy, contextIds);
         return;
       }
       const activeClass = isActive ? "active" : "";
-      const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive) ? "dimmed" : "";
-      const gapStats = getTaxonomyGapStats(t.ID);
-      const gapClass = hasChildren ? "parent-node" : gapStats.status;
+      const contextClass = isContext ? "context-link" : "";
+      const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive && !isContext) ? "dimmed" : "";
+      const gapClass = getTaxonomyVisualStatus(t.ID, hasChildren);
+      const gapInfo = hasChildren ? null : getTaxonomyGapInfo(t.ID);
+      const gapStateClass = gapInfo ? gapInfo.className : "";
+      const itemTitle = hasChildren ? "Vecāka elements" : (gapInfo ? gapInfo.title : "");
+      const titleAttr = itemTitle ? ` title="${itemTitle}"` : "";
       $("#taxonomy").append(`
-        <div class="taxonomy-item ${activeClass} ${dimmedClass} ${gapClass} t-level-${level}" data-id="${t.ID}">
+        <div class="taxonomy-item ${activeClass} ${contextClass} ${dimmedClass} ${gapClass} ${gapStateClass} t-level-${level}" data-id="${t.ID}"${titleAttr}>
           ${renderTaxonomyDragHandle(t.ID)}
           <span class="item-label"><strong>${t.Kods}</strong> ${t.Nosaukums}</span>
           ${renderItemActions("taxonomy", t.ID, true)}
         </div>
       `);
-      renderTaxonomyNode(t.ID, level + 1, activeIds, hasSel, isSourcePanel, taxonomy);
+      renderTaxonomyNode(t.ID, level + 1, activeIds, hasSel, isSourcePanel, taxonomy, contextIds);
     });
 }
 
-function renderMethodsNode(parent, level, activeIds, hasSel, isSourcePanel, methods = getAllMethods()) {
+function renderMethodsNode(parent, level, activeIds, hasSel, isSourcePanel, methods = getAllMethods(), contextIds = new Set()) {
   methods
     .filter(t => t.ParentID === parent)
     .sort(compareTreeItems)
     .forEach(t => {
       const isActive    = activeIds.has(t.ID);
+      const isContext   = !isActive && contextIds.has(t.ID);
       const hasChildren = methods.some(child => child.ParentID === t.ID);
-      if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive) {
-        renderMethodsNode(t.ID, level + 1, activeIds, hasSel, isSourcePanel, methods);
+      if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive && !isContext) {
+        renderMethodsNode(t.ID, level + 1, activeIds, hasSel, isSourcePanel, methods, contextIds);
         return;
       }
       const activeClass = isActive ? "active" : "";
-      const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive) ? "dimmed" : "";
+      const contextClass = isContext ? "context-link" : "";
+      const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive && !isContext) ? "dimmed" : "";
       const gapStats = getMethodGapStats(t.ID);
       const gapClass = hasChildren ? "parent-node" : gapStats.status;
+      const itemTitle = hasChildren ? "Vecāka elements" : getMethodGapInfo(t.ID).title;
       $("#methods").append(`
-        <div class="method-item ${activeClass} ${dimmedClass} ${gapClass} t-level-${level}" data-id="${t.ID}">
+        <div class="method-item ${activeClass} ${contextClass} ${dimmedClass} ${gapClass} t-level-${level}" data-id="${t.ID}" title="${itemTitle}">
           ${renderDragHandle("method", t.ID)}
           <span class="item-label"><strong>${t.Kods}</strong> ${t.Nosaukums}</span>
           ${renderItemActions("method", t.ID, true)}
         </div>
       `);
-      renderMethodsNode(t.ID, level + 1, activeIds, hasSel, isSourcePanel, methods);
+      renderMethodsNode(t.ID, level + 1, activeIds, hasSel, isSourcePanel, methods, contextIds);
     });
 }
 
@@ -116,11 +124,12 @@ function renderTaxonomyDragHandle(id) {
   return renderDragHandle("taxonomy", id);
 }
 
-function renderRequirements(activeReqIds, isSourcePanel) {
+function renderRequirements(activeReqIds, isSourcePanel, contextReqIds = new Set()) {
   const container   = $("#requirements");
   container.empty();
   const requirements = getAllRequirements();
   const hasSel       = activeReqIds !== null;
+  const contextIds   = new Set(contextReqIds || []);
   const allGroups    = getAllGroups();
 
   // Grupējam prasības pēc grupas ID, lai grupu secība nav atkarīga no nosaukuma.
@@ -149,7 +158,7 @@ function renderRequirements(activeReqIds, isSourcePanel) {
     const groupId = groupObj.ID;
     const reqs = groups[groupId] || [];
 
-    const groupHasActive = hasSel && reqs.some(r => activeReqIds.has(r.ID));
+    const groupHasActive = hasSel && reqs.some(r => activeReqIds.has(r.ID) || contextIds.has(r.ID));
     const keepEditableGroupVisible = editMode === "enable" && reqs.length === 0;
     if (!keepEditableGroupVisible && !isSourcePanel && displayMode === "filter" && hasSel && !groupHasActive) return;
 
@@ -162,14 +171,17 @@ function renderRequirements(activeReqIds, isSourcePanel) {
 
     reqs.sort(compareTreeItems).forEach(r => {
       const isActive     = hasSel ? activeReqIds.has(r.ID) : selected.requirements.has(r.ID);
+      const isContext    = hasSel && !isActive && contextIds.has(r.ID);
       const gapStats     = getRequirementGapStats(r.ID);
-      if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive) return;
+      if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive && !isContext) return;
 
-      const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive) ? "dimmed" : "";
+      const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive && !isContext) ? "dimmed" : "";
       const activeClass = isActive ? "active" : "";
+      const contextClass = isContext ? "context-link" : "";
+      const gapInfo = getRequirementGapInfo(r.ID);
 
       container.append(`
-        <div class="requirement-item ${activeClass} ${dimmedClass} ${gapStats.status}" data-id="${r.ID}">
+        <div class="requirement-item ${activeClass} ${contextClass} ${dimmedClass} ${gapStats.status}" data-id="${r.ID}" title="${gapInfo.title}">
           ${renderDragHandle("requirement", r.ID)}
           <span class="item-label"><strong>${r.Kods}</strong> <small>${r.Apraksts}</small></span>
           ${renderItemActions("requirement", r.ID, false)}
@@ -181,7 +193,7 @@ function renderRequirements(activeReqIds, isSourcePanel) {
   // Renderējam "No group" beigās, ja ir ungrupētas prasības
   const noGroupReqs = groups[NO_GROUP_KEY] || [];
   if (noGroupReqs.length > 0 || editMode === "enable") {
-    const groupHasActive = hasSel && noGroupReqs.some(r => activeReqIds.has(r.ID));
+    const groupHasActive = hasSel && noGroupReqs.some(r => activeReqIds.has(r.ID) || contextIds.has(r.ID));
     if (editMode === "enable" || isSourcePanel || displayMode !== "filter" || !hasSel || groupHasActive) {
       container.append(`
         <div class="req-group-header d-flex align-items-center justify-content-between" data-group-id="" style="opacity: 0.7; font-style: italic;">
@@ -191,14 +203,17 @@ function renderRequirements(activeReqIds, isSourcePanel) {
 
       noGroupReqs.sort(compareTreeItems).forEach(r => {
         const isActive     = hasSel ? activeReqIds.has(r.ID) : selected.requirements.has(r.ID);
+        const isContext    = hasSel && !isActive && contextIds.has(r.ID);
         const gapStats     = getRequirementGapStats(r.ID);
-        if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive) return;
+        if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive && !isContext) return;
 
-        const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive) ? "dimmed" : "";
+        const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive && !isContext) ? "dimmed" : "";
         const activeClass = isActive ? "active" : "";
+        const contextClass = isContext ? "context-link" : "";
+        const gapInfo = getRequirementGapInfo(r.ID);
 
         container.append(`
-          <div class="requirement-item ${activeClass} ${dimmedClass} ${gapStats.status}" data-id="${r.ID}">
+          <div class="requirement-item ${activeClass} ${contextClass} ${dimmedClass} ${gapStats.status}" data-id="${r.ID}" title="${gapInfo.title}">
             ${renderDragHandle("requirement", r.ID)}
             <span class="item-label"><strong>${r.Kods}</strong> <small>${r.Apraksts}</small></span>
             ${renderItemActions("requirement", r.ID, false)}
@@ -209,35 +224,40 @@ function renderRequirements(activeReqIds, isSourcePanel) {
   }
 }
 
-function renderTaxonomy(activeElements, isSourcePanel) {
+function renderTaxonomy(activeElements, isSourcePanel, contextElements = activeElements) {
   $("#taxonomy").empty();
   const activeIds = new Set(activeElements || []);
   const hasSel    = activeElements !== null;
-  renderTaxonomyNode(null, 0, activeIds, hasSel, isSourcePanel || false, getAllTaxonomy());
+  const contextIds = new Set(contextElements || []);
+  renderTaxonomyNode(null, 0, activeIds, hasSel, isSourcePanel || false, getAllTaxonomy(), contextIds);
 }
 
-function renderPapers(activePaperIds, isSourcePanel) {
+function renderPapers(activePaperIds, isSourcePanel, contextPaperIds = new Set()) {
   const container = $("#papers");
   container.empty();
   const hasSel = activePaperIds !== null;
   const papers = getAllPapers();
+  const contextIds = new Set(contextPaperIds || []);
 
   const list = (!isSourcePanel && displayMode === "filter" && activePaperIds)
-    ? papers.filter(p => activePaperIds.has(p.ID))
+    ? papers.filter(p => activePaperIds.has(p.ID) || contextIds.has(p.ID))
     : papers;
 
   sortedPapers(list, paperSortBy).forEach(p => {
     const isActive    = activePaperIds ? activePaperIds.has(p.ID) : selected.papers.has(p.ID);
-    const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive) ? "dimmed" : "";
+    const isContext   = hasSel && !isActive && contextIds.has(p.ID);
+    const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive && !isContext) ? "dimmed" : "";
     const activeClass = isActive ? "active" : "";
+    const contextClass = isContext ? "context-link" : "";
     const autori      = formatAuthors(p.Autori);
     const gapStats    = getPaperGapStats(p.ID);
+    const gapInfo     = getPaperGapInfo(p.ID);
     const url         = p.URL
       ? `href="${p.URL}" target="_blank"`
       : `href="https://scholar.google.com/scholar?q=${encodeURIComponent(p.Nosaukums)}" target="_blank"`;
 
     container.append(`
-      <div class="paper-item ${activeClass} ${dimmedClass} ${gapStats.status}" data-id="${p.ID}">
+      <div class="paper-item ${activeClass} ${contextClass} ${dimmedClass} ${gapStats.status}" data-id="${p.ID}" title="${gapInfo.title}">
         <span class="item-label">
           <small>${autori}</small>
           <a ${url}><strong>${p.Nosaukums}</strong></a>
@@ -249,108 +269,12 @@ function renderPapers(activePaperIds, isSourcePanel) {
   });
 }
 
-function renderMethods(activeElements, isSourcePanel) {
+function renderMethods(activeElements, isSourcePanel, contextElements = new Set()) {
   $("#methods").empty();
   const activeIds = new Set(activeElements || []);
   const hasSel    = activeElements !== null;
-  renderMethodsNode(null, 0, activeIds, hasSel, isSourcePanel || false, getAllMethods());
-}
-
-function getGapMapStatus(paperCount, requirementCount) {
-  if (paperCount > 0 && requirementCount === 0) return "missing-requirements";
-  if (paperCount === 0 && requirementCount > 0) return "missing-papers";
-  if (paperCount > 0 && requirementCount > 0) return "covered";
-  return "empty";
-}
-
-function getTaxonomyGapStats(taxonomyId) {
-  const paperLinks = getAllPaperTaxonomyLinks();
-  const requirementLinks = getAllRequirementTaxonomyLinks();
-  const paperIds = new Set();
-  const requirementIds = new Set();
-
-  paperLinks.forEach(link => {
-    if (link.TaxID === taxonomyId) paperIds.add(link.PaperID);
-  });
-  requirementLinks.forEach(link => {
-    if (link.TaxID === taxonomyId) requirementIds.add(link.ReqID);
-  });
-
-  const paperCount = paperIds.size;
-  const requirementCount = requirementIds.size;
-  return {
-    paperCount,
-    requirementCount,
-    linkCount: paperCount + requirementCount,
-    status: getGapMapStatus(paperCount, requirementCount)
-  };
-}
-
-function getRequirementGapStats(requirementId) {
-  const taxonomyIds = new Set();
-  const paperIds = new Set();
-
-  getAllRequirementTaxonomyLinks().forEach(link => {
-    if (link.ReqID === requirementId) taxonomyIds.add(link.TaxID);
-  });
-  getAllPaperTaxonomyLinks().forEach(link => {
-    if (taxonomyIds.has(link.TaxID)) paperIds.add(link.PaperID);
-  });
-
-  const taxonomyCount = taxonomyIds.size;
-  const paperCount = paperIds.size;
-  return {
-    taxonomyCount,
-    paperCount,
-    linkCount: taxonomyCount + paperCount,
-    status: getGapMapStatus(paperCount, taxonomyCount)
-  };
-}
-
-function getPaperGapStats(paperId) {
-  const taxonomyIds = new Set();
-  const requirementIds = new Set();
-
-  getAllPaperTaxonomyLinks().forEach(link => {
-    if (link.PaperID === paperId) taxonomyIds.add(link.TaxID);
-  });
-  getAllRequirementTaxonomyLinks().forEach(link => {
-    if (taxonomyIds.has(link.TaxID)) requirementIds.add(link.ReqID);
-  });
-
-  const taxonomyCount = taxonomyIds.size;
-  const requirementCount = requirementIds.size;
-  return {
-    taxonomyCount,
-    requirementCount,
-    linkCount: taxonomyCount + requirementCount,
-    status: getGapMapStatus(taxonomyCount, requirementCount)
-  };
-}
-
-function getMethodGapStats(methodId) {
-  const paperIds = new Set();
-  const taxonomyIds = new Set();
-  const requirementIds = new Set();
-
-  getAllPaperMethodLinks().forEach(link => {
-    if (link.MethodID === methodId) paperIds.add(link.PaperID);
-  });
-  getAllPaperTaxonomyLinks().forEach(link => {
-    if (paperIds.has(link.PaperID)) taxonomyIds.add(link.TaxID);
-  });
-  getAllRequirementTaxonomyLinks().forEach(link => {
-    if (taxonomyIds.has(link.TaxID)) requirementIds.add(link.ReqID);
-  });
-
-  const paperCount = paperIds.size;
-  const requirementCount = requirementIds.size;
-  return {
-    paperCount,
-    requirementCount,
-    linkCount: paperCount + requirementCount,
-    status: getGapMapStatus(paperCount, requirementCount)
-  };
+  const contextIds = new Set(contextElements || []);
+  renderMethodsNode(null, 0, activeIds, hasSel, isSourcePanel || false, getAllMethods(), contextIds);
 }
 
 function syncEditModeButtons() {

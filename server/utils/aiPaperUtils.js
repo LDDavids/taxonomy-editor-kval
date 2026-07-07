@@ -21,6 +21,18 @@ function compactAiItems(items) {
   }));
 }
 
+function compactAiTreeItems(items) {
+  const parentIds = new Set(items.map(item => item.ParentID).filter(Boolean).map(String));
+  return items.map(item => ({
+    ID: item.ID,
+    Kods: item.Kods || "",
+    Nosaukums: item.Nosaukums || "",
+    Apraksts: item.Apraksts || "",
+    ParentID: item.ParentID || null,
+    HasChildren: parentIds.has(String(item.ID))
+  }));
+}
+
 function leafOnlyItems(items) {
   const parentIds = new Set(items.map(item => item.ParentID).filter(Boolean).map(String));
   return items.filter(item => !parentIds.has(String(item.ID)));
@@ -46,6 +58,7 @@ function pdfBase64ByteLength(value) {
 module.exports = {
   parseAiJson,
   compactAiItems,
+  compactAiTreeItems,
   leafOnlyItems,
   cleanAiIds,
   normalizeExactTitle,
