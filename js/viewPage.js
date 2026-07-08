@@ -214,11 +214,18 @@ function renderActions(type, item) {
     <button type="button" class="btn btn-outline-danger" id="deleteViewItem">Dzēst</button>
   `;
   document.getElementById("deleteViewItem").addEventListener("click", async () => {
-    if (!window.confirm(`Dzēst ${deleteLabel(type)} '${labelFor(item)}'?`)) return;
+    const confirmed = await showActionDialog({
+      title: "Apstiprināt dzēšanu",
+      message: `Dzēst ${deleteLabel(type)} '${labelFor(item)}'?`,
+      confirmText: "Dzēst",
+      cancelText: "Atcelt",
+      danger: true
+    });
+    if (!confirmed) return;
     const res = await fetch(deleteUrl(type, item.ID), { method: "DELETE" });
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
-      window.alert("Dzēšana neizdevās: " + (body.error || res.statusText));
+      await showActionNotice("Dzēšana neizdevās", body.error || res.statusText);
       return;
     }
     window.location.href = "../Home/index.html";

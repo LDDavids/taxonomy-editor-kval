@@ -63,7 +63,7 @@ $(function () {
   });
 
   // ── Rediģēšanas darbības ────────────────────────────────────────────────────
-  $(document).on("click", ".item-action", function (event) {
+  $(document).on("click", ".item-action", async function (event) {
     event.stopPropagation();
  
     const action = $(this).data("action");
@@ -96,7 +96,14 @@ $(function () {
         requirement: "prasību",
         group:       "grupu (prasības netiek dzēstas)"
       };
-      if (!window.confirm(`Dzēst ${labels[type] || id} '${getDeleteItemLabel(type, id)}'?`)) return;
+      const confirmed = await showActionDialog({
+        title: "Apstiprināt dzēšanu",
+        message: `Dzēst ${labels[type] || id} '${getDeleteItemLabel(type, id)}'?`,
+        confirmText: "Dzēst",
+        cancelText: "Atcelt",
+        danger: true
+      });
+      if (!confirmed) return;
  
       const actions = {
         method:      { fn: deleteMethod,       clear: selected.methods },
@@ -116,7 +123,7 @@ $(function () {
         })
         .catch(err => {
           console.error("Delete failed:", err);
-          window.alert("Dzēšana neizdevās: " + err.message);
+          showActionNotice("Dzēšana neizdevās", err.message);
         });
     }
   });
