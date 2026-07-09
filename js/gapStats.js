@@ -9,6 +9,33 @@ function getGapMapStatus(paperCount, requirementCount) {
   return "empty";
 }
 
+function getConnectionSideStatus(count) {
+  if (count > 1) return "green";
+  if (count === 1) return "orange";
+  return "red";
+}
+
+function getConnectionVisualClasses({ leftCount = null, rightCount = null, leftStatus = null, rightStatus = null, parent = false } = {}) {
+  if (parent) return "parent-node";
+
+  const classes = [];
+  const resolvedLeftStatus = leftStatus || (leftCount === null ? null : getConnectionSideStatus(leftCount));
+  const resolvedRightStatus = rightStatus || (rightCount === null ? null : getConnectionSideStatus(rightCount));
+
+  if (resolvedLeftStatus) classes.push(`conn-side-left-${resolvedLeftStatus}`);
+  if (resolvedRightStatus) classes.push(`conn-side-right-${resolvedRightStatus}`);
+
+  if (resolvedLeftStatus && resolvedRightStatus) {
+    if (resolvedLeftStatus === "red" && resolvedRightStatus === "red") {
+      classes.push("conn-bg-red");
+    } else if (resolvedLeftStatus !== "green" && resolvedRightStatus !== "green") {
+      classes.push("conn-bg-orange");
+    }
+  }
+
+  return classes.join(" ");
+}
+
 const taxonomyGapIndexCache = new Map();
 const taxonomyGapStatsCache = new Map();
 
@@ -152,6 +179,39 @@ function hasTaxonomyChildren(taxonomyId, taxonomy = getAllTaxonomy()) {
 
 function getTaxonomyVisualStatus(taxonomyId, hasChildren = hasTaxonomyChildren(taxonomyId)) {
   return hasChildren ? "parent-node" : getTaxonomyGapStats(taxonomyId).status;
+}
+
+function getTaxonomyConnectionClasses(taxonomyId, hasChildren = hasTaxonomyChildren(taxonomyId)) {
+  const stats = getTaxonomyGapStats(taxonomyId);
+  return getConnectionVisualClasses({
+    leftCount: stats.requirementCount,
+    rightCount: stats.paperCount,
+    parent: hasChildren
+  });
+}
+
+function getRequirementConnectionClasses(requirementId) {
+  const stats = getRequirementGapStats(requirementId);
+  const rightStatus = stats.paperCount > 0
+    ? "green"
+    : stats.taxonomyCount > 0 ? "orange" : "red";
+  return getConnectionVisualClasses({ rightStatus });
+}
+
+function getPaperConnectionClasses(paperId) {
+  const stats = getPaperGapStats(paperId);
+  return getConnectionVisualClasses({
+    leftCount: stats.taxonomyCount,
+    rightCount: stats.methodCount
+  });
+}
+
+function getMethodConnectionClasses(methodId, hasChildren = false) {
+  const stats = getMethodGapStats(methodId);
+  return getConnectionVisualClasses({
+    leftCount: stats.paperCount,
+    parent: hasChildren
+  });
 }
 
 function getTaxonomyGapInfo(taxonomyId) {

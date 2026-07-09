@@ -56,11 +56,10 @@ function renderTree(panelId, parent, level, items, checkedIds, container, itemCl
       let title = "";
       if (itemClass === 'taxonomy-item') {
         const gapInfo = hasChildren ? null : getTaxonomyGapInfo(t.ID);
-        gapStatus = getTaxonomyVisualStatus(t.ID, hasChildren);
-        if (gapInfo) gapStatus = `${gapStatus} ${gapInfo.className}`;
+        gapStatus = getTaxonomyConnectionClasses(t.ID, hasChildren);
         title = hasChildren ? "Vecāka elements" : (gapInfo ? gapInfo.title : "");
       } else if (itemClass === 'method-item') {
-        gapStatus = hasChildren ? "parent-node" : getMethodGapStats(t.ID).status;
+        gapStatus = getMethodConnectionClasses(t.ID, hasChildren);
         title = hasChildren ? "Vecāka elements" : getMethodGapInfo(t.ID).title;
       }
       
@@ -97,13 +96,12 @@ function renderRequirementsList(containerId, checkedIds = new Set()) {
     header.textContent = group.Nosaukums;
     container.appendChild(header);
     sortedItems(reqs).forEach(r => {
-      const gapStatus = getRequirementGapStats(r.ID).status;
       const gapInfo = getRequirementGapInfo(r.ID);
       // Šeit izmanto standarta requirement-item klasi, ja nepieciešams, vai atstāj tukšu
       container.appendChild(makeCheckbox(
         'requirements', r.ID,
         `<strong>${r.Kods}</strong> <span class="text-muted small">${r.Apraksts}</span>`,
-        checkedIds.has(r.ID), 0, `requirement-item ${gapStatus}`, gapInfo.title
+        checkedIds.has(r.ID), 0, `requirement-item ${getRequirementConnectionClasses(r.ID)}`, gapInfo.title
       ));
     });
   });
@@ -116,12 +114,11 @@ function renderRequirementsList(containerId, checkedIds = new Set()) {
     container.appendChild(header);
 
     sortedItems(noGroupReqs).forEach(r => {
-      const gapStatus = getRequirementGapStats(r.ID).status;
       const gapInfo = getRequirementGapInfo(r.ID);
       container.appendChild(makeCheckbox(
         'requirements', r.ID,
         `<strong>${r.Kods}</strong> <span class="text-muted small">${r.Apraksts}</span>`,
-        checkedIds.has(r.ID), 0, `requirement-item ${gapStatus}`, gapInfo.title
+        checkedIds.has(r.ID), 0, `requirement-item ${getRequirementConnectionClasses(r.ID)}`, gapInfo.title
       ));
     });
   }
@@ -132,7 +129,6 @@ function renderPapersList(containerId, checkedIds = new Set()) {
   const container = document.getElementById(containerId);
   getAllPapers().forEach(p => {
     const autori = formatAuthors(p.Autori);
-    const gapStatus = getPaperGapStats(p.ID).status;
     const gapInfo = getPaperGapInfo(p.ID);
     const href = p.URL
       ? p.URL
@@ -144,7 +140,7 @@ function renderPapersList(containerId, checkedIds = new Set()) {
           <a href="${href}" target="_blank" rel="noopener"><strong>${p.Nosaukums}</strong></a>
           <small class="text-muted">(${p.Gads})</small>
       </span>`,
-      checkedIds.has(p.ID), 0, `paper-item ${gapStatus}`, gapInfo.title
+      checkedIds.has(p.ID), 0, `paper-item ${getPaperConnectionClasses(p.ID)}`, gapInfo.title
     ));
   });
 }

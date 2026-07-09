@@ -17,13 +17,12 @@ function renderTaxonomyNode(parent, level, activeIds, hasSel, isSourcePanel, tax
       const activeClass = isActive ? "active" : "";
       const contextClass = isContext ? "context-link" : "";
       const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive && !isContext) ? "dimmed" : "";
-      const gapClass = getTaxonomyVisualStatus(t.ID, hasChildren);
+      const gapClass = getTaxonomyConnectionClasses(t.ID, hasChildren);
       const gapInfo = hasChildren ? null : getTaxonomyGapInfo(t.ID);
-      const gapStateClass = gapInfo ? gapInfo.className : "";
       const itemTitle = hasChildren ? "Vecāka elements" : (gapInfo ? gapInfo.title : "");
       const titleAttr = itemTitle ? ` title="${itemTitle}"` : "";
       $("#taxonomy").append(`
-        <div class="taxonomy-item ${activeClass} ${contextClass} ${dimmedClass} ${gapClass} ${gapStateClass} t-level-${level}" data-id="${t.ID}"${titleAttr}>
+        <div class="taxonomy-item ${activeClass} ${contextClass} ${dimmedClass} ${gapClass} t-level-${level}" data-id="${t.ID}"${titleAttr}>
           ${renderTaxonomyDragHandle(t.ID)}
           <span class="item-label"><strong>${t.Kods}</strong> ${t.Nosaukums}</span>
           ${renderItemActions("taxonomy", t.ID, true)}
@@ -48,8 +47,7 @@ function renderMethodsNode(parent, level, activeIds, hasSel, isSourcePanel, meth
       const activeClass = isActive ? "active" : "";
       const contextClass = isContext ? "context-link" : "";
       const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive && !isContext) ? "dimmed" : "";
-      const gapStats = getMethodGapStats(t.ID);
-      const gapClass = hasChildren ? "parent-node" : gapStats.status;
+      const gapClass = getMethodConnectionClasses(t.ID, hasChildren);
       const itemTitle = hasChildren ? "Vecāka elements" : getMethodGapInfo(t.ID).title;
       $("#methods").append(`
         <div class="method-item ${activeClass} ${contextClass} ${dimmedClass} ${gapClass} t-level-${level}" data-id="${t.ID}" title="${itemTitle}">
@@ -172,7 +170,6 @@ function renderRequirements(activeReqIds, isSourcePanel, contextReqIds = new Set
     reqs.sort(compareTreeItems).forEach(r => {
       const isActive     = hasSel ? activeReqIds.has(r.ID) : selected.requirements.has(r.ID);
       const isContext    = hasSel && !isActive && contextIds.has(r.ID);
-      const gapStats     = getRequirementGapStats(r.ID);
       if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive && !isContext) return;
 
       const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive && !isContext) ? "dimmed" : "";
@@ -181,7 +178,7 @@ function renderRequirements(activeReqIds, isSourcePanel, contextReqIds = new Set
       const gapInfo = getRequirementGapInfo(r.ID);
 
       container.append(`
-        <div class="requirement-item ${activeClass} ${contextClass} ${dimmedClass} ${gapStats.status}" data-id="${r.ID}" title="${gapInfo.title}">
+        <div class="requirement-item ${activeClass} ${contextClass} ${dimmedClass} ${getRequirementConnectionClasses(r.ID)}" data-id="${r.ID}" title="${gapInfo.title}">
           ${renderDragHandle("requirement", r.ID)}
           <span class="item-label"><strong>${r.Kods}</strong> <small>${r.Apraksts}</small></span>
           ${renderItemActions("requirement", r.ID, false)}
@@ -204,7 +201,6 @@ function renderRequirements(activeReqIds, isSourcePanel, contextReqIds = new Set
       noGroupReqs.sort(compareTreeItems).forEach(r => {
         const isActive     = hasSel ? activeReqIds.has(r.ID) : selected.requirements.has(r.ID);
         const isContext    = hasSel && !isActive && contextIds.has(r.ID);
-        const gapStats     = getRequirementGapStats(r.ID);
         if (!isSourcePanel && displayMode === "filter" && hasSel && !isActive && !isContext) return;
 
         const dimmedClass = (!isSourcePanel && displayMode === "highlight" && hasSel && !isActive && !isContext) ? "dimmed" : "";
@@ -213,7 +209,7 @@ function renderRequirements(activeReqIds, isSourcePanel, contextReqIds = new Set
         const gapInfo = getRequirementGapInfo(r.ID);
 
         container.append(`
-          <div class="requirement-item ${activeClass} ${contextClass} ${dimmedClass} ${gapStats.status}" data-id="${r.ID}" title="${gapInfo.title}">
+          <div class="requirement-item ${activeClass} ${contextClass} ${dimmedClass} ${getRequirementConnectionClasses(r.ID)}" data-id="${r.ID}" title="${gapInfo.title}">
             ${renderDragHandle("requirement", r.ID)}
             <span class="item-label"><strong>${r.Kods}</strong> <small>${r.Apraksts}</small></span>
             ${renderItemActions("requirement", r.ID, false)}
@@ -250,14 +246,13 @@ function renderPapers(activePaperIds, isSourcePanel, contextPaperIds = new Set()
     const activeClass = isActive ? "active" : "";
     const contextClass = isContext ? "context-link" : "";
     const autori      = formatAuthors(p.Autori);
-    const gapStats    = getPaperGapStats(p.ID);
     const gapInfo     = getPaperGapInfo(p.ID);
     const url         = p.URL
       ? `href="${p.URL}" target="_blank"`
       : `href="https://scholar.google.com/scholar?q=${encodeURIComponent(p.Nosaukums)}" target="_blank"`;
 
     container.append(`
-      <div class="paper-item ${activeClass} ${contextClass} ${dimmedClass} ${gapStats.status}" data-id="${p.ID}" title="${gapInfo.title}">
+      <div class="paper-item ${activeClass} ${contextClass} ${dimmedClass} ${getPaperConnectionClasses(p.ID)}" data-id="${p.ID}" title="${gapInfo.title}">
         <span class="item-label">
           <small>${autori}</small>
           <a ${url}><strong>${p.Nosaukums}</strong></a>

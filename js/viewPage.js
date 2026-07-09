@@ -36,17 +36,13 @@ function hasTreeChildren(item, items) {
 function gapClassFor(item, type) {
   if (type === "taxonomy") {
     const hasChildren = hasTreeChildren(item, TAXONOMY);
-    const gapInfo = hasChildren ? null : getTaxonomyGapInfo(item.ID);
-    return [
-      getTaxonomyVisualStatus(item.ID, hasChildren),
-      gapInfo ? gapInfo.className : ""
-    ].filter(Boolean).join(" ");
+    return getTaxonomyConnectionClasses(item.ID, hasChildren);
   }
   if (type === "method") {
-    return hasTreeChildren(item, METHODS) ? "parent-node" : getMethodGapStats(item.ID).status;
+    return getMethodConnectionClasses(item.ID, hasTreeChildren(item, METHODS));
   }
-  if (type === "requirement") return getRequirementGapStats(item.ID).status;
-  if (type === "paper") return getPaperGapStats(item.ID).status;
+  if (type === "requirement") return getRequirementConnectionClasses(item.ID);
+  if (type === "paper") return getPaperConnectionClasses(item.ID);
   return "";
 }
 

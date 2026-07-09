@@ -24,10 +24,7 @@
   --color-bg-muted: #f8f9fa;
   --color-danger-bg: #fff5f5;
   --color-warning-bg: #fff8ef;
-  --color-gap-weak: #8b5cf6;
-  --color-gap-weak-bg: #f3efff;
   --color-success-bg: #eaf7ef;
-  --color-empty: #adb5bd;
   --color-parent: #111;
   --color-weak-link-bg: #e7f1ff;
   --color-backdrop: rgba(33, 37, 41, 0.35);
@@ -566,38 +563,7 @@ body:not(.home-page) .row.g-3 > [class*="col-"]:has(> .form-label) > #fieldGroup
   font-weight: bold;
 }
 
-/* === Gap status color scheme === */
-.taxonomy-item.missing-requirements,
-.requirement-item.missing-requirements,
-.paper-item.missing-requirements,
-.method-item.missing-requirements {
-  border-left: 4px solid var(--color-danger);
-  background-color: var(--color-danger-bg);
-}
-
-.taxonomy-item.missing-papers,
-.requirement-item.missing-papers,
-.paper-item.missing-papers,
-.method-item.missing-papers {
-  border-left: 4px solid var(--color-warning);
-  background-color: var(--color-warning-bg);
-}
-
-.taxonomy-item.covered,
-.requirement-item.covered,
-.paper-item.covered,
-.method-item.covered {
-  border-left: 4px solid var(--color-success);
-}
-
-.taxonomy-item.empty,
-.requirement-item.empty,
-.paper-item.empty,
-.method-item.empty {
-  border-left: 4px solid var(--color-empty);
-  opacity: 0.58;
-}
-
+/* === Connection side color scheme === */
 .taxonomy-item.parent-node,
 .method-item.parent-node {
   border-left: 4px solid var(--color-parent);
@@ -605,38 +571,70 @@ body:not(.home-page) .row.g-3 > [class*="col-"]:has(> .form-label) > #fieldGroup
   opacity: 1;
 }
 
-.taxonomy-item.dimmed,
-.requirement-item.dimmed,
-.paper-item.dimmed,
-.method-item.dimmed { opacity: 0.35; }
+.taxonomy-item.parent-node {
+  border-right: 4px solid var(--color-parent);
+}
 
-.taxonomy-item.gap-no-papers {
+.taxonomy-item.conn-side-left-green,
+.requirement-item.conn-side-left-green,
+.paper-item.conn-side-left-green,
+.method-item.conn-side-left-green {
+  border-left: 4px solid var(--color-success);
+}
+
+.taxonomy-item.conn-side-left-orange,
+.requirement-item.conn-side-left-orange,
+.paper-item.conn-side-left-orange,
+.method-item.conn-side-left-orange {
   border-left: 4px solid var(--color-warning);
+}
+
+.taxonomy-item.conn-side-left-red,
+.requirement-item.conn-side-left-red,
+.paper-item.conn-side-left-red,
+.method-item.conn-side-left-red {
+  border-left: 4px solid var(--color-danger);
+}
+
+.taxonomy-item.conn-side-right-green,
+.requirement-item.conn-side-right-green,
+.paper-item.conn-side-right-green,
+.method-item.conn-side-right-green {
+  border-right: 4px solid var(--color-success);
+}
+
+.taxonomy-item.conn-side-right-orange,
+.requirement-item.conn-side-right-orange,
+.paper-item.conn-side-right-orange,
+.method-item.conn-side-right-orange {
+  border-right: 4px solid var(--color-warning);
+}
+
+.taxonomy-item.conn-side-right-red,
+.requirement-item.conn-side-right-red,
+.paper-item.conn-side-right-red,
+.method-item.conn-side-right-red {
+  border-right: 4px solid var(--color-danger);
+}
+
+.taxonomy-item.conn-bg-orange,
+.paper-item.conn-bg-orange {
   background-color: var(--color-warning-bg);
 }
 
-.taxonomy-item.gap-weak-coverage,
-.taxonomy-item.gap-low-methods,
-.paper-item.gap-low-methods {
-  border-left: 4px solid var(--color-gap-weak);
-  background-color: var(--color-gap-weak-bg);
-}
-
-.taxonomy-item.gap-literature-only {
-  border-left: 4px solid var(--color-danger);
+.taxonomy-item.conn-bg-red,
+.paper-item.conn-bg-red {
   background-color: var(--color-danger-bg);
 }
 
-.taxonomy-item.gap-unused {
-  border-left: 4px solid var(--color-empty);
-  background-color: var(--color-bg-muted);
-  opacity: 0.58;
+.requirement-item.conn-side-right-orange,
+.method-item.conn-side-left-orange {
+  background-color: var(--color-warning-bg);
 }
 
-.taxonomy-item.parent-node {
-  border-left: 4px solid var(--color-parent);
-  background-color: var(--color-bg);
-  opacity: 1;
+.requirement-item.conn-side-right-red,
+.method-item.conn-side-left-red {
+  background-color: var(--color-danger-bg);
 }
 
 .taxonomy-item.context-link,
@@ -719,56 +717,17 @@ body:not(.home-page) .row.g-3 > [class*="col-"]:has(> .form-label) > #fieldGroup
   color: var(--color-text);
 }
 
-/* === Checked item overrides keep gap colors readable === */
-.taxonomy-item.active.missing-requirements,
-.taxonomy-item.active.missing-papers,
-.taxonomy-item.active.covered,
-.taxonomy-item.active.empty,
-.taxonomy-item.active.parent-node,
-.taxonomy-item.active.gap-no-papers,
-.taxonomy-item.active.gap-weak-coverage,
-.taxonomy-item.active.gap-low-methods,
-.taxonomy-item.active.gap-literature-only,
-.taxonomy-item.active.gap-unused,
-.taxonomy-item.checked.missing-requirements,
-.taxonomy-item.checked.missing-papers,
-.taxonomy-item.checked.covered,
-.taxonomy-item.checked.empty,
-.taxonomy-item.checked.parent-node,
-.taxonomy-item.checked.gap-no-papers,
-.taxonomy-item.checked.gap-weak-coverage,
-.taxonomy-item.checked.gap-low-methods,
-.taxonomy-item.checked.gap-literature-only,
-.taxonomy-item.checked.gap-unused,
-.requirement-item.active.missing-requirements,
-.requirement-item.active.missing-papers,
-.requirement-item.active.covered,
-.requirement-item.active.empty,
-.requirement-item.checked.missing-requirements,
-.requirement-item.checked.missing-papers,
-.requirement-item.checked.covered,
-.requirement-item.checked.empty,
-.paper-item.active.missing-requirements,
-.paper-item.active.missing-papers,
-.paper-item.active.covered,
-.paper-item.active.empty,
-.paper-item.active.gap-low-methods,
-.paper-item.checked.missing-requirements,
-.paper-item.checked.missing-papers,
-.paper-item.checked.covered,
-.paper-item.checked.empty,
-.paper-item.checked.gap-low-methods,
-.method-item.active.missing-requirements,
-.method-item.active.missing-papers,
-.method-item.active.covered,
-.method-item.active.empty,
-.method-item.active.parent-node,
-.method-item.checked.missing-requirements,
-.method-item.checked.missing-papers,
-.method-item.checked.covered,
-.method-item.checked.empty,
-.method-item.checked.parent-node {
+.taxonomy-item.active,
+.taxonomy-item.checked,
+.requirement-item.active,
+.requirement-item.checked,
+.paper-item.active,
+.paper-item.checked,
+.method-item.active,
+.method-item.checked {
   background-color: var(--color-primary-active);
+  color: white;
+  font-weight: bold;
   opacity: 1;
 }
 
@@ -1385,69 +1344,61 @@ body.paper-form-page .link-side {
   gap: 8px;
 }
 
-.color-legend-swatch {
-  width: 14px;
-  height: 14px;
-  display: inline-block;
+.color-legend-label {
+  display: inline-flex;
+  align-items: center;
+  min-width: 112px;
+  padding: 4px 8px;
   border: 1px solid var(--color-border);
-  border-left-width: 5px;
-  border-radius: 3px;
+  border-left-width: 4px;
+  border-radius: 6px;
   background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 0.65rem;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
-.color-legend-swatch.covered {
+.color-legend-label.side-many {
   border-left-color: var(--color-success);
 }
 
-.color-legend-swatch.missing-requirements {
+.color-legend-label.side-none {
   border-left-color: var(--color-danger);
-  background: var(--color-danger-bg);
 }
 
-.color-legend-swatch.missing-papers {
+.color-legend-label.side-one {
   border-left-color: var(--color-warning);
-  background: var(--color-warning-bg);
 }
 
-.color-legend-swatch.empty {
-  border-left-color: var(--color-empty);
-  opacity: 0.58;
-}
-
-.color-legend-swatch.parent-node {
+.color-legend-label.parent-node {
   border-left-color: var(--color-parent);
+  border-right: 4px solid var(--color-parent);
 }
 
-.color-legend-swatch.active {
-  border-left-color: var(--color-success);
+.color-legend-label.active {
   background: var(--color-primary-active);
+  color: white;
+  font-weight: bold;
 }
 
-.color-legend-swatch.weak-link {
+.color-legend-label.weak-link {
   border-left-color: var(--color-border);
   background: var(--color-weak-link-bg);
 }
 
-.color-legend-swatch.gap-no-papers {
-  border-left-color: var(--color-warning);
+.color-legend-label.bg-partial {
+  border-left: 4px solid var(--color-warning);
+  border-right: 4px solid var(--color-warning);
   background: var(--color-warning-bg);
 }
 
-.color-legend-swatch.gap-weak-coverage,
-.color-legend-swatch.gap-low-methods {
-  border-left-color: var(--color-gap-weak);
-  background: var(--color-gap-weak-bg);
-}
-
-.color-legend-swatch.gap-literature-only {
-  border-left-color: var(--color-danger);
+.color-legend-label.bg-none {
+  border-left: 4px solid var(--color-danger);
+  border-right: 4px solid var(--color-danger);
   background: var(--color-danger-bg);
-}
-
-.color-legend-swatch.gap-unused {
-  border-left-color: var(--color-empty);
-  background: var(--color-bg-muted);
-  opacity: 0.58;
 }
 
 /* === Keyboard shortcut list === */
