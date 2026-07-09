@@ -323,15 +323,24 @@
         const evaluation = await evaluatePaperTaxonomyTwoStageFromPdf({
           paperId: selectedPapers[0],
           pdf,
-          onStageChange: ({ stage, status, result }) => {
+          onStageChange: (event) => {
+            const { stage, status, result, current, total } = event;
             if (stage === 1 && status === "done") {
               renderTwoStagePrompts({ candidatePrompt: result.debugPrompt || "", detailPending: true });
               const count = Array.isArray(result.candidateTaxonomyIds) ? result.candidateTaxonomyIds.length : 0;
               setStatus(`1. solis pabeigts: atrasti ${count} kandidāti. 2. solis: AI izvērtē kandidātus...`);
               matchBadge.textContent = "2. solis...";
             } else if (stage === 2 && status === "running") {
-              setStatus("2. solis: AI izvērtē atrastos un eksistējošos taxonomy kandidātus...");
-              matchBadge.textContent = "2. solis...";
+              if (Number.isFinite(Number(total))) {
+                setStatus(`2. solis: AI izvērtē kandidātu ${current}/${total}...`);
+                matchBadge.textContent = `${current}/${total}`;
+              } else {
+                setStatus("2. solis: AI izvērtē atrastos un eksistējošos taxonomy kandidātus...");
+                matchBadge.textContent = "2. solis...";
+              }
+            } else if (stage === 2 && status === "candidateDone") {
+              setStatus(`2. solis: pabeigts ${current}/${total} kandidātiem...`);
+              matchBadge.textContent = `${current}/${total}`;
             } else if (stage === 2 && status === "done") {
               const currentCandidatePrompt = promptResults.querySelector("details pre")?.textContent || "";
               renderTwoStagePrompts({

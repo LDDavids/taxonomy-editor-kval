@@ -90,15 +90,15 @@ $(function () {
  
     if (action === "delete") {
       const labels = {
-        taxonomy:    "taxonomy elementu un visus tā pēcnācējus",
-        method:      "metodi un visus tās pēcnācējus",
-        paper:       "rakstu",
-        requirement: "prasību",
-        group:       "grupu (prasības netiek dzēstas)"
+        taxonomy:`taxonomy elementu '${getDeleteItemLabel(type, id)}' un visus tā pēcnācējus`,
+        method:      `metodi '${getDeleteItemLabel(type, id)}' un visus tās pēcnācējus`,
+        paper:       `rakstu '${getDeleteItemLabel(type, id)}'`,
+        requirement: `prasību '${getDeleteItemLabel(type, id)}'`,
+        group:       `grupu '${getDeleteItemLabel(type, id)}' (prasības netiek dzēstas)`
       };
       const confirmed = await showActionDialog({
         title: "Apstiprināt dzēšanu",
-        message: `Dzēst ${labels[type] || id} '${getDeleteItemLabel(type, id)}'?`,
+        message: `Dzēst ${labels[type] || id}?`,
         confirmText: "Dzēst",
         cancelText: "Atcelt",
         danger: true

@@ -73,6 +73,9 @@ async function start() {
   registerDataRoutes(app, col);
   registerEntityRoutes(app, col);
   registerLinkRoutes(app, col);
+  app.use('/api', (req, res) => {
+    res.status(404).json({ error: `API route not found: ${req.method} ${req.originalUrl}` });
+  });
   registerStaticRoutes();
 
   app.listen(PORT, () => {

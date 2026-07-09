@@ -75,17 +75,16 @@ function renderPaperEvaluationRow(item) {
   const element = item.taxonomy || item.method || {};
   const code = element.Kods || item.taxonomyId || item.methodId || item.elementId || "-";
   const name = element.Nosaukums || "";
-  const badgeClass = item.matches ? "text-bg-success" : "text-bg-danger";
+  const badgeClass = item.pending ? "text-bg-secondary" : (item.matches ? "text-bg-success" : "text-bg-danger");
+  const badgeText = item.pending ? "Gaida" : (item.matches ? "Atbilst" : "Neatbilst");
   return `
     <tr>
       <td>
         <div class="fw-semibold">${escapeAiHtml(code)}</div>
         <div>${escapeAiHtml(name)}</div>
-      </td>
-      <td>
-        <div class="d-flex flex-column align-items-start gap-1">
+        <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
           ${item.isExistingLink ? '<span class="badge text-bg-primary">Eksistējošs</span>' : '<span class="badge text-bg-light text-dark">Kandidāts</span>'}
-          <span class="badge ${badgeClass}">${item.matches ? "Atbilst" : "Neatbilst"}</span>
+          <span class="badge ${badgeClass}">${badgeText}</span>
           <span class="small text-muted">${escapeAiHtml(formatAiConfidence(item.linkConfidence ?? item.confidence))}</span>
         </div>
       </td>
@@ -101,8 +100,7 @@ function renderPaperEvaluationTable(rows) {
       <table class="table table-sm align-middle mb-0">
         <thead>
           <tr>
-            <th>Saite</th>
-            <th>Status</th>
+            <th>Saite / statuss</th>
             <th>Skaidrojums</th>
             <th>Pamatojums</th>
           </tr>
@@ -136,10 +134,9 @@ function renderPaperTaxonomyEvaluations(container, evaluations = []) {
     const typeOrder = { Taxonomy: 0, Method: 1 };
     const typeCompare = typeOrder[linkTypeLabel(a)] - typeOrder[linkTypeLabel(b)];
     if (typeCompare) return typeCompare;
-    if (Boolean(a.isExistingLink) !== Boolean(b.isExistingLink)) return a.isExistingLink ? -1 : 1;
-    const aElement = a.taxonomy || a.method || {};
-    const bElement = b.taxonomy || b.method || {};
-    return String(aElement.Kods || "").localeCompare(String(bElement.Kods || ""), undefined, { numeric: true });
+    const aOrder = Number.isFinite(Number(a.aiOrder)) ? Number(a.aiOrder) : evaluations.indexOf(a);
+    const bOrder = Number.isFinite(Number(b.aiOrder)) ? Number(b.aiOrder) : evaluations.indexOf(b);
+    return aOrder - bOrder;
   });
   const taxonomyRows = sorted.filter(item => linkTypeLabel(item) === "Taxonomy");
   const methodRows = sorted.filter(item => linkTypeLabel(item) === "Method");
@@ -172,6 +169,9 @@ function initPaperPdfAiTool({ formId, buttonId, modeName = "aiLinkMode", statusI
   const results = resultsId ? document.getElementById(resultsId) : null;
   const modeDescription = form?.querySelector?.(".ai-link-mode-description");
   let selectedSingleLink = null;
+  let aiLinkResumeSignature = "";
+  let aiLinkResumeState = null;
+  const aiLinkResumeStorageKey = `paper-ai-link-resume:${formId}:${buttonId}`;
 
   if (!form || !button || !status || !fileInput) return;
 
@@ -213,6 +213,69 @@ function initPaperPdfAiTool({ formId, buttonId, modeName = "aiLinkMode", statusI
         ? "Atzīmē vienu taksonomijas vai metodes elementu saišu paneļos, ko vēlies pārbaudīt."
         : "AI pārbaudīs visas iespējamās taxonomy un method saites un atjaunos atzīmētās saites.";
     }
+  }
+
+  function getAiLinkResumeSignature(title, url, pdf, taxonomyIds, methodIds) {
+    return JSON.stringify({
+      title,
+      url,
+      pdfName: pdf?.name || "",
+      pdfSize: pdf?.size || 0,
+      pdfLastModified: pdf?.lastModified || 0,
+      taxonomyIds: (taxonomyIds || []).map(String).sort(),
+      methodIds: (methodIds || []).map(String).sort()
+    });
+  }
+
+  function getAiLinkInputSignature(title, url, pdf) {
+    return JSON.stringify({
+      title,
+      url,
+      pdfName: pdf?.name || "",
+      pdfSize: pdf?.size || 0,
+      pdfLastModified: pdf?.lastModified || 0
+    });
+  }
+
+  function setAiLinkResumeState(signature, state) {
+    aiLinkResumeSignature = signature;
+    aiLinkResumeState = state || null;
+    try {
+      if (state) {
+        sessionStorage.setItem(aiLinkResumeStorageKey, JSON.stringify({ signature, state }));
+      } else {
+        sessionStorage.removeItem(aiLinkResumeStorageKey);
+      }
+    } catch (err) {
+      // Resume state is helpful but non-critical.
+    }
+  }
+
+  function loadAiLinkResumeState(signature, inputSignature) {
+    if (aiLinkResumeState && aiLinkResumeSignature === signature) return aiLinkResumeState;
+    try {
+      const stored = JSON.parse(sessionStorage.getItem(aiLinkResumeStorageKey) || "null");
+      if (!stored?.state) return null;
+      if (stored.signature === signature) {
+        aiLinkResumeSignature = stored.signature;
+        aiLinkResumeState = stored.state;
+        return aiLinkResumeState;
+      }
+
+      const storedStage = stored.state?.candidateStage || {};
+      const storedInputSignature = storedStage.inputSignature || "";
+      const storedCounts = typeof getPaperLinkResumeCounts === "function"
+        ? getPaperLinkResumeCounts(stored.state)
+        : { remaining: 0 };
+      if (storedInputSignature && storedInputSignature === inputSignature && storedCounts.remaining > 0) {
+        aiLinkResumeSignature = signature;
+        aiLinkResumeState = stored.state;
+        return aiLinkResumeState;
+      }
+    } catch (err) {
+      sessionStorage.removeItem(aiLinkResumeStorageKey);
+    }
+    return null;
   }
 
   form.addEventListener("click", event => {
@@ -306,19 +369,49 @@ function initPaperPdfAiTool({ formId, buttonId, modeName = "aiLinkMode", statusI
     try {
       const beforeTaxonomyIds = includeExistingLinks ? getChecked("taxonomy") : [];
       const beforeMethodIds = includeExistingLinks ? getChecked("methods") : [];
+      const runSignature = getAiLinkResumeSignature(title, url, pdf, beforeTaxonomyIds, beforeMethodIds);
+      const inputSignature = getAiLinkInputSignature(title, url, pdf);
+      const resumeState = loadAiLinkResumeState(runSignature, inputSignature);
+      if (resumeState?.candidateStage) resumeState.candidateStage.inputSignature = inputSignature;
+      const resumeCounts = resumeState && typeof getPaperLinkResumeCounts === "function"
+        ? getPaperLinkResumeCounts(resumeState)
+        : { total: 0, completed: 0, remaining: 0 };
+      if (resumeState && resumeCounts.remaining > 0) {
+        setAiStatus(status, `Turpina pārbaudi: ${resumeCounts.completed}/${resumeCounts.total} kandidāti jau pārbaudīti...`, "text-muted");
+      }
       const suggestion = await suggestPaperWithTaxonomyLinksFromPdf({
         title,
         url,
         pdf,
         existingTaxonomyIds: beforeTaxonomyIds,
-        existingMethodIds: beforeMethodIds
+        existingMethodIds: beforeMethodIds,
+        resumeState,
+        inputSignature,
+        onStageChange: event => {
+          const total = Number(event.total || 0);
+          if (event.result?.resumeState) setAiLinkResumeState(runSignature, event.result.resumeState);
+          if (event.stage === "candidates" && event.status === "done") {
+            renderPaperTaxonomyEvaluations(results, event.result?.linkEvaluations || []);
+            const completed = Number(event.completed || 0);
+            setAiStatus(status, `Atrasti ${total} kandidāti. Pārbaudīti ${completed}/${total}.`, "text-muted");
+          } else if (event.stage === "resume") {
+            renderPaperTaxonomyEvaluations(results, event.result?.linkEvaluations || []);
+            setAiStatus(status, `Turpina pārbaudi: ${event.completed}/${event.total} kandidāti jau pārbaudīti...`, "text-muted");
+          } else if (event.stage === "detail" && event.status === "running") {
+            renderPaperTaxonomyEvaluations(results, event.result?.linkEvaluations || []);
+            setAiStatus(status, `AI pārbauda kandidātu ${event.current}/${event.total}...`, "text-muted");
+          } else if (event.stage === "detail" && event.status === "candidateDone") {
+            renderPaperTaxonomyEvaluations(results, event.result?.linkEvaluations || []);
+            const completed = Number(event.completed || event.current || 0);
+            setAiStatus(status, `AI pabeidza ${completed}/${event.total} kandidātu pārbaudes...`, "text-muted");
+          }
+        }
       });
       if (suggestion.found === false) {
         setAiStatus(status, suggestion.notes || "Raksts ar tieši šādu nosaukumu netika atrasts.", "text-danger");
         renderPaperTaxonomyEvaluations(results, suggestion.linkEvaluations || suggestion.taxonomyEvaluations || []);
         return;
       }
-
       applyPaperSuggestion(form, suggestion, {
         markChanges,
         beforeTaxonomyIds,
@@ -326,10 +419,17 @@ function initPaperPdfAiTool({ formId, buttonId, modeName = "aiLinkMode", statusI
       });
       clearSingleLinkSelection();
       renderPaperTaxonomyEvaluations(results, suggestion.linkEvaluations || suggestion.taxonomyEvaluations || []);
+      setAiLinkResumeState(runSignature, null);
 
       setAiStatus(status, "", "text-muted");
     } catch (err) {
-      setAiStatus(status, err.message, "text-danger");
+      const counts = aiLinkResumeState && typeof getPaperLinkResumeCounts === "function"
+        ? getPaperLinkResumeCounts(aiLinkResumeState)
+        : { total: 0, completed: 0, remaining: 0 };
+      const resumeNote = counts.remaining > 0
+        ? ` Pārbaudīti ${counts.completed}/${counts.total}; nospied pogu vēlreiz, lai turpinātu.`
+        : "";
+      setAiStatus(status, `${err.message}${resumeNote}`, "text-danger");
     } finally {
       button.disabled = false;
     }

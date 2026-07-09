@@ -23,6 +23,7 @@ function byId(items, id) {
 
 function labelFor(item) {
   if (!item) return "—";
+  if (item.Autori) return `${item.Nosaukums}`;
   if (item.Kods && item.Nosaukums) return `${item.Kods} ${item.Nosaukums}`;
   if (item.Kods && item.Apraksts) return `${item.Kods} ${item.Apraksts}`;
   return item.Kods || item.Nosaukums || item.ID;
@@ -101,14 +102,14 @@ function deleteUrl(type, id) {
   return `${API}/${routes[type]}/${encodeURIComponent(id)}`;
 }
 
-function deleteLabel(type) {
+function deleteLabel(type, item) {
   return {
-    taxonomy: "taxonomy elementu un visus tā pēcnācējus",
-    method: "metodi un visus tās pēcnācējus",
-    paper: "rakstu",
-    requirement: "prasību",
-    group: "grupu"
-  }[type] || "elementu";
+    taxonomy: `taxonomy elementu '${labelFor(item)}' un visus tā pēcnācējus`,
+    method: `metodi '${labelFor(item)}' un visus tās pēcnācējus`,
+    paper: `rakstu '${labelFor(item)}'`,
+    requirement: `prasību '${labelFor(item)}'`,
+    group: `grupu '${labelFor(item)}'`
+  }[type] || `elementu '${labelFor(item)}'`;
 }
 
 function setValue(id, value) {
@@ -216,7 +217,7 @@ function renderActions(type, item) {
   document.getElementById("deleteViewItem").addEventListener("click", async () => {
     const confirmed = await showActionDialog({
       title: "Apstiprināt dzēšanu",
-      message: `Dzēst ${deleteLabel(type)} '${labelFor(item)}'?`,
+      message: `Dzēst ${deleteLabel(type, item)}?`,
       confirmText: "Dzēst",
       cancelText: "Atcelt",
       danger: true
