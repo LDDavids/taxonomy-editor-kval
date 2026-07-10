@@ -50,6 +50,9 @@ const keypressListener = (event) => {
 
     case "r": { // Notīra selected stāvokli un rāda visu
       if (typeof resetExplorerView === "function") resetExplorerView();
+      // Clears trace mode summary diagram
+      const traceModeSummary = document.getElementById("traceModeSummary");
+      if (traceModeSummary) traceModeSummary.innerHTML = "";
       break;
     }
 

@@ -272,6 +272,353 @@ function renderMethods(activeElements, isSourcePanel, contextElements = new Set(
   renderMethodsNode(null, 0, activeIds, hasSel, isSourcePanel || false, getAllMethods(), contextIds);
 }
 
+function getGapMessageSourceItems(source) {
+  const sourceMap = {
+    papers: {
+      ids: selected.papers,
+      getInfo: getPaperGapInfo,
+      getStats: getPaperGapStats
+    },
+    requirements: {
+      ids: selected.requirements,
+      getInfo: getRequirementGapInfo,
+      getStats: getRequirementGapStats
+    },
+    taxonomy: {
+      ids: selected.taxonomy,
+      getInfo: getTaxonomyGapInfo,
+      getStats: getTaxonomyGapStats
+    },
+    methods: {
+      ids: selected.methods,
+      getInfo: getMethodGapInfo,
+      getStats: getMethodGapStats
+    }
+  };
+  return sourceMap[source] || null;
+}
+
+function getGapMessageTarget(source, stats, gapInfo) {
+  if (!stats || !gapInfo) return null;
+
+  if (gapHasNoConnections(source, stats)) {
+    if (source === "requirements") return "taxonomy";
+    if (source === "taxonomy") return "papers";
+    if (source === "papers") return "taxonomy";
+    if (source === "methods") return "papers";
+  }
+
+  if (source === "requirements") {
+    if (stats.taxonomyCount === 0) return "taxonomy";
+    if (stats.paperCount === 0) return "papers";
+    return null;
+  }
+
+  if (source === "taxonomy") {
+    if (stats.requirementCount === 0 && stats.paperCount === 0) return "papers";
+    if (stats.paperCount === 0) return "papers";
+    if (stats.methodCount === 0) return "methods";
+    if (stats.requirementCount === 0) return "requirements";
+    return null;
+  }
+
+  if (source === "papers") {
+    if (stats.methodCount === 0) return "methods";
+    if (stats.taxonomyCount === 0) return "taxonomy";
+    if (stats.requirementCount === 0) return "requirements";
+    return null;
+  }
+
+  if (source === "methods") {
+    if (stats.paperCount === 0) return "papers";
+    if (stats.requirementCount === 0) return "requirements";
+  }
+
+  return null;
+}
+
+function columnHasRenderedItems(columnId) {
+  const selectors = {
+    requirements: ".requirement-item",
+    taxonomy: ".taxonomy-item",
+    papers: ".paper-item",
+    methods: ".method-item"
+  };
+  const selector = selectors[columnId];
+  return selector ? document.querySelectorAll(`#${columnId} ${selector}`).length > 0 : true;
+}
+
+function gapHasNoConnections(source, stats) {
+  if (!stats) return false;
+  if (source === "taxonomy") {
+    return stats.requirementCount === 0 && stats.paperCount === 0 && stats.methodCount === 0;
+  }
+  return Number(stats.linkCount) === 0;
+}
+
+function getGapMessageReasons(source, targetColumn, stats) {
+  if (gapHasNoConnections(source, stats)) {
+    if (source === "requirements") {
+      return [
+        "the Requirement may be too implementation-specific or operational to map directly to the current Problem Features",
+        "the Requirement may need to be reformulated before it can be linked to scientific Problem Features",
+        "the Problem Features or Publication corpus may not yet contain concepts that represent this industrial need"
+      ];
+    }
+    if (source === "taxonomy") {
+      return [
+        "the Problem Feature may be too new, too broad, or too specialized for the current annotations",
+        "the analyzed Requirements and Publications may not cover this part of the Problem Features space",
+        "the Problem Features hierarchy may need maintenance if the element remains unused across the dataset"
+      ];
+    }
+    if (source === "papers") {
+      return [
+        "the Publication may not have been annotated with Problem Features or Solution Features yet",
+        "the Publication may use terminology that does not align cleanly with the current Problem Features",
+        "the Publication may fall outside the selected Requirement and Solution Feature scope"
+      ];
+    }
+    if (source === "methods") {
+      return [
+        "the Solution Feature may not appear in the analyzed Publication corpus",
+        "the Solution Feature may be too general, too specific, or represented under another Solution Feature category",
+        "the Publication-Solution Feature annotation set may need to be extended before this element can be interpreted"
+      ];
+    }
+  }
+
+  if (source === "requirements" && targetColumn === "taxonomy") {
+    return [
+      "the Requirement may describe integration, usability, data, or business-rule aspects rather than an EVRP Problem Feature",
+      "the Requirement may need to be reformulated before it can be linked to scientific Problem Features",
+      "the Problem Features hierarchy may be incomplete or too coarse-grained for this industrial Requirement"
+    ];
+  }
+
+  if (source === "requirements" && targetColumn === "papers") {
+    return [
+      "the Requirement-relevant problem variant may be underrepresented in the analyzed literature",
+      "industrial Requirements may include operational constraints that are rarely modeled in algorithmic Publications",
+      "the annotated corpus or Publication selection criteria may be too narrow to contain matching evidence"
+    ];
+  }
+
+  if (source === "taxonomy" && targetColumn === "papers") {
+    return [
+      "this Problem Feature area may be weakly represented or absent in the analyzed Publication set",
+      "matching Publications may use a broader, narrower, or different Problem Feature concept",
+      "the selected Problem Feature level may be too specific for the available literature evidence"
+    ];
+  }
+
+  if (source === "taxonomy" && targetColumn === "methods") {
+    return [
+      "the Problem Feature may be studied with only a narrow range of Solution Features",
+      "the available Publications may focus on the problem formulation without clearly reporting Solution Features",
+      "this may indicate opportunities for alternative Solution Features, hybrid approaches, decomposition, or learning-based techniques"
+    ];
+  }
+
+  if (source === "taxonomy" && targetColumn === "requirements") {
+    return [
+      "the literature-covered Problem Feature may not be relevant for the analyzed industrial context",
+      "the enterprise may not yet have the data, infrastructure, or process maturity to operationalize it",
+      "the Requirement elicitation process may be incomplete and the Problem Feature has not yet been discussed with domain experts"
+    ];
+  }
+
+  if (source === "papers" && targetColumn === "taxonomy") {
+    return [
+      "the Publication may not clearly state the Problem Features needed for annotation",
+      "the Publication may address a formulation outside the current Problem Features scope",
+      "the Problem Features hierarchy may need a broader or new concept to represent the Publication correctly"
+    ];
+  }
+
+  if (source === "papers" && targetColumn === "methods") {
+    return [
+      "the Publication may not describe a Solution Feature clearly enough to annotate",
+      "the Publication may focus on problem definition, experiments, or domain analysis rather than Solution Feature contribution",
+      "the Solution Feature may need to be added or represented at a higher Solution Feature hierarchy level"
+    ];
+  }
+
+  if (source === "papers" && targetColumn === "requirements") {
+    return [
+      "the Publication may cover a literature trend that is not present in the industrial Requirement set",
+      "the feature may be theoretically relevant but unnecessary in this enterprise context",
+      "the Requirement elicitation process may not yet include this research-covered capability"
+    ];
+  }
+
+  if (source === "methods" && targetColumn === "papers") {
+    return [
+      "the selected Solution Feature may not be used in the analyzed Publication corpus",
+      "the corpus may focus on other Solution Features for the relevant Problem Features",
+      "the Solution Feature may be known generally but absent from the selected EVRP literature subset"
+    ];
+  }
+
+  if (source === "methods" && targetColumn === "requirements") {
+    return [
+      "the Solution Feature appears in the research-side model but is not connected to Requirement-relevant Publications",
+      "the associated research direction may be distant from current industrial needs",
+      "the enterprise may not yet have the maturity, data, or infrastructure needed to motivate this Solution Feature"
+    ];
+  }
+
+  return [
+    "the gap may reflect a genuine research opportunity",
+    "it may also result from corpus size, selection criteria, or the chosen Problem Feature abstraction level",
+    "the gap should be interpreted before treating it as scientifically or practically important"
+  ];
+}
+
+function getGapMessageText(source, targetColumn, gapInfo) {
+  const gapType = gapInfo?.className || "";
+
+  if (gapHasNoConnections(source, gapInfo?.stats)) {
+    if (source === "requirements") {
+      return "Unmapped Requirement. The selected Requirement has no traceability connections, so it is not yet linked to Problem Features, Publications, or Solution Features.";
+    }
+    if (source === "taxonomy") {
+      return "Unused Problem Feature. The selected Problem Feature has no Requirement, Publication, or Solution Feature coverage in the current dataset.";
+    }
+    if (source === "papers") {
+      return "Unannotated Publication. The selected Publication has no traceability connections, so it is not yet represented through Problem Features, Requirements, or Solution Features.";
+    }
+    if (source === "methods") {
+      return "Unused Solution Feature. The selected Solution Feature has no Publication or Requirement coverage in the current dataset.";
+    }
+    return "No traceability connections. The current selection has no connections in any direction, so it cannot currently be interpreted through the Requirements-Problem Features-Publications-Solution Features chain.";
+  }
+
+  if (source === "requirements" && targetColumn === "taxonomy") {
+    return "Requirement to Problem Features gap. The selected Requirement is not linked to Problem Features, so it cannot yet be compared with Publications.";
+  }
+
+  if (source === "requirements" && targetColumn === "papers") {
+    return "Absence of matching Publications for the selected Requirement. The Requirement can be represented through Problem Features, but the analyzed literature does not provide matching scientific evidence.";
+  }
+
+  if (source === "taxonomy" && targetColumn === "papers") {
+    if (gapType === "gap-weak-coverage") {
+      return "Weak literature coverage for the selected Problem Feature. Matching Publications exist, but the available evidence is sparse or only indirect.";
+    }
+    return "Absence of matching Publications for the selected Problem Feature. The feature is relevant to Requirements, but no matching Publication coverage is available.";
+  }
+
+  if (source === "taxonomy" && targetColumn === "methods") {
+    return "Weak Solution Feature coverage for the selected Problem Feature. Publications cover the problem area, but the connected Solution Feature coverage is narrow or missing.";
+  }
+
+  if (source === "taxonomy" && targetColumn === "requirements") {
+    return "Literature Problem Feature absent from Requirements. The selected Problem Feature appears in the literature but is not linked to the analyzed industrial Requirement set.";
+  }
+
+  if (source === "papers" && targetColumn === "taxonomy") {
+    return "Publication to Problem Features gap. The selected Publication is not linked to Problem Features, so its problem coverage cannot yet be compared with Requirements.";
+  }
+
+  if (source === "papers" && targetColumn === "methods") {
+    return "Missing Solution Feature annotation for the selected Publication. The Publication is connected to the traceability model, but no Solution Feature is linked to it.";
+  }
+
+  if (source === "papers" && targetColumn === "requirements") {
+    return "Publication Problem Feature absent from Requirements. The selected Publication covers Problem Features that are not linked to the analyzed industrial Requirement set.";
+  }
+
+  if (source === "methods" && targetColumn === "papers") {
+    return "No Publication coverage for the selected Solution Feature. The Solution Feature is not used by any Publication in the analyzed corpus.";
+  }
+
+  if (source === "methods" && targetColumn === "requirements") {
+    return "Solution Feature absent from Requirement-relevant literature. The selected Solution Feature is used in research-side annotations, but it does not connect to the analyzed Requirement set.";
+  }
+
+  return "Detected analytical gap. The selected data shows a weak, missing, or underrepresented relationship in the traceability model.";
+}
+
+function getGapCandidatePriority(candidate) {
+  if (candidate.noConnections) return 0;
+  const targetPriority = {
+    papers: 1,
+    methods: 2,
+    requirements: 3,
+    taxonomy: 4
+  };
+  return targetPriority[candidate.target] || 9;
+}
+
+function renderGapMessage(targetColumn, messages) {
+  if (!targetColumn || !messages.length || columnHasRenderedItems(targetColumn)) return;
+
+  const container = $(`#${targetColumn}`);
+  if (!container.length) return;
+
+  const card = $('<div class="gap-explanation-message" role="status"></div>');
+  card.append($('<div class="gap-explanation-title"></div>').text("Detected gap"));
+
+  messages.forEach(message => {
+    const item = $('<div class="gap-explanation-entry"></div>');
+    item.append($('<span></span>').text(message.text));
+    if (message.reasons && message.reasons.length) {
+      const reasons = $('<ul class="gap-explanation-reasons"></ul>');
+      message.reasons.forEach(reason => {
+        reasons.append($('<li></li>').text(reason));
+      });
+      item.append($('<strong></strong>').text("Possible explanations"));
+      item.append(reasons);
+    }
+    card.append(item);
+  });
+
+  container.append(card);
+}
+
+function renderShowRelatedGapMessages(source) {
+  if (displayMode !== "filter") return;
+
+  const sourceConfig = getGapMessageSourceItems(source);
+  if (!sourceConfig || sourceConfig.ids.size === 0) return;
+
+  const candidates = [];
+
+  sourceConfig.ids.forEach(id => {
+    const stats = sourceConfig.getStats(id);
+    const gapInfo = sourceConfig.getInfo(id);
+    if (!gapInfo || !gapInfo.className || gapInfo.className === "covered") return;
+
+    const target = getGapMessageTarget(source, stats, gapInfo);
+    if (!target) return;
+    if (columnHasRenderedItems(target)) return;
+
+    const noConnections = gapHasNoConnections(source, stats);
+    const enrichedGapInfo = { ...gapInfo, stats };
+    candidates.push({
+      target,
+      noConnections,
+      gapClass: noConnections ? "no-connections" : gapInfo.className,
+      text: getGapMessageText(source, target, enrichedGapInfo),
+      reasons: getGapMessageReasons(source, target, stats)
+    });
+  });
+
+  const uniqueCandidates = [];
+  const seen = new Set();
+  candidates.forEach(candidate => {
+    const key = [candidate.target, candidate.gapClass].join(":");
+    if (seen.has(key)) return;
+    seen.add(key);
+    uniqueCandidates.push(candidate);
+  });
+
+  uniqueCandidates.sort((a, b) => getGapCandidatePriority(a) - getGapCandidatePriority(b));
+  const selectedGap = uniqueCandidates[0];
+  if (selectedGap) renderGapMessage(selectedGap.target, [selectedGap]);
+}
+
 function syncEditModeButtons() {
   if (editMode === "enable") {
     $(".edit-only-btn").show();

@@ -221,22 +221,22 @@ function getTaxonomyGapInfo(taxonomyId) {
     && (stats.paperCount < 3 || stats.directPaperCount === 0);
 
   if (stats.requirementCount > 0 && stats.paperCount === 0) {
-    return buildTaxonomyGapInfo("gap-no-papers", "Nav rakstu", stats, "Prasības ir saistītas ar elementu, bet rakstu nav.");
+    return buildTaxonomyGapInfo("gap-no-papers", "No Publications", stats, "Requirements are connected to this Problem Feature, but no Publications match it.");
   }
   if (weakPaperCoverage) {
-    return buildTaxonomyGapInfo("gap-weak-coverage", "Vājš pārklājums", stats, "Raksti ir atrasti, bet pārklājums ir mazs vai tikai netiešs.");
+    return buildTaxonomyGapInfo("gap-weak-coverage", "Weak coverage", stats, "Publications were found, but the coverage is limited or only indirect.");
   }
   if (stats.requirementCount > 0 && stats.paperCount >= 3 && stats.methodCount <= 1) {
-    return buildTaxonomyGapInfo("gap-low-methods", "Maz metožu", stats, "Problemātika ir pārklāta rakstos, bet izmantoto metožu daudzveidība ir zema.");
+    return buildTaxonomyGapInfo("gap-low-methods", "Low Solution Feature diversity", stats, "The problem area is covered by Publications, but the range of Solution Features is narrow.");
   }
   if (stats.paperCount > 0 && stats.requirementCount === 0) {
-    return buildTaxonomyGapInfo("gap-literature-only", "Nav prasību", stats, "Raksti šo elementu izmanto, bet prasībās tas neparādās.");
+    return buildTaxonomyGapInfo("gap-literature-only", "No Requirements", stats, "Publications use this Problem Feature, but it does not appear in the Requirement set.");
   }
   if (stats.paperCount === 0 && stats.requirementCount === 0) {
-    return buildTaxonomyGapInfo("gap-unused", "Neizmantots", stats, "Elementam pašlaik nav saites.");
+    return buildTaxonomyGapInfo("gap-unused", "Unused Problem Feature", stats, "This Problem Feature currently has no connections.");
   }
   if (stats.paperCount > 0 && stats.requirementCount > 0) {
-    return buildTaxonomyGapInfo("", "Noklāts", stats, "Elementam ir saistītas prasības un raksti.");
+    return buildTaxonomyGapInfo("", "Covered", stats, "This Problem Feature has connected Requirements and Publications.");
   }
   return null;
 }
@@ -244,7 +244,7 @@ function getTaxonomyGapInfo(taxonomyId) {
 function buildTaxonomyGapInfo(className, label, stats, explanation) {
   return {
     className,
-    title: `${label}. ${explanation} Prasības: ${stats.requirementCount}; raksti: ${stats.paperCount}; metodes: ${stats.methodCount}.`
+    title: `${label}. ${explanation} Requirements: ${stats.requirementCount}; Publications: ${stats.paperCount}; Solution Features: ${stats.methodCount}.`
   };
 }
 
@@ -257,50 +257,50 @@ function buildGapInfo(className, label, explanation, counts) {
 
 function getRequirementGapInfo(requirementId) {
   const stats = getRequirementGapStats(requirementId);
-  const counts = `Taxonomy: ${stats.taxonomyCount}; raksti: ${stats.paperCount}.`;
+  const counts = `Problem Features: ${stats.taxonomyCount}; Publications: ${stats.paperCount}.`;
   if (stats.status === "missing-papers") {
-    return buildGapInfo(stats.status, "Nav rakstu", "Prasība ir saistīta ar taxonomy elementiem, bet nav atbilstošu rakstu.", counts);
+    return buildGapInfo(stats.status, "No Publications", "The Requirement is linked to Problem Features, but no matching Publications were found.", counts);
   }
   if (stats.status === "missing-requirements") {
-    return buildGapInfo(stats.status, "Nav taxonomy saišu", "Prasībai nav tiešu taxonomy saišu, bet ir netiešs rakstu pārklājums.", counts);
+    return buildGapInfo(stats.status, "No Problem Feature links", "The Requirement has no direct Problem Feature links, but there is indirect Publication coverage.", counts);
   }
   if (stats.status === "covered") {
-    return buildGapInfo(stats.status, "Noklāts", "Prasībai ir taxonomy saites un atbilstoši raksti.", counts);
+    return buildGapInfo(stats.status, "Covered", "The Requirement has Problem Feature links and matching Publications.", counts);
   }
-  return buildGapInfo(stats.status, "Nav saišu", "Prasībai pašlaik nav taxonomy saišu vai atbilstošu rakstu.", counts);
+  return buildGapInfo(stats.status, "No connections", "The Requirement currently has no Problem Feature links or matching Publications.", counts);
 }
 
 function getPaperGapInfo(paperId) {
   const stats = getPaperGapStats(paperId);
-  const counts = `Taxonomy: ${stats.taxonomyCount}; prasības: ${stats.requirementCount}; metodes: ${stats.methodCount}.`;
+  const counts = `Problem Features: ${stats.taxonomyCount}; Requirements: ${stats.requirementCount}; Solution Features: ${stats.methodCount}.`;
   if (stats.status === "gap-low-methods") {
-    return buildGapInfo(stats.status, "Nav metožu", "Rakstam nav piesaistītu risinājumu metožu.", counts);
+    return buildGapInfo(stats.status, "No Solution Features", "The Publication has no connected Solution Features.", counts);
   }
   if (stats.status === "missing-requirements") {
-    return buildGapInfo(stats.status, "Nav prasību", "Rakstam ir taxonomy saites, bet nav atbilstošu prasību.", counts);
+    return buildGapInfo(stats.status, "No Requirements", "The Publication has Problem Feature links, but no matching Requirements were found.", counts);
   }
   if (stats.status === "missing-papers") {
-    return buildGapInfo(stats.status, "Nav taxonomy saišu", "Rakstam nav taxonomy saišu, bet ir netieša prasību saistība.", counts);
+    return buildGapInfo(stats.status, "No Problem Feature links", "The Publication has no Problem Feature links, but there is indirect Requirement coverage.", counts);
   }
   if (stats.status === "covered") {
-    return buildGapInfo(stats.status, "Noklāts", "Rakstam ir taxonomy saites un atbilstošas prasības.", counts);
+    return buildGapInfo(stats.status, "Covered", "The Publication has Problem Feature links and matching Requirements.", counts);
   }
-  return buildGapInfo(stats.status, "Nav saišu", "Rakstam pašlaik nav taxonomy saišu vai atbilstošu prasību.", counts);
+  return buildGapInfo(stats.status, "No connections", "The Publication currently has no Problem Feature links or matching Requirements.", counts);
 }
 
 function getMethodGapInfo(methodId) {
   const stats = getMethodGapStats(methodId);
-  const counts = `Raksti: ${stats.paperCount}; prasības: ${stats.requirementCount}.`;
+  const counts = `Publications: ${stats.paperCount}; Requirements: ${stats.requirementCount}.`;
   if (stats.status === "missing-requirements") {
-    return buildGapInfo(stats.status, "Nav prasību", "Metode ir izmantota rakstos, bet nav atbilstošu prasību.", counts);
+    return buildGapInfo(stats.status, "No Requirements", "The Solution Feature is used in Publications, but no matching Requirements were found.", counts);
   }
   if (stats.status === "missing-papers") {
-    return buildGapInfo(stats.status, "Nav rakstu", "Metodei nav piesaistītu rakstu.", counts);
+    return buildGapInfo(stats.status, "No Publications", "The Solution Feature has no connected Publications.", counts);
   }
   if (stats.status === "covered") {
-    return buildGapInfo(stats.status, "Noklāts", "Metode ir izmantota rakstos ar atbilstošām prasībām.", counts);
+    return buildGapInfo(stats.status, "Covered", "The Solution Feature is used in Publications with matching Requirements.", counts);
   }
-  return buildGapInfo(stats.status, "Nav saišu", "Metodei pašlaik nav piesaistītu rakstu vai prasību.", counts);
+  return buildGapInfo(stats.status, "No connections", "The Solution Feature currently has no connected Publications or Requirements.", counts);
 }
 
 function getRequirementGapStats(requirementId) {
