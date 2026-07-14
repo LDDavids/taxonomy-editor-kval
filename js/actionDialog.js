@@ -4,10 +4,10 @@
 
 function showActionDialog(options = {}) {
   const {
-    title = "Apstiprināt darbību",
+    title = "Accept action",
     message = "",
-    confirmText = "Apstiprināt",
-    cancelText = "Atcelt",
+    confirmText = "Confirm",
+    cancelText = "Cancel",
     danger = false,
     showCancel = true
   } = options;
@@ -36,7 +36,7 @@ function showActionDialog(options = {}) {
     const closeButton = document.createElement("button");
     closeButton.type = "button";
     closeButton.className = "btn-close";
-    closeButton.setAttribute("aria-label", "Aizvērt");
+    closeButton.setAttribute("aria-label", "Close");
 
     header.append(heading, closeButton);
 

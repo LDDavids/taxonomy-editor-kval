@@ -19,12 +19,12 @@ function getTraceModeTitle() {
 
 function getTraceExampleLabel(source) {
   const labels = {
-    requirements: "Prasība",
-    taxonomy: "Taksonomija",
-    papers: "Raksts",
-    methods: "Metode"
+    requirements: "Requirement",
+    taxonomy: "Problem",
+    papers: "Publication",
+    methods: "Solution"
   };
-  return labels[source] || "Elements";
+  return labels[source] || "Element";
 }
 
 // Nosaka, kāds loģikas operators jāparāda katrai pārejai starp blakus kolonnām.

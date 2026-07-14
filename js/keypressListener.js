@@ -4,14 +4,26 @@
  */
 
 const keypressListener = (event) => {
-  if (event.key === "Escape") { // Pāriet atpakaļ uz index.html
-    const infoDialog = document.getElementById("infoDialog");
-    if (infoDialog && !infoDialog.hidden) return;
+  const infoDialog = document.getElementById("infoDialog");
+  const isInfoOpen = infoDialog && !infoDialog.hidden;
+
+  if (event.key.toLowerCase() === "i") {
+    const infoControl = isInfoOpen
+      ? document.getElementById("infoClose")
+      : document.getElementById("info");
+    if (infoControl) {
+      event.preventDefault();
+      infoControl.click();
+    }
     return;
   }
 
-  const infoDialog = document.getElementById("infoDialog");
-  if (infoDialog && !infoDialog.hidden) return;
+  if (event.key === "Escape") { // Pāriet atpakaļ uz index.html
+    if (isInfoOpen) return;
+    return;
+  }
+
+  if (isInfoOpen) return;
 
   switch (event.key.toLowerCase()) {
 

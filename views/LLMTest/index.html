@@ -27,39 +27,39 @@
   <div class="d-flex align-items-center justify-content-between gap-3 mb-4">
     <div>
       <h1 class="h3 mb-1">LLM Test</h1>
-      <p class="text-muted mb-0">Pārbaudi vienu taksonomijas elementu vai atrodi un izvērtē iespējamos taksonomijas kandidātus no PDF.</p>
+      <p class="text-muted mb-0">Test one problem feature or find and evaluate possible taxonomy candidates from PDF.</p>
     </div>
-    <a href="../Home/index.html" class="btn btn-outline-secondary">Atpakaļ</a>
+    <a href="../Home/index.html" class="btn btn-outline-secondary">Back</a>
   </div>
 
   <form id="taxonomyEvalForm" class="row g-3">
     <div class="col-12 col-xl-7 llm-test-controls">
       <div class="row g-3 llm-test-controls-inner">
         <div class="col-12">
-          <label class="form-label fw-semibold" for="paperPdf">Raksta PDF</label>
+          <label class="form-label fw-semibold" for="paperPdf">Publication PDF</label>
           <input type="file" class="form-control" id="paperPdf" accept="application/pdf,.pdf" required>
-          <div class="form-text">PDF jāatbilst izvēlētajam rakstam.</div>
+          <div class="form-text">PDF must match the selected publication.</div>
         </div>
 
         <div class="col-12 d-flex align-items-center gap-2 flex-wrap">
-          <button type="submit" class="btn btn-primary" id="evaluateButton">Pārbaudīt atbilstību</button>
-          <button type="button" class="btn btn-outline-primary" id="evaluateAllButton">Pārbaudīt iespējamos taksonomijas elementus</button>
-          <span class="small text-muted" id="evaluationStatus">Izvēlies rakstu, taksonomijas elementu un PDF.</span>
+          <button type="submit" class="btn btn-primary" id="evaluateButton">Test Compatibility</button>
+          <button type="button" class="btn btn-outline-primary" id="evaluateAllButton">Test Possible Problem Features</button>
+          <span class="small text-muted" id="evaluationStatus">Select a publication, problem feature, and PDF.</span>
         </div>
 
         <div class="col-12 llm-test-result-slot">
           <div class="border rounded p-3" id="resultPanel">
             <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
-              <h2 class="h5 mb-0">Rezultāts</h2>
-              <span class="badge text-bg-secondary" id="matchBadge">Nav pārbaudīts</span>
+              <h2 class="h5 mb-0">Result</h2>
+              <span class="badge text-bg-secondary" id="matchBadge">Not Evaluated</span>
             </div>
             <div class="llm-test-result-scroll">
               <dl class="row mb-0" id="singleResultSummary">
-                <dt class="col-sm-4">Saites pārliecība</dt>
+                <dt class="col-sm-4">Link Confidence</dt>
                 <dd class="col-sm-8" id="linkConfidenceValue">-</dd>
-                <dt class="col-sm-4">Skaidrojums</dt>
+                <dt class="col-sm-4">Explanation</dt>
                 <dd class="col-sm-8 text-break" id="explanationValue">-</dd>
-                <dt class="col-sm-4">Pamatojums</dt>
+                <dt class="col-sm-4">Evidence</dt>
                 <dd class="col-sm-8 text-break" id="evidenceValue">-</dd>
               </dl>
               <div id="promptResults" class="mt-3"></div>
@@ -71,13 +71,13 @@
     </div>
 
     <div class="col-12 col-xl-5 link-side">
-      <h5 class="mb-3">Izvēle</h5>
+      <h5 class="mb-3">Selection</h5>
       <div class="row gx-2 link-side-row">
         <div class="col-lg-7 col-md-7 link-side-col">
           <div class="card h-100">
             <div class="card-header d-flex align-items-center justify-content-between py-2">
-              <span class="fw-semibold">Papers</span>
-              <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('papers')">Notīrīt</button>
+              <span class="fw-semibold">Publications</span>
+              <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('papers')">Clear</button>
             </div>
             <div class="card-body p-1 panel-scroll"><div id="papers-list"></div></div>
           </div>
@@ -86,8 +86,8 @@
         <div class="col-lg-5 col-md-5 link-side-col">
           <div class="card h-100">
             <div class="card-header d-flex align-items-center justify-content-between py-2">
-              <span class="fw-semibold">Taksonomija</span>
-              <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('taxonomy')">Notīrīt</button>
+              <span class="fw-semibold">Problem Features</span>
+              <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('taxonomy')">Clear</button>
             </div>
             <div class="card-body p-1 panel-scroll"><div id="taxonomy-list"></div></div>
           </div>
@@ -146,7 +146,7 @@
         : `${Math.round(Number(value) * 100)}%`;
     }
 
-    function resetResult(label = "Nav pārbaudīts", showSummary = true) {
+    function resetResult(label = "Not Evaluated", showSummary = true) {
       matchBadge.textContent = label;
       matchBadge.className = "badge text-bg-secondary";
       singleResultSummary.hidden = !showSummary;
@@ -159,18 +159,18 @@
 
     function renderTwoStagePrompts({ candidatePrompt = "", detailPrompt = "", detailPending = false } = {}) {
       const detailBody = detailPending
-        ? '<p class="text-muted mb-0">2. soļa prompts tiks parādīts pēc detalizētās pārbaudes pieprasījuma sagatavošanas serverī.</p>'
-        : `<pre class="mb-0 small text-break">${escapeHtml(detailPrompt || "2. soļa prompts vēl nav pieejams.")}</pre>`;
+        ? '<p class="text-muted mb-0">2nd step prompts will be displayed after the detailed evaluation request is prepared on the server.</p>'
+        : `<pre class="mb-0 small text-break">${escapeHtml(detailPrompt || "2nd step prompts are not available yet.")}</pre>`;
 
       promptResults.innerHTML = `
         <div class="border rounded p-2 bg-light">
-          <h3 class="h6 mb-2">LLM prompti</h3>
+          <h3 class="h6 mb-2">LLM prompts</h3>
           <details class="mb-2">
-            <summary class="fw-semibold">1. solis: kandidātu atrašana</summary>
-            <pre class="mb-0 mt-2 small text-break">${escapeHtml(candidatePrompt || "1. soļa prompts vēl nav pieejams.")}</pre>
+            <summary class="fw-semibold">1st step: Finding candidates</summary>
+            <pre class="mb-0 mt-2 small text-break">${escapeHtml(candidatePrompt || "1st step prompts are not available yet.")}</pre>
           </details>
           <details ${detailPrompt ? "" : "open"}>
-            <summary class="fw-semibold">2. solis: kandidātu izvērtēšana</summary>
+            <summary class="fw-semibold">2nd step: Evaluating candidates</summary>
             <div class="mt-2">${detailBody}</div>
           </details>
         </div>
@@ -180,7 +180,7 @@
     function renderResult(evaluation) {
       singleResultSummary.hidden = false;
       const linkConfidence = evaluation.linkConfidence ?? evaluation.confidence;
-      matchBadge.textContent = `${evaluation.matches ? "Atbilst" : "Neatbilst"}${evaluation.isExistingLink ? " / Eksistējošs" : ""}`;
+      matchBadge.textContent = `${evaluation.matches ? "Matches" : "Does Not Match"}${evaluation.isExistingLink ? " / Existing" : ""}`;
       matchBadge.className = evaluation.matches ? "badge text-bg-success" : "badge text-bg-danger";
       linkConfidenceValue.textContent = formatPercent(linkConfidence);
       explanationValue.textContent = evaluation.explanation || evaluation.reason || "-";
@@ -197,7 +197,7 @@
         const bCode = String(b.taxonomy?.Kods || "");
         return aCode.localeCompare(bCode, undefined, { numeric: true });
       });
-      matchBadge.textContent = `${evaluations.length} kandidāti`;
+      matchBadge.textContent = `${evaluations.length} candidates`;
       matchBadge.className = evaluations.length > 0 ? "badge text-bg-primary" : "badge text-bg-secondary";
       singleResultSummary.hidden = true;
 
@@ -217,10 +217,10 @@
             </colgroup>
             <thead>
               <tr>
-                <th>Taksonomija</th>
+                <th>Problem Feature</th>
                 <th>Status</th>
-                <th>Skaidrojums</th>
-                <th>Pierādījums</th>
+                <th>Explanation</th>
+                <th>Evidence</th>
               </tr>
             </thead>
             <tbody>
@@ -237,8 +237,8 @@
                     </td>
                     <td>
                       <div class="d-flex flex-column align-items-start gap-1">
-                        ${item.isExistingLink ? '<span class="badge text-bg-primary">Eksistējošs</span>' : '<span class="badge text-bg-light text-dark">Kandidāts</span>'}
-                        <span class="badge ${badgeClass}">${item.matches ? "Atbilst" : "Neatbilst"}</span>
+                        ${item.isExistingLink ? '<span class="badge text-bg-primary">Existing</span>' : '<span class="badge text-bg-light text-dark">Candidate</span>'}
+                        <span class="badge ${badgeClass}">${item.matches ? "Matches" : "Does Not Match"}</span>
                         <span class="small fw-semibold">${escapeHtml(formatPercent(item.linkConfidence ?? item.confidence))}</span>
                       </div>
                     </td>
@@ -258,9 +258,9 @@
       renderTaxonomyList("taxonomy-list");
       keepSingleSelection("papers");
       keepSingleSelection("taxonomy");
-      setStatus("Izvēlies rakstu, taxonomy elementu un PDF.");
+      setStatus("Choose a publication and a problem feature.");
     }).catch(err => {
-      setStatus("Kļūda ielādējot datus: " + err.message, true);
+      setStatus("Error loading data: " + err.message, true);
     });
 
     form.addEventListener("submit", async event => {
@@ -269,22 +269,22 @@
       const selectedPapers = getChecked("papers");
       const selectedTaxonomy = getChecked("taxonomy");
       if (selectedPapers.length !== 1) {
-        setStatus("Izvēlies tieši vienu rakstu.", true);
+        setStatus("Choose exactly one publication.", true);
         return;
       }
       if (selectedTaxonomy.length !== 1) {
-        setStatus("Izvēlies tieši vienu taxonomy elementu.", true);
+        setStatus("Choose exactly one problem feature.", true);
         return;
       }
       if (!pdf) {
-        setStatus("Pievieno PDF failu.", true);
+        setStatus("Add a PDF file.", true);
         return;
       }
 
       button.disabled = true;
       batchButton.disabled = true;
-      resetResult("Pārbauda...");
-      setStatus("AI salīdzina PDF tekstu ar izvēlēto taxonomy elementu...");
+      resetResult("Checking...");
+      setStatus("AI comparing PDF text with the selected taxonomy element...");
 
       try {
         const evaluation = await evaluatePaperTaxonomyFromPdf({
@@ -293,7 +293,7 @@
           pdf
         });
         renderResult(evaluation);
-        setStatus("Pārbaude pabeigta.");
+        setStatus("Evaluation complete.");
       } catch (err) {
         setStatus(err.message, true);
       } finally {
@@ -306,18 +306,18 @@
       const pdf = paperPdf.files[0];
       const selectedPapers = getChecked("papers");
       if (selectedPapers.length !== 1) {
-        setStatus("Izvēlies tieši vienu rakstu.", true);
+        setStatus("Choose exactly one publication.", true);
         return;
       }
       if (!pdf) {
-        setStatus("Pievieno PDF failu.", true);
+        setStatus("Add a PDF file.", true);
         return;
       }
 
       button.disabled = true;
       batchButton.disabled = true;
-      resetResult("1. solis...", false);
-      setStatus("1. solis: AI meklē iespējamos taxonomy kandidātus visā sarakstā...");
+      resetResult("1st step...", false);
+      setStatus("1st step: AI searching for possible taxonomy candidates in the entire list...");
 
       try {
         const evaluation = await evaluatePaperTaxonomyTwoStageFromPdf({
@@ -328,18 +328,18 @@
             if (stage === 1 && status === "done") {
               renderTwoStagePrompts({ candidatePrompt: result.debugPrompt || "", detailPending: true });
               const count = Array.isArray(result.candidateTaxonomyIds) ? result.candidateTaxonomyIds.length : 0;
-              setStatus(`1. solis pabeigts: atrasti ${count} kandidāti. 2. solis: AI izvērtē kandidātus...`);
-              matchBadge.textContent = "2. solis...";
+              setStatus(`1st step complete: Found ${count} candidates. 2nd step: AI evaluating candidates...`);
+              matchBadge.textContent = "2nd step...";
             } else if (stage === 2 && status === "running") {
               if (Number.isFinite(Number(total))) {
-                setStatus(`2. solis: AI izvērtē kandidātu ${current}/${total}...`);
+                setStatus(`2nd step: AI evaluating candidate ${current}/${total}...`);
                 matchBadge.textContent = `${current}/${total}`;
               } else {
-                setStatus("2. solis: AI izvērtē atrastos un eksistējošos taxonomy kandidātus...");
-                matchBadge.textContent = "2. solis...";
+                setStatus("2nd step: AI evaluating candidates...");
+                matchBadge.textContent = "2nd step...";
               }
             } else if (stage === 2 && status === "candidateDone") {
-              setStatus(`2. solis: pabeigts ${current}/${total} kandidātiem...`);
+              setStatus(`2nd step: Evaluated ${current}/${total} candidates...`);
               matchBadge.textContent = `${current}/${total}`;
             } else if (stage === 2 && status === "done") {
               const currentCandidatePrompt = promptResults.querySelector("details pre")?.textContent || "";
@@ -352,7 +352,7 @@
         });
         renderTwoStagePrompts(evaluation.debugPrompts || {});
         renderBatchResult(evaluation);
-        setStatus("Divu soļu pārbaude pabeigta.");
+        setStatus("Two-step evaluation complete.");
       } catch (err) {
         setStatus(err.message, true);
       } finally {

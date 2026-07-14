@@ -207,22 +207,22 @@ function renderActions(type, item) {
   const actionsEl = document.getElementById("viewActions");
   if (!actionsEl) return;
   actionsEl.innerHTML = `
-    <a href="${editHref(type, item.ID)}" class="btn btn-outline-primary">Rediģēt</a>
-    <button type="button" class="btn btn-outline-danger" id="deleteViewItem">Dzēst</button>
+    <a href="${editHref(type, item.ID)}" class="btn btn-outline-primary">Edit</a>
+    <button type="button" class="btn btn-outline-danger" id="deleteViewItem">Delete</button>
   `;
   document.getElementById("deleteViewItem").addEventListener("click", async () => {
     const confirmed = await showActionDialog({
-      title: "Apstiprināt dzēšanu",
-      message: `Dzēst ${deleteLabel(type, item)}?`,
-      confirmText: "Dzēst",
-      cancelText: "Atcelt",
+      title: "Confirm Deletion",
+      message: `Delete ${deleteLabel(type, item)}?`,
+      confirmText: "Delete",
+      cancelText: "Cancel",
       danger: true
     });
     if (!confirmed) return;
     const res = await fetch(deleteUrl(type, item.ID), { method: "DELETE" });
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
-      await showActionNotice("Dzēšana neizdevās", body.error || res.statusText);
+      await showActionNotice("Delete failed", body.error || res.statusText);
       return;
     }
     window.location.href = "../Home/index.html";
@@ -267,7 +267,7 @@ function fillPaper(item) {
   setValue("fieldGads", item.Gads);
   if (scholar) {
     scholar.href = scholarUrl;
-    scholar.textContent = item.URL ? "Atvērt rakstu" : "Meklēt Google Scholar";
+    scholar.textContent = item.URL ? "Open Publication" : "Search Google Scholar";
   }
   setValue("fieldNosaukums", item.Nosaukums);
   setValue("fieldAutori", item.Autori);
@@ -326,9 +326,9 @@ async function initViewPage() {
     await initData();
     const item = findEntity(type, id);
     if (!item) {
-      if (titleEl) titleEl.textContent = "Elements nav atrasts";
+      if (titleEl) titleEl.textContent = "Element not found";
       if (errorEl) {
-        errorEl.textContent = `Neizdevās atrast elementu ar ID: ${text(id)}`;
+        errorEl.textContent = `Failed to find element with ID: ${text(id)}`;
         errorEl.classList.remove("d-none");
       }
       return;
@@ -338,7 +338,7 @@ async function initViewPage() {
     renderActions(type, item);
     fillEntity(type, item);
   } catch (err) {
-    if (titleEl) titleEl.textContent = "Kļūda";
+    if (titleEl) titleEl.textContent = "Error";
     if (errorEl) {
       errorEl.textContent = err.message;
       errorEl.classList.remove("d-none");

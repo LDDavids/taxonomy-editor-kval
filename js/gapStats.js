@@ -200,8 +200,11 @@ function getRequirementConnectionClasses(requirementId) {
 
 function getPaperConnectionClasses(paperId) {
   const stats = getPaperGapStats(paperId);
+  const leftStatus = stats.requirementCount > 0
+    ? "green"
+    : stats.taxonomyCount > 0 ? "orange" : "red";
   return getConnectionVisualClasses({
-    leftCount: stats.taxonomyCount,
+    leftStatus,
     rightCount: stats.methodCount
   });
 }
@@ -230,7 +233,7 @@ function getTaxonomyGapInfo(taxonomyId) {
     return buildTaxonomyGapInfo("gap-low-methods", "Low Solution Feature diversity", stats, "The problem area is covered by Publications, but the range of Solution Features is narrow.");
   }
   if (stats.paperCount > 0 && stats.requirementCount === 0) {
-    return buildTaxonomyGapInfo("gap-literature-only", "No Requirements", stats, "Publications use this Problem Feature, but it does not appear in the Requirement set.");
+    return buildTaxonomyGapInfo("gap-literature-only", "No Requirements", stats, "This Problem Feature is covered by Publications, but the analyzed Requirement set does not currently express a matching industrial need.");
   }
   if (stats.paperCount === 0 && stats.requirementCount === 0) {
     return buildTaxonomyGapInfo("gap-unused", "Unused Problem Feature", stats, "This Problem Feature currently has no connections.");

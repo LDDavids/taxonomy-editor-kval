@@ -23,12 +23,12 @@
 
   <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
-      <h1 class="h4 mb-0" id="pageTitle">Atjaunot rakstu</h1>
-      <p class="text-muted mb-0">Atjauno esošu zinātnisko rakstu un tā saites.</p>
+      <h1 class="h4 mb-0" id="pageTitle">Update Publication</h1>
+      <p class="text-muted mb-0">Update an existing scientific paper and its links.</p>
     </div>
     <div class="d-flex gap-2">
-      <button type="submit" form="mainForm" class="btn btn-primary px-4">Saglabāt</button>
-      <a href="../Home/index.html" class="btn btn-outline-secondary">Atpakaļ</a>
+      <button type="submit" form="mainForm" class="btn btn-primary px-4">Save</button>
+      <a href="../Home/index.html" class="btn btn-outline-secondary">Back</a>
     </div>
   </div>
 
@@ -37,12 +37,12 @@
     <div class="col-12 col-xl-6">
       <div class="row g-3">
         <div class="col-12">
-          <label class="form-label fw-semibold">Nosaukums</label>
+          <label class="form-label fw-semibold">Title</label>
           <input type="text" class="form-control" name="Nosaukums" id="fieldNosaukums" required>
         </div>
 
         <div class="col-12">
-          <label class="form-label fw-semibold">Gads</label>
+          <label class="form-label fw-semibold">Year</label>
           <input type="number" class="form-control" name="Gads" id="fieldGads" min="1900" max="2100" required>
         </div>
 
@@ -52,28 +52,28 @@
         </div>
 
         <div class="col-12">
-          <label class="form-label fw-semibold">Autori</label>
-          <input type="text" class="form-control" name="Autori" id="fieldAutori" placeholder="Vārds Uzvārds, Vārds Uzvārds">
-          <div class="form-text">Vairākus autorus atdali ar komatu vai semikolu.</div>
+          <label class="form-label fw-semibold">Authors</label>
+          <input type="text" class="form-control" name="Autori" id="fieldAutori" placeholder="First Last, First Last">
+          <div class="form-text">Multiple authors separated by comma or semicolon.</div>
         </div>
 
         <div class="col-12">
           <input type="file" class="form-control form-control-sm mb-2" id="aiPaperPdf" accept="application/pdf,.pdf">
-          <div class="form-text mb-2">Atļauts PDF fails līdz 20 MB.</div>
+          <div class="form-text mb-2">Allowed PDF file up to 20 MB.</div>
           <div class="ai-link-mode-panel mb-2">
-            <div class="btn-group btn-group-sm" role="group" aria-label="AI saišu pārbaudes režīms">
+            <div class="btn-group btn-group-sm" role="group" aria-label="AI link verification mode">
               <input type="radio" class="btn-check" name="aiLinkMode" id="aiLinkModeAll" value="all" autocomplete="off" checked>
-              <label class="btn btn-outline-secondary" for="aiLinkModeAll">Visas saites</label>
+              <label class="btn btn-outline-secondary" for="aiLinkModeAll">All links</label>
               <input type="radio" class="btn-check" name="aiLinkMode" id="aiLinkModeSingle" value="single" autocomplete="off">
-              <label class="btn btn-outline-secondary" for="aiLinkModeSingle">Viena saite</label>
+              <label class="btn btn-outline-secondary" for="aiLinkModeSingle">Single link</label>
             </div>
             <div class="ai-link-mode-description" id="aiLinkModeDescription">
-              AI pārbaudīs visas iespējamās taxonomy un method saites.
+              AI will verify all possible Problem Feature and Solution Feature links.
             </div>
           </div>
           <div class="d-flex align-items-center gap-2 flex-wrap">
             <button type="button" class="btn btn-outline-secondary btn-sm" id="aiSuggestPaper">
-              Pārbaudīt ar AI
+              Verify with AI
             </button>
             <span class="small text-muted" id="aiSuggestStatus">
             </span>
@@ -84,15 +84,15 @@
     </div>
 
     <div class="col-12 col-xl-6 link-side">
-      <h5 class="mb-3">Saites</h5>
+      <h5 class="mb-3">Links</h5>
       <div class="row gx-2 link-side-row">
 
         <div class="col-lg-6 col-md-6 link-side-col">
           <div class="card h-100">
             <div class="card-header d-flex align-items-center justify-content-between py-2">
-              <span class="fw-semibold">Taksonomija</span>
+              <span class="fw-semibold">Problem Feature</span>
               <div class="d-flex gap-1">
-                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('taxonomy')">Notīrīt</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('taxonomy')">Clear</button>
               </div>
             </div>
             <div class="card-body p-1 panel-scroll"><div id="taxonomy-list"></div></div>
@@ -102,9 +102,9 @@
         <div class="col-lg-6 col-md-6 link-side-col">
           <div class="card h-100">
             <div class="card-header d-flex align-items-center justify-content-between py-2">
-              <span class="fw-semibold">Metodes</span>
+              <span class="fw-semibold">Solution Feature</span>
               <div class="d-flex gap-1">
-                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('methods')">Notīrīt</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('methods')">Clear</button>
               </div>
             </div>
             <div class="card-body p-1 panel-scroll"><div id="methods-list"></div></div>
@@ -127,9 +127,9 @@
     }
 
     initData().then(() => {
-      if (!params.id) { window.alert("Nav norādīts paper ID."); return; }
+      if (!params.id) { window.alert("No publication ID specified."); return; }
       const paper = getPaperById(params.id);
-      if (!paper) { window.alert(`Paper '${params.id}' nav atrasts.`); return; }
+      if (!paper) { window.alert(`Paper '${params.id}' not found.`); return; }
 
       document.getElementById('fieldNosaukums').value = paper.Nosaukums || '';
       document.getElementById('fieldURL').value       = paper.URL       || '';
@@ -158,7 +158,7 @@
         setPaperFormStatus(storedStatus, 'text-warning');
       }
 
-    }).catch(err => alert("Kļūda ielādējot datus: " + err.message));
+    }).catch(err => alert("Error loading data: " + err.message));
 
     document.getElementById('mainForm').addEventListener('submit', async function (e) {
       e.preventDefault();

@@ -422,9 +422,9 @@ function getGapMessageReasons(source, targetColumn, stats) {
 
   if (source === "taxonomy" && targetColumn === "requirements") {
     return [
-      "the literature-covered Problem Feature may not be relevant for the analyzed industrial context",
-      "the enterprise may not yet have the data, infrastructure, or process maturity to operationalize it",
-      "the Requirement elicitation process may be incomplete and the Problem Feature has not yet been discussed with domain experts"
+      "the Problem Feature may describe a research trend that is not relevant for the current industrial context",
+      "the capability may require data, infrastructure, planning processes, or system maturity that the enterprise does not yet have",
+      "the Requirement set may express this need at a broader level, or the topic may not yet have been discussed with domain experts"
     ];
   }
 
@@ -514,7 +514,7 @@ function getGapMessageText(source, targetColumn, gapInfo) {
   }
 
   if (source === "taxonomy" && targetColumn === "requirements") {
-    return "Literature Problem Feature absent from Requirements. The selected Problem Feature appears in the literature but is not linked to the analyzed industrial Requirement set.";
+    return "Literature-covered Problem Feature absent from Requirements. Publications cover this Problem Feature, but no analyzed Requirement currently points to the same area. This suggests a literature-to-practice gap rather than missing Publication coverage.";
   }
 
   if (source === "papers" && targetColumn === "taxonomy") {

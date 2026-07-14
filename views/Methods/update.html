@@ -20,12 +20,12 @@
 
   <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
-      <h1 class="h4 mb-0" id="pageTitle">Atjaunot metodi</h1>
-      <p class="text-muted mb-0">Atjauno esošu risinājuma metodi un tās saites.</p>
+      <h1 class="h4 mb-0" id="pageTitle">Update Solution Feature</h1>
+      <p class="text-muted mb-0">Update an existing solution feature and its links.</p>
     </div>
     <div class="d-flex gap-2">
-      <button type="submit" form="mainForm" class="btn btn-primary px-4">Saglabāt</button>
-      <a href="../Home/index.html" class="btn btn-outline-secondary">Atpakaļ</a>
+      <button type="submit" form="mainForm" class="btn btn-primary px-4">Save</button>
+      <a href="../Home/index.html" class="btn btn-outline-secondary">Back</a>
     </div>
   </div>
 
@@ -34,39 +34,39 @@
     <div class="col-12 col-xl-6">
       <div class="row g-3">
         <div class="col-12">
-          <label class="form-label fw-semibold">Kods</label>
+          <label class="form-label fw-semibold">Code</label>
           <input type="text" class="form-control" name="Kods" id="fieldKods" required>
         </div>
 
         <div class="col-12">
-          <label class="form-label fw-semibold">Nosaukums</label>
+          <label class="form-label fw-semibold">Name</label>
           <input type="text" class="form-control" name="Nosaukums" id="fieldNosaukums" required>
         </div>
 
         <div class="col-12">
-          <label class="form-label fw-semibold">Apraksts</label>
+          <label class="form-label fw-semibold">Description</label>
           <textarea class="form-control" name="Apraksts" id="fieldApraksts" rows="2"></textarea>
         </div>
 
         <div class="col-12">
-          <label class="form-label fw-semibold">Vecāks (Parent)</label>
+          <label class="form-label fw-semibold">Parent</label>
           <select class="form-select" name="ParentID" id="parentSelect">
-            <option value="">— Nav vecāka —</option>
+            <option value="">— No parent —</option>
           </select>
         </div>
       </div>
     </div>
 
     <div class="col-12 col-xl-6 link-side">
-      <h5 class="mb-3">Saites</h5>
+      <h5 class="mb-3">Links</h5>
       <div class="row gx-2 link-side-row">
 
         <div class="col-lg-12 col-md-12 link-side-col">
           <div class="card h-100">
             <div class="card-header d-flex align-items-center justify-content-between py-2">
-              <span class="fw-semibold">Raksti</span>
+              <span class="fw-semibold">Publications</span>
               <div class="d-flex gap-1">
-                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('papers')">Notīrīt</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearAll('papers')">Clear</button>
               </div>
             </div>
             <div class="card-body p-1 panel-scroll"><div id="papers-list"></div></div>

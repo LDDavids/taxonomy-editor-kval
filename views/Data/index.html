@@ -14,27 +14,27 @@
 <body class="container py-2 data-page">
   <div class="d-flex align-items-center justify-content-between gap-3 mb-4">
     <div>
-      <h1 class="h3 mb-1">Dati</h1>
-      <p class="text-muted mb-0">Eksportē un aizvieto MongoDB kolekcijas.</p>
+      <h1 class="h3 mb-1">Data</h1>
+      <p class="text-muted mb-0">Export and replace MongoDB collections.</p>
     </div>
-    <a class="btn btn-sm btn-outline-secondary" href="../Home/index.html">Atpakaļ</a>
+    <a class="btn btn-sm btn-outline-secondary" href="../Home/index.html">Back</a>
   </div>
 
   <div class="data-actions">
     <section class="data-panel">
-      <h2 class="h5 mb-3">Eksportēt</h2>
-      <label class="form-label" for="exportCollection">Kolekcija</label>
+      <h2 class="h5 mb-3">Export</h2>
+      <label class="form-label" for="exportCollection">Collection</label>
       <select class="form-select mb-3" id="exportCollection"></select>
-      <button type="button" class="btn btn-primary" id="exportData">Lejupielādēt JSON</button>
+      <button type="button" class="btn btn-primary" id="exportData">Download JSON</button>
     </section>
 
     <section class="data-panel">
-      <h2 class="h5 mb-3">Ielādēt</h2>
-      <label class="form-label" for="importCollection">Mērķis</label>
+      <h2 class="h5 mb-3">Import</h2>
+      <label class="form-label" for="importCollection">Target</label>
       <select class="form-select mb-3" id="importCollection"></select>
       <input type="file" class="form-control mb-3" id="importFile" accept="application/json,.json,.jsonl,.ndjson">
-      <p class="text-muted mb-3">Atlasiet JSON failu, ko importēt.</p>
-      <button type="button" class="btn btn-danger" id="importData">Aizvietot atlasītos datus</button>
+      <p class="text-muted mb-3">Select a JSON file to import.</p>
+      <button type="button" class="btn btn-danger" id="importData">Replace Selected Data</button>
     </section>
   </div>
 
@@ -117,12 +117,12 @@
         return;
       }
 
-      const targetLabel = collection === "all" ? "visas kolekcijas" : collection;
+      const targetLabel = collection === "all" ? "all collections" : collection;
       const confirmed = await showActionDialog({
-        title: "Apstiprināt importu",
-        message: `Aizvietot ${targetLabel} ar šo failu?`,
-        confirmText: "Aizvietot",
-        cancelText: "Atcelt",
+        title: "Confirm Import",
+        message: `Replace ${targetLabel} with this file?`,
+        confirmText: "Replace",
+        cancelText: "Cancel",
         danger: true
       });
       if (!confirmed) return;

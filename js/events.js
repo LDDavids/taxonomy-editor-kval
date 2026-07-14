@@ -90,17 +90,17 @@ $(function () {
  
     if (action === "delete") {
       const labels = {
-        taxonomy:`taxonomy elementu '${getDeleteItemLabel(type, id)}' un visus tā pēcnācējus`,
-        method:      `metodi '${getDeleteItemLabel(type, id)}' un visus tās pēcnācējus`,
-        paper:       `rakstu '${getDeleteItemLabel(type, id)}'`,
-        requirement: `prasību '${getDeleteItemLabel(type, id)}'`,
-        group:       `grupu '${getDeleteItemLabel(type, id)}' (prasības netiek dzēstas)`
+        taxonomy:    `problem feature '${getDeleteItemLabel(type, id)}' and all its descendants`,
+        method:      `solution feature '${getDeleteItemLabel(type, id)}' and all its descendants`,
+        paper:       `paper '${getDeleteItemLabel(type, id)}'`,
+        requirement: `requirement '${getDeleteItemLabel(type, id)}'`,
+        group:       `group '${getDeleteItemLabel(type, id)}' (requirements are not deleted)`
       };
       const confirmed = await showActionDialog({
-        title: "Apstiprināt dzēšanu",
-        message: `Dzēst ${labels[type] || id}?`,
-        confirmText: "Dzēst",
-        cancelText: "Atcelt",
+        title: "Confirm Deletion",
+        message: `Delete ${labels[type] || id}?`,
+        confirmText: "Delete",
+        cancelText: "Cancel",
         danger: true
       });
       if (!confirmed) return;

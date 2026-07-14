@@ -304,8 +304,8 @@ JSON shape:
           methodIds: [],
           confidence: Number.isFinite(Number(suggestion.confidence)) ? Number(suggestion.confidence) : null,
           notes: title
-            ? "PDF neatbilst ievadītajam raksta nosaukumam vai nav nolasāms."
-            : "PDF nav nolasāms kā zinātnisks raksts.",
+            ? "PDF does not match the provided title or is not readable."
+            : "PDF is not readable as a scientific paper.",
           debugPrompt,
           model: aiResult.model,
           provider: aiResult.provider
@@ -450,7 +450,7 @@ JSON shape:
           linkEvaluations: [],
           notes: title
             ? `PDF title does not match selected paper title. PDF title: "${titleCheck.pdfTitle || "not found"}".`
-            : "PDF nav nolasāms kā zinātnisks raksts.",
+            : "PDF is not readable as a scientific paper.",
           debugPrompts,
           model: metadataResult.model,
           provider: metadataResult.provider
@@ -746,7 +746,7 @@ JSON shape:
           candidateLinks: [],
           notes: title
             ? `PDF title does not match selected paper title. PDF title: "${titleCheck.pdfTitle || "not found"}".`
-            : "PDF nav nolasāms kā zinātnisks raksts.",
+            : "PDF is not a scientific paper.",
           debugPrompts,
           model: metadataResult.model,
           provider: metadataResult.provider
