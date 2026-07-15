@@ -162,7 +162,7 @@ function renderRequirements(activeReqIds, isSourcePanel, contextReqIds = new Set
 
     container.append(`
       <div class="req-group-header d-flex align-items-center justify-content-between" data-group-id="${groupId || ''}">
-        <span>${renderDragHandle("group", groupId)}${groupObj.Nosaukums}</span>
+        <span>${renderDragHandle("group", groupId)} ${groupObj.Nosaukums}</span>
         ${groupId ? renderGroupActions(groupId) : ""}
       </div>
     `);
