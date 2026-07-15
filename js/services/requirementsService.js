@@ -18,12 +18,6 @@ function getGroupById(id) {
   return GROUPS.find(g => g.ID === id) || null;
 }
 
-// Atgriež grupas nosaukumu pēc GrupasID
-function getGroupName(grupasId) {
-  const group = getGroupById(grupasId);
-  return group ? group.Nosaukums : grupasId;
-}
-
 function getAllRequirementTaxonomyLinks() {
   return REQ_TAX.slice(); // { ReqID, TaxID }
 }

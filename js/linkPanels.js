@@ -171,15 +171,6 @@ function getChecked(panelId) {
     .map(c => c.value);
 }
 
-function selectAll(panelId) {
-  document.querySelectorAll(`[data-panel="${panelId}"] input.link-check`).forEach(c => {
-    c.checked = true;
-    // Atrod tuvāko vecāku neatkarīgi no tā, vai tā klase ir taxonomy-item, method-item vai link-item
-    const item = c.closest('[data-panel]');
-    if (item) item.classList.add('checked');
-  });
-}
-
 function clearAll(panelId) {
   document.querySelectorAll(`[data-panel="${panelId}"] input.link-check`).forEach(c => {
     c.checked = false;

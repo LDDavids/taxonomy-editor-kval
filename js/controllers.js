@@ -84,7 +84,7 @@ function renderTraceResult(result, source) {
   renderTaxonomy(result.taxonomy, source === "taxonomy", result.taxonomyContext);
   renderRequirements(result.requirements, source === "requirements", result.requirementContext);
   renderMethods(result.methods, source === "methods", result.methodContext);
-  renderShowRelatedGapMessages(source);
+  renderShowRelatedGapMessages(source, result);
   restorePendingSourceAnchor();
 }
 

@@ -177,9 +177,6 @@ function hasTaxonomyChildren(taxonomyId, taxonomy = getAllTaxonomy()) {
   return taxonomy.some(item => item.ParentID === taxonomyId);
 }
 
-function getTaxonomyVisualStatus(taxonomyId, hasChildren = hasTaxonomyChildren(taxonomyId)) {
-  return hasChildren ? "parent-node" : getTaxonomyGapStats(taxonomyId).status;
-}
 
 function getTaxonomyConnectionClasses(taxonomyId, hasChildren = hasTaxonomyChildren(taxonomyId)) {
   const stats = getTaxonomyGapStats(taxonomyId);

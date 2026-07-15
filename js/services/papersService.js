@@ -28,17 +28,6 @@ function getPaperMethodIds(paperId) {
   return new Set(PAPER_METHOD.filter(l => l.PaperID === paperId).map(l => l.MethodID));
 }
 
-function getPaperIdsFromTaxonomyIds(taxIds) {
-  const ids = new Set(taxIds || []);
-  if (ids.size === 0) return new Set();
-  return new Set(PAPER_TAX.filter(l => ids.has(l.TaxID)).map(l => l.PaperID));
-}
-
-function getTaxonomyIdsFromMethodId(methodId) {
-  const paperIds = new Set(PAPER_METHOD.filter(l => l.MethodID === methodId).map(l => l.PaperID));
-  return new Set(PAPER_TAX.filter(l => paperIds.has(l.PaperID)).map(l => l.TaxID));
-}
-
 function getMethodIdsFromPaperIds(paperIds) {
   const ids = new Set(paperIds || []);
   return new Set(PAPER_METHOD.filter(l => ids.has(l.PaperID)).map(l => l.MethodID));

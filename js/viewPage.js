@@ -170,7 +170,7 @@ function setList(id, items, renderItem) {
   if (!element) return;
   element.innerHTML = items.length
     ? items.map(renderItem).join("")
-    : `<div class="text-muted small p-2">Nav saistītu elementu.</div>`;
+    : `<div class="text-muted small p-2">No links.</div>`;
   setListHeaderCount(element, items.length);
 }
 

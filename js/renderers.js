@@ -323,9 +323,9 @@ function getGapMessageTarget(source, stats, gapInfo) {
   }
 
   if (source === "papers") {
-    if (stats.methodCount === 0) return "methods";
     if (stats.taxonomyCount === 0) return "taxonomy";
     if (stats.requirementCount === 0) return "requirements";
+    if (stats.methodCount === 0) return "methods";
     return null;
   }
 
@@ -335,6 +335,89 @@ function getGapMessageTarget(source, stats, gapInfo) {
   }
 
   return null;
+}
+
+function getGapMessageTargets(source, stats, gapInfo) {
+  if (!stats || !gapInfo) return [];
+  if (gapHasNoConnections(source, stats)) {
+    if (source === "taxonomy") return ["requirements", "papers"];
+    if (source === "papers") return ["taxonomy", "methods"];
+  }
+  const target = getGapMessageTarget(source, stats, gapInfo);
+  return target ? [target] : [];
+}
+
+function getGroupGapStats(source, result) {
+  if (!result) return null;
+  if (source === "requirements") {
+    return {
+      taxonomyCount: result.taxonomy?.size || 0,
+      paperCount: result.papers?.size || 0
+    };
+  }
+  if (source === "taxonomy") {
+    return {
+      requirementCount: result.requirements?.size || 0,
+      paperCount: result.papers?.size || 0,
+      methodCount: result.methods?.size || 0
+    };
+  }
+  if (source === "papers") {
+    return {
+      taxonomyCount: result.taxonomy?.size || 0,
+      requirementCount: result.requirements?.size || 0,
+      methodCount: result.methods?.size || 0
+    };
+  }
+  if (source === "methods") {
+    return {
+      paperCount: result.papers?.size || 0,
+      requirementCount: result.requirements?.size || 0
+    };
+  }
+  return null;
+}
+
+function getAndGroupGapTargets(source, result) {
+  const stats = getGroupGapStats(source, result);
+  if (!stats) return [];
+
+  if (source === "requirements") {
+    if (stats.taxonomyCount === 0) return ["taxonomy"];
+    if (stats.paperCount === 0) return ["papers"];
+  }
+
+  if (source === "taxonomy") {
+    const targets = [];
+    if (stats.requirementCount === 0) targets.push("requirements");
+    if (stats.paperCount === 0) targets.push("papers");
+    if (stats.paperCount > 0 && stats.methodCount === 0) targets.push("methods");
+    return targets;
+  }
+
+  if (source === "papers") {
+    const targets = [];
+    if (stats.taxonomyCount === 0) targets.push("taxonomy");
+    if (stats.taxonomyCount > 0 && stats.requirementCount === 0) targets.push("requirements");
+    if (stats.methodCount === 0) targets.push("methods");
+    return targets;
+  }
+
+  if (source === "methods") {
+    if (stats.paperCount === 0) return ["papers"];
+    if (stats.requirementCount === 0) return ["requirements"];
+  }
+
+  return [];
+}
+
+function getAndGroupGapInfo(source, result) {
+  const stats = getGroupGapStats(source, result);
+  if (!stats) return null;
+  return {
+    className: "and-group-gap",
+    stats
+  };
 }
 
 function columnHasRenderedItems(columnId) {
@@ -356,27 +439,17 @@ function gapHasNoConnections(source, stats) {
   return Number(stats.linkCount) === 0;
 }
 
+function usesSplitNoConnectionGap(source) {
+  return source === "taxonomy" || source === "papers";
+}
+
 function getGapMessageReasons(source, targetColumn, stats) {
-  if (gapHasNoConnections(source, stats)) {
+  if (gapHasNoConnections(source, stats) && !usesSplitNoConnectionGap(source)) {
     if (source === "requirements") {
       return [
         "the Requirement may be too implementation-specific or operational to map directly to the current Problem Features",
         "the Requirement may need to be reformulated before it can be linked to scientific Problem Features",
         "the Problem Features or Publication corpus may not yet contain concepts that represent this industrial need"
-      ];
-    }
-    if (source === "taxonomy") {
-      return [
-        "the Problem Feature may be too new, too broad, or too specialized for the current annotations",
-        "the analyzed Requirements and Publications may not cover this part of the Problem Features space",
-        "the Problem Features hierarchy may need maintenance if the element remains unused across the dataset"
-      ];
-    }
-    if (source === "papers") {
-      return [
-        "the Publication may not have been annotated with Problem Features or Solution Features yet",
-        "the Publication may use terminology that does not align cleanly with the current Problem Features",
-        "the Publication may fall outside the selected Requirement and Solution Feature scope"
       ];
     }
     if (source === "methods") {
@@ -478,15 +551,9 @@ function getGapMessageReasons(source, targetColumn, stats) {
 function getGapMessageText(source, targetColumn, gapInfo) {
   const gapType = gapInfo?.className || "";
 
-  if (gapHasNoConnections(source, gapInfo?.stats)) {
+  if (gapHasNoConnections(source, gapInfo?.stats) && !usesSplitNoConnectionGap(source)) {
     if (source === "requirements") {
       return "Unmapped Requirement. The selected Requirement has no traceability connections, so it is not yet linked to Problem Features, Publications, or Solution Features.";
-    }
-    if (source === "taxonomy") {
-      return "Unused Problem Feature. The selected Problem Feature has no Requirement, Publication, or Solution Feature coverage in the current dataset.";
-    }
-    if (source === "papers") {
-      return "Unannotated Publication. The selected Publication has no traceability connections, so it is not yet represented through Problem Features, Requirements, or Solution Features.";
     }
     if (source === "methods") {
       return "Unused Solution Feature. The selected Solution Feature has no Publication or Requirement coverage in the current dataset.";
@@ -506,7 +573,10 @@ function getGapMessageText(source, targetColumn, gapInfo) {
     if (gapType === "gap-weak-coverage") {
       return "Weak literature coverage for the selected Problem Feature. Matching Publications exist, but the available evidence is sparse or only indirect.";
     }
-    return "Absence of matching Publications for the selected Problem Feature. The feature is relevant to Requirements, but no matching Publication coverage is available.";
+    if ((gapInfo?.stats?.requirementCount || 0) > 0) {
+      return "Absence of matching Publications for the selected Problem Feature. The feature is relevant to Requirements, but no matching Publication coverage is available.";
+    }
+    return "No Publication coverage for the selected Problem Feature. No Publication is linked to this part of the Problem Feature space.";
   }
 
   if (source === "taxonomy" && targetColumn === "methods") {
@@ -514,6 +584,9 @@ function getGapMessageText(source, targetColumn, gapInfo) {
   }
 
   if (source === "taxonomy" && targetColumn === "requirements") {
+    if ((gapInfo?.stats?.paperCount || 0) === 0) {
+      return "Problem Feature absent from Requirements. No analyzed Requirement currently points to this part of the Problem Feature space.";
+    }
     return "Literature-covered Problem Feature absent from Requirements. Publications cover this Problem Feature, but no analyzed Requirement currently points to the same area. This suggests a literature-to-practice gap rather than missing Publication coverage.";
   }
 
@@ -522,7 +595,7 @@ function getGapMessageText(source, targetColumn, gapInfo) {
   }
 
   if (source === "papers" && targetColumn === "methods") {
-    return "Missing Solution Feature annotation for the selected Publication. The Publication is connected to the traceability model, but no Solution Feature is linked to it.";
+    return "Missing Solution Feature annotation for the selected Publication. No Solution Feature is linked to this Publication.";
   }
 
   if (source === "papers" && targetColumn === "requirements") {
@@ -540,7 +613,52 @@ function getGapMessageText(source, targetColumn, gapInfo) {
   return "Detected analytical gap. The selected data shows a weak, missing, or underrepresented relationship in the traceability model.";
 }
 
+function getGroupGapMessageText(source, targetColumn, gapInfo) {
+  if (source === "requirements" && targetColumn === "taxonomy") {
+    return "Selected Requirement group annotation gap. The group cannot be represented as a shared Problem Feature combination.";
+  }
+
+  if (source === "requirements" && targetColumn === "papers") {
+    return "Absence of matching Publications for selected Requirement group. The group maps to Problem Features, but no Publication covers the full combination.";
+  }
+
+  if (source === "taxonomy" && targetColumn === "requirements") {
+    return "Literature features absent from Requirements for selected Problem Feature group. No analyzed Requirement matches the full combination.";
+  }
+
+  if (source === "taxonomy" && targetColumn === "papers") {
+    return "Absence of matching Publications for selected Problem Feature group. No Publication covers the full feature combination.";
+  }
+
+  if (source === "taxonomy" && targetColumn === "methods") {
+    return "Weak Solution Feature coverage for selected Problem Feature group. Publications cover the group, but Solution Feature diversity is missing.";
+  }
+
+  if (source === "papers" && targetColumn === "taxonomy") {
+    return "Selected Publication group annotation gap. These Publications do not share a Problem Feature profile.";
+  }
+
+  if (source === "papers" && targetColumn === "requirements") {
+    return "Literature features absent from Requirements for selected Publication group. Their shared Problem Feature coverage is not linked to Requirements.";
+  }
+
+  if (source === "papers" && targetColumn === "methods") {
+    return "Weak Solution Feature coverage for selected Publication group. The group does not share a Solution Feature profile.";
+  }
+
+  if (source === "methods" && targetColumn === "papers") {
+    return "No Publication coverage for selected Solution Feature group. The analyzed corpus does not use the full combination.";
+  }
+
+  if (source === "methods" && targetColumn === "requirements") {
+    return "Solution Feature group absent from Requirement-relevant literature. The group does not connect to Requirements through Publications.";
+  }
+
+  return "Selected group gap. The selected elements do not have a shared traceability link.";
+}
+
 function getGapCandidatePriority(candidate) {
+  if (candidate.groupGap) return -1;
   if (candidate.noConnections) return 0;
   const targetPriority = {
     papers: 1,
@@ -577,7 +695,7 @@ function renderGapMessage(targetColumn, messages) {
   container.append(card);
 }
 
-function renderShowRelatedGapMessages(source) {
+function renderShowRelatedGapMessages(source, result = null) {
   if (displayMode !== "filter") return;
 
   const sourceConfig = getGapMessageSourceItems(source);
@@ -590,20 +708,34 @@ function renderShowRelatedGapMessages(source) {
     const gapInfo = sourceConfig.getInfo(id);
     if (!gapInfo || !gapInfo.className || gapInfo.className === "covered") return;
 
-    const target = getGapMessageTarget(source, stats, gapInfo);
-    if (!target) return;
-    if (columnHasRenderedItems(target)) return;
-
     const noConnections = gapHasNoConnections(source, stats);
     const enrichedGapInfo = { ...gapInfo, stats };
-    candidates.push({
-      target,
-      noConnections,
-      gapClass: noConnections ? "no-connections" : gapInfo.className,
-      text: getGapMessageText(source, target, enrichedGapInfo),
-      reasons: getGapMessageReasons(source, target, stats)
+    getGapMessageTargets(source, stats, gapInfo).forEach(target => {
+      if (columnHasRenderedItems(target)) return;
+      candidates.push({
+        target,
+        noConnections,
+        gapClass: noConnections ? "no-connections" : gapInfo.className,
+        text: getGapMessageText(source, target, enrichedGapInfo),
+        reasons: getGapMessageReasons(source, target, stats)
+      });
     });
   });
+
+  if (filterMode === "AND" && sourceConfig.ids.size > 1) {
+    const groupGapInfo = getAndGroupGapInfo(source, result);
+    getAndGroupGapTargets(source, result).forEach(target => {
+      if (!groupGapInfo || columnHasRenderedItems(target)) return;
+      candidates.push({
+        target,
+        noConnections: false,
+        groupGap: true,
+        gapClass: groupGapInfo.className,
+        text: getGroupGapMessageText(source, target, groupGapInfo),
+        reasons: getGapMessageReasons(source, target, groupGapInfo.stats)
+      });
+    });
+  }
 
   const uniqueCandidates = [];
   const seen = new Set();
@@ -615,6 +747,18 @@ function renderShowRelatedGapMessages(source) {
   });
 
   uniqueCandidates.sort((a, b) => getGapCandidatePriority(a) - getGapCandidatePriority(b));
+  const splitGroupGaps = uniqueCandidates.filter(candidate => candidate.groupGap);
+  if (splitGroupGaps.length) {
+    splitGroupGaps.forEach(candidate => renderGapMessage(candidate.target, [candidate]));
+    return;
+  }
+  const splitNoConnectionGaps = uniqueCandidates.filter(candidate =>
+    candidate.noConnections && usesSplitNoConnectionGap(source)
+  );
+  if (splitNoConnectionGaps.length > 1) {
+    splitNoConnectionGaps.forEach(candidate => renderGapMessage(candidate.target, [candidate]));
+    return;
+  }
   const selectedGap = uniqueCandidates[0];
   if (selectedGap) renderGapMessage(selectedGap.target, [selectedGap]);
 }
