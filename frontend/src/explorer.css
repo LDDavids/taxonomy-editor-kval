@@ -1,0 +1,45 @@
+.configurable-explorer {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.project-picker { width: auto; max-width: 16rem; }
+.configurable-explorer .explorer-grid { overflow-x: auto; }
+.configurable-explorer .explorer-column { min-width: 13rem; }
+.configurable-explorer .explorer-column .card-title { white-space: normal; overflow-wrap: anywhere; }
+.configurable-explorer .column-resizer { touch-action: none; }
+.project-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 100%;
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+}
+.project-items.project-requirements { gap: 0; }
+.project-row.hierarchy-weak-link { background-color: var(--color-warning-bg); }
+/* Layout and typography come from the classic item rules in style.css. */
+.project-row .project-label {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.project-row .project-label:focus-visible { outline: 2px solid currentColor; }
+.project-dialog {
+  width: min(45rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: .5rem;
+}
+.project-dialog::backdrop { background: rgb(0 0 0 / 40%); }
+
+@media (max-width: 740px) {
+  .configurable-explorer .home-title { max-width: none; }
+  .configurable-explorer .home-actions { margin-left: 0; padding-left: 0; }
+}

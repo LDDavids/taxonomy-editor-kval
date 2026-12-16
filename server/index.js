@@ -50,7 +50,54 @@ function getExportCollections(col) {
 }
 
 function registerStaticRoutes() {
-  ["Data", "Groups", "Methods", "Papers", "Requirements", "Taxonomy", "Home", "LLMTest"].forEach(viewDir => {
+  if (process.env.EXPLORER_SERVICE_URL) {
+    const explorerOrigin = new URL(process.env.EXPLORER_SERVICE_URL).origin;
+    // Preserve the familiar entry point while FastAPI serves the Vue build and examples.
+    app.get('/Projects', (req, res, next) => {
+      if (req.path.endsWith('/')) return next();
+      res.redirect('/Projects/');
+    });
+    app.use('/Projects', async (req, res) => {
+      const currentUser = req.path === '/api/users/me';
+      const projectList = req.path === '/api/projects';
+      const projectDetail = /^\/api\/projects\/[a-f0-9-]{36}$/i.test(req.path);
+      const writesProject = (projectList && req.method === 'POST') || (projectDetail && req.method === 'PUT');
+      if (req.method !== 'GET' && req.method !== 'HEAD' && !writesProject && !(currentUser && req.method === 'PUT')) {
+        return res.sendStatus(405);
+      }
+      const accountRoute = currentUser || projectList || projectDetail;
+      const headers = {};
+      if (accountRoute) {
+        res.set('Cache-Control', 'no-store');
+        const authorization = req.get('Authorization');
+        if (authorization) headers.Authorization = authorization;
+      }
+      if (writesProject) {
+        if (!req.is('application/json')) return res.sendStatus(415);
+        headers['Content-Type'] = 'application/json';
+      }
+      try {
+        const upstream = await fetch(explorerOrigin + req.url, {
+          method: req.method,
+          headers,
+          body: writesProject ? JSON.stringify(req.body) : undefined,
+          redirect: 'manual',
+          signal: AbortSignal.timeout(15000)
+        });
+        for (const header of ['content-type', 'cache-control', 'www-authenticate']) {
+          const value = upstream.headers.get(header);
+          if (value) res.set(header, value);
+        }
+        const body = await upstream.arrayBuffer();
+        res.status(upstream.status).send(Buffer.from(body));
+      } catch (error) {
+        console.error('Project Explorer request failed:', error);
+        res.status(502).send('Project Explorer is unavailable. Try refreshing in a moment.');
+      }
+    });
+  }
+
+  ["Data", "Groups", "Methods", "Papers", "Requirements", "Taxonomy", "Home", "LLMTest", "Projects"].forEach(viewDir => {
     app.use(`/${viewDir}`, express.static(path.join(APP_ROOT, 'views', viewDir)));
   });
   app.use(express.static(APP_ROOT));

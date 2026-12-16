@@ -1,0 +1,23 @@
+{
+  "name": "configurable-taxonomy-explorer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "test:unit": "vitest run"
+  },
+  "dependencies": {
+    "@auth0/auth0-vue": "^2.15.0",
+    "bootstrap": "^5.3.8",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.0",
+    "typescript": "~5.9.0",
+    "vite": "^7.0.0",
+    "vitest": "^4.0.0",
+    "vue-tsc": "^3.0.0"
+  }
+}

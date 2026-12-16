@@ -1,6 +1,6 @@
 # Docker
 
-Šī konfigurācija palaiž Express lietotni un MongoDB. MongoDB dati glabājas Docker volume, tāpēc tie saglabājas starp palaišanas reizēm.
+Šī konfigurācija palaiž Express lietotni, Vue un FastAPI rīku Project Explorer un MongoDB. MongoDB dati glabājas Docker volume, tāpēc tie saglabājas starp palaišanas reizēm.
 
 ## Palaišana
 
@@ -19,6 +19,25 @@ API ir pieejams:
 ```text
 http://localhost:3000/api/data
 ```
+
+## Project Explorer
+
+Choose **Project Explorer** from the home page or open [the explorer](http://localhost:3000/Projects/). The Publications example reads the existing MongoDB data through the classic API. Its record editing buttons open the classic forms.
+
+Sign in and use **New project** to define your own columns and allowed links, or **Make a copy** to customize an example. Custom projects appear under **My Projects** and are stored in MongoDB. Only the signed-in owner can open or edit them.
+
+Earlier projects still appear under **Saved in this browser**. Open one while signed in and choose **Save a copy to my account**. The browser copy stays available in read-only mode.
+
+For frontend checks, run `npm ci`, `npm run test:unit`, and `npm run build` in `frontend/`. To run the FastAPI tests including the ownership checks against a temporary MongoDB database, use `docker compose exec -T -e TEST_PROJECT_MONGO_URI=mongodb://mongodb:27017 explorer python -m unittest discover -s tests`.
+
+## Auth0 sign-in and registration
+
+1. In Auth0, create a **Single Page Application** and enable a database connection with sign-ups.
+2. Set **Allowed Callback URLs** and **Allowed Logout URLs** to `http://localhost:3000/Projects/`. Set **Allowed Web Origins** to `http://localhost:3000`.
+3. Create an Auth0 API with the **RS256** signing algorithm. Use its identifier as `AUTH0_AUDIENCE` and the SPA's Domain and Client ID as `AUTH0_DOMAIN` and `AUTH0_CLIENT_ID` in the project root's `.env`. These settings are public. Use the domain without `https://` or a trailing slash.
+4. Run `docker compose up -d --build` and open [Project Explorer](http://localhost:3000/Projects/). **Sign up** opens Auth0 Universal Login. On the first successful sign-in, FastAPI creates the user in `taxonomy_explorer.users`. New private projects are stored in `taxonomy_explorer.projects`.
+
+The Auth0 Vue SDK uses an access token for `PUT /Projects/api/users/me`. FastAPI checks the token's signature, issuer, audience, expiration, and application before saving a user. [Auth0 Vue guide](https://developer.auth0.com/resources/guides/spa/vue/basic-authentication/v2-javascript) · [Auth0 API token validation](https://auth0.com/docs/secure/tokens/access-tokens/validate-access-tokens)
 
 ## AI funkcija
 

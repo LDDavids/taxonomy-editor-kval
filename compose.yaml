@@ -2,8 +2,6 @@ services:
   mongodb:
     image: mongo:7
     restart: unless-stopped
-    ports:
-      - "27017:27017"
     volumes:
       - mongodb_data:/data/db
     healthcheck:
@@ -26,8 +24,22 @@ services:
       AI_PROVIDER: ${AI_PROVIDER:-google}
       GOOGLE_AI_API_KEY: ${GOOGLE_AI_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-gemini-flash-latest}
+      EXPLORER_SERVICE_URL: http://explorer:8000
     ports:
       - "3000:3000"
+
+  explorer:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    environment:
+      LEGACY_API_URL: http://app:3000/api/data
+      PROJECT_MONGO_URI: mongodb://mongodb:27017
+      PROJECT_DB_NAME: taxonomy_explorer
+      AUTH0_DOMAIN: ${AUTH0_DOMAIN:-}
+      AUTH0_CLIENT_ID: ${AUTH0_CLIENT_ID:-}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE:-}
 
 volumes:
   mongodb_data:

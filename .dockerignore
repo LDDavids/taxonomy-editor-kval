@@ -4,6 +4,10 @@
 .agents
 server/node_modules
 node_modules
+**/node_modules
+**/.venv
+**/__pycache__
+frontend/dist
 npm-debug.log
 .env
 *.log
