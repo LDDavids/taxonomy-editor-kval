@@ -6,27 +6,33 @@ import ExplorerColumn from "./ExplorerColumn.vue";
 import ItemDetails from "./ItemDetails.vue";
 import ItemEditor from "./ItemEditor.vue";
 import ProjectEditor from "./ProjectEditor.vue";
+import ProjectsHome from "./ProjectsHome.vue";
 import {
   listOwnedProjects, ProjectRequestError, readOwnedProject, saveOwnedProject,
   type OwnedProject, type ProjectSummary
 } from "./ownedProjects";
 import { classicDirectory, emptyProject, newId, type Column, type Item, type Project } from "./project";
-import { projectUrl } from "./projectNavigation";
+import { projectRoute, projectUrl } from "./projectNavigation";
 import { listProjects } from "./projectStorage";
 import { createExplorer, setItemLinks, type MatchMode } from "./trace";
 
 const props = defineProps<{ authStatus: "ready" | "unconfigured" | "unavailable" }>();
-const { account, accountError, loadAccount, clearAccount } = useAccount(props.authStatus === "ready");
+const { account, accountError, accountLoading, loadAccount, clearAccount } = useAccount(props.authStatus === "ready");
 
-const examples = [{ id: "publications", name: "Publications" }, { id: "team", name: "Team and Activities" }];
+const examples = [
+  { id: "publications", name: "Publications", description: "Explore publications, requirements and their links to problem and solution features." },
+  { id: "team", name: "Team and Activities", description: "See which team members and equipment are linked to each activity." }
+];
 const localProjects = ref<Project[]>([]);
 const ownedProjects = ref<ProjectSummary[]>([]);
 const revision = ref<number>();
 const saving = ref(false);
 const projectListError = ref("");
-const initialRoute = new URLSearchParams(location.search);
-const projectId = ref(initialRoute.get("project") || "publications");
-const detailItemId = ref(initialRoute.get("item"));
+const browserProjectsError = ref("");
+const projectListLoading = ref(false);
+const initialRoute = projectRoute(location.search);
+const projectId = ref(initialRoute.projectId);
+const detailItemId = ref(initialRoute.itemId);
 const project = ref<Project>();
 const mode = ref<MatchMode>("OR");
 const show = ref<"all" | "related">("all");
@@ -75,12 +81,15 @@ async function loadProjectList() {
   if (!session) return;
   const request = new AbortController();
   activeList = request;
+  projectListLoading.value = true;
   projectListError.value = "";
   try {
     const list = await listOwnedProjects(session, request.signal);
     if (!request.signal.aborted) ownedProjects.value = list;
   } catch {
     if (!request.signal.aborted) projectListError.value = "Could not load My Projects.";
+  } finally {
+    if (activeList === request) projectListLoading.value = false;
   }
 }
 
@@ -122,8 +131,6 @@ function toggleSelection(item: Item) {
 
 async function loadProject() {
   activeLoad?.abort();
-  const request = new AbortController();
-  activeLoad = request;
   clearSelection();
   editing.value = false;
   columnWidths.value = {};
@@ -131,7 +138,9 @@ async function loadProject() {
   project.value = undefined;
   revision.value = undefined;
   message.value = "";
-  const local = localProjects.value.find(item => item.id === projectId.value);
+  const id = projectId.value;
+  if (!id) return;
+  const local = localProjects.value.find(item => item.id === id);
   if (local) {
     project.value = local;
     return;
@@ -143,15 +152,17 @@ async function loadProject() {
     return;
   }
   message.value = "Loading project…";
+  const request = new AbortController();
+  activeLoad = request;
   try {
     if (session && !isExample.value) {
-      const saved = await readOwnedProject(session, projectId.value, request.signal);
+      const saved = await readOwnedProject(session, id, request.signal);
       if (request.signal.aborted) return;
       applySavedProject(saved);
       message.value = "";
       return;
     }
-    const response = await fetch(import.meta.env.BASE_URL + "api/examples/" + encodeURIComponent(projectId.value), { signal: request.signal });
+    const response = await fetch(import.meta.env.BASE_URL + "api/examples/" + encodeURIComponent(id), { signal: request.signal });
     if (!response.ok) throw new Error("Project request failed.");
     const loaded: Project = await response.json();
     if (request.signal.aborted) return;
@@ -160,36 +171,28 @@ async function loadProject() {
   } catch (error) {
     if (!request.signal.aborted) message.value = error instanceof ProjectRequestError && error.status === 404
       ? "Project not found or unavailable to this account."
-      : "Could not load this project. Switch projects to try again.";
+      : "Could not load this project.";
   }
 }
 
-function switchProject() {
-  notice.value = "";
-  history.replaceState(null, "", projectUrl(projectId.value));
-  void loadProject();
-}
-
 function syncRoute() {
-  const query = new URLSearchParams(location.search);
-  const nextProject = query.get("project") || "publications";
-  detailItemId.value = query.get("item");
+  const { projectId: nextProject, itemId } = projectRoute(location.search);
+  detailItemId.value = itemId;
   if (nextProject !== projectId.value) {
     closeDialog();
     notice.value = "";
     projectId.value = nextProject;
     void loadProject();
+    if (nextProject === null && account.value) void loadProjectList();
   }
 }
 
-function navigateToRecord(event: MouseEvent) {
+function navigate(event: MouseEvent) {
   const link = event.currentTarget as HTMLAnchorElement;
-  if (!link.pathname.startsWith("/Projects/") || event.button !== 0 ||
+  if (link.pathname !== projectUrl() || event.button !== 0 ||
       event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  // Keep the explorer's filters in memory when visiting a custom record and returning.
-  if (new URL(link.href).searchParams.has("item")) history.pushState(null, "", link.href);
-  else history.replaceState(null, "", link.href);
+  history.pushState(null, "", link.href);
   syncRoute();
   window.scrollTo(0, 0);
   void nextTick(() => document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true }));
@@ -225,9 +228,16 @@ async function saveSettings(updated: Project) {
   const existing = updated.id === project.value?.id ? revision.value : undefined;
   const saved = await persist(updated, existing);
   if (!saved) return;
-  activeLoad?.abort();
-  projectId.value = saved.id;
-  history.replaceState(null, "", projectUrl(saved.id));
+  if (saved.id !== projectId.value) {
+    activeLoad?.abort();
+    projectId.value = saved.id;
+    detailItemId.value = null;
+    columnWidths.value = {};
+    sortByColumn.value = {};
+    history.pushState(null, "", projectUrl(saved.id));
+    window.scrollTo(0, 0);
+    void nextTick(() => document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true }));
+  }
   applySavedProject(saved);
   editing.value = true;
   message.value = "";
@@ -316,7 +326,7 @@ function resize(column: Column, next: Column, event: PointerEvent) {
 
 function onKey(event: KeyboardEvent) {
   const target = event.target as HTMLElement | null;
-  if (detailItemId.value || event.altKey || event.ctrlKey || event.metaKey || dialog.value?.open ||
+  if (!projectId.value || detailItemId.value || event.altKey || event.ctrlKey || event.metaKey || dialog.value?.open ||
       target?.closest("input, textarea, select, [contenteditable]")) return;
   const key = event.key.toLowerCase();
   if (key === "a" || key === "s") mode.value = key === "a" ? "OR" : "AND";
@@ -330,7 +340,7 @@ onMounted(() => {
   try {
     localProjects.value = listProjects(localStorage);
   } catch {
-    notice.value = "Could not open saved browser projects.";
+    browserProjectsError.value = "Could not open saved browser projects.";
   }
   window.addEventListener("keydown", onKey);
   window.addEventListener("popstate", syncRoute);
@@ -346,6 +356,7 @@ onUnmounted(() => {
 watch(account, () => {
   activeList?.abort();
   ownedProjects.value = [];
+  projectListLoading.value = false;
   projectListError.value = "";
   if (account.value) {
     void loadProjectList();
@@ -353,7 +364,7 @@ watch(account, () => {
     syncRoute();
     if (previousProject !== projectId.value) return;
   }
-  if (!isExample.value && !isLocal.value) {
+  if (projectId.value && !isExample.value && !isLocal.value) {
     closeDialog();
     notice.value = "";
     void loadProject();
@@ -362,32 +373,29 @@ watch(account, () => {
 </script>
 
 <template>
-  <ItemDetails v-if="detailItemId && detailItem && project" :project="project" :item="detailItem" @navigate="navigateToRecord" />
+  <ProjectsHome v-if="!projectId" :owned="ownedProjects" :examples="examples" :browser-projects="localProjects"
+                :signed-in="!!account" :loading="accountLoading || projectListLoading" :can-sign-in="authStatus === 'ready'"
+                :list-error="projectListError" :browser-error="browserProjectsError" :saving="saving"
+                @open="navigate" @create="createProject()" @retry="loadProjectList">
+    <template #account>
+      <AuthControls v-if="authStatus === 'ready'" :account-ready="!!account" :account-error="accountError"
+                    @retry="loadAccount" @signing-out="clearAccount" />
+    </template>
+  </ProjectsHome>
+  <ItemDetails v-else-if="detailItemId && detailItem && project" :project="project" :item="detailItem" @navigate="navigate" />
   <main v-else-if="detailItemId" class="container py-4">
     <h1 class="h3" tabindex="-1">Item details</h1>
     <p role="status">{{ message || "This item could not be found." }}</p>
     <AuthControls v-if="authStatus === 'ready' && !account" :account-ready="false" :account-error="accountError"
                   @retry="loadAccount" @signing-out="clearAccount" />
-    <a :href="projectUrl(projectId)" @click="navigateToRecord">Back to Project Explorer</a>
+    <a :href="projectUrl(projectId)" @click="navigate">Back to project</a>
   </main>
   <main v-else class="configurable-explorer">
     <header class="home-header">
       <div class="home-header-main">
         <div class="home-title">
-          <h1 class="h3 mb-1" tabindex="-1">Project Explorer</h1>
-          <select v-model="projectId" aria-label="Project" class="form-select form-select-sm project-picker" :disabled="saving" @change="switchProject">
-            <option v-if="!isExample && !isLocal && !ownedProjects.some(item => item.id === projectId)"
-                    :value="projectId">{{ project?.name || "Private project" }}</option>
-            <optgroup label="Examples">
-              <option v-for="example in examples" :key="example.id" :value="example.id">{{ example.name }}</option>
-            </optgroup>
-            <optgroup v-if="ownedProjects.length" label="My Projects">
-              <option v-for="owned in ownedProjects" :key="owned.id" :value="owned.id">{{ owned.name }}</option>
-            </optgroup>
-            <optgroup v-if="localProjects.length" label="Saved in this browser">
-              <option v-for="local in localProjects" :key="local.id" :value="local.id">{{ local.name }}</option>
-            </optgroup>
-          </select>
+          <a :href="projectUrl()" class="small" @click="navigate">← All projects</a>
+          <h1 class="h3 mb-0" tabindex="-1">{{ project?.name || examples.find(example => example.id === projectId)?.name || "Project" }}</h1>
         </div>
 
         <div class="home-mode-controls">
@@ -417,12 +425,10 @@ watch(account, () => {
           <button type="button" class="btn btn-sm btn-outline-secondary" :disabled="!source" @click="clearSelection">Clear selection</button>
           <button type="button" class="btn btn-sm btn-outline-secondary" @click="openDialog('info')">Info</button>
           <a class="btn btn-sm btn-outline-secondary" href="/Data/index.html">Data</a>
-          <a class="btn btn-sm btn-outline-secondary" href="/">Classic explorer</a>
           <button v-if="project && !isOwned && account" type="button" class="btn btn-sm btn-outline-primary"
                   :disabled="saving" @click="createProject(true)">{{ isLocal ? "Save a copy to my account" : "Make a copy" }}</button>
           <button v-if="editing && isOwned" type="button" class="btn btn-sm btn-outline-primary"
                   :disabled="saving" @click="editSettings">Project settings</button>
-          <button v-if="account" type="button" class="btn btn-sm btn-primary" :disabled="saving" @click="createProject()">New project</button>
         </div>
       </div>
       <div v-if="source" class="d-flex flex-wrap gap-2 align-items-center" aria-live="polite">
@@ -431,9 +437,6 @@ watch(account, () => {
       <p v-if="message || notice" class="small mb-0" role="status">{{ message || notice }}</p>
       <p v-if="isLocal && !account" class="small mb-0">Sign in to save a copy of this browser project to your account.</p>
       <p v-if="saving" class="small mb-0" role="status">Saving project…</p>
-      <div v-if="projectListError" class="small" role="status">
-        {{ projectListError }} <button type="button" class="btn btn-link btn-sm p-0" @click="loadProjectList">Retry</button>
-      </div>
     </header>
 
     <div v-if="project && explorer && result" ref="grid" class="explorer-grid" :class="{ 'column-layout-enabled': editing }">
@@ -444,7 +447,7 @@ watch(account, () => {
         <ExplorerColumn :project="project" :column="column" :explorer="explorer" :result="result"
                         :source="source" :filter="!!source && show === 'related'" :editing="editing && canEdit && !saving"
                         v-model:sort="sortByColumn[column.id]" @select="toggleSelection"
-                        @view="navigateToRecord" @edit="editItem(column, $event)" @add="editItem(column)"
+                        @view="navigate" @edit="editItem(column, $event)" @add="editItem(column)"
                         @add-child="editItem(column, undefined, $event)">
           <template #heading>
             <h2 class="card-title column-drag-title mb-0" :draggable="editing && isOwned && !saving"
@@ -457,21 +460,21 @@ watch(account, () => {
       </section>
       <p v-if="project.columns.length === 0" class="p-3 text-body-secondary">Add your first column in Project settings.</p>
     </div>
-
-    <dialog ref="dialog" class="project-dialog" @cancel.prevent="cancelSettings"
-            :aria-labelledby="dialogContent === 'settings' ? 'settings-dialog-title' : dialogContent === 'item' ? 'item-dialog-title' : 'info-dialog-title'">
-      <p v-if="notice" class="small text-danger" role="alert">{{ notice }}</p>
-      <ProjectEditor v-if="dialogContent === 'settings' && settingsProject" :project="settingsProject"
-                     :saving="saving" @save="saveSettings" @close="cancelSettings" />
-      <ItemEditor v-if="dialogContent === 'item' && project && itemDialog" :project="project" v-bind="itemDialog"
-                  :saving="saving" @close="cancelSettings" @save="saveItem" @remove="deleteItem" />
-      <template v-if="dialogContent === 'info'">
-        <h2 id="info-dialog-title" class="h5">Using Project Explorer</h2>
-        <p>Click items in one column to see matching items in the others. OR matches any selection and AND matches every selection.</p>
-        <p>Blue marks a selection or match. Light blue marks an intermediate item. Yellow marks a weak link through the item hierarchy. Green edges indicate direct links and red edges indicate missing links.</p>
-        <p>Matches can be up to three links away. Press A or S to switch match mode, F or G to change display, and R to clear.</p>
-        <button type="button" class="btn btn-outline-secondary" @click="closeDialog">Close</button>
-      </template>
-    </dialog>
   </main>
+
+  <dialog ref="dialog" class="project-dialog" @cancel.prevent="cancelSettings"
+          :aria-labelledby="dialogContent === 'settings' ? 'settings-dialog-title' : dialogContent === 'item' ? 'item-dialog-title' : 'info-dialog-title'">
+    <p v-if="notice" class="small text-danger" role="alert">{{ notice }}</p>
+    <ProjectEditor v-if="dialogContent === 'settings' && settingsProject" :project="settingsProject"
+                   :saving="saving" @save="saveSettings" @close="cancelSettings" />
+    <ItemEditor v-if="dialogContent === 'item' && project && itemDialog" :project="project" v-bind="itemDialog"
+                :saving="saving" @close="cancelSettings" @save="saveItem" @remove="deleteItem" />
+    <template v-if="dialogContent === 'info'">
+      <h2 id="info-dialog-title" class="h5">Using Project Explorer</h2>
+      <p>Click items in one column to see matching items in the others. OR matches any selection and AND matches every selection.</p>
+      <p>Blue marks a selection or match. Light blue marks an intermediate item. Yellow marks a weak link through the item hierarchy. Green edges indicate direct links and red edges indicate missing links.</p>
+      <p>Matches can be up to three links away. Press A or S to switch match mode, F or G to change display, and R to clear.</p>
+      <button type="button" class="btn btn-outline-secondary" @click="closeDialog">Close</button>
+    </template>
+  </dialog>
 </template>

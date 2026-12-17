@@ -50,6 +50,10 @@ function getExportCollections(col) {
 }
 
 function registerStaticRoutes() {
+  // Keep the old navigation targets pointing to the project list while serving the classic UI separately.
+  app.get(['/', '/Home', '/Home/index.html'], (_req, res) => res.redirect('/Projects/'));
+  app.use('/Classic', express.static(path.join(APP_ROOT, 'views', 'Home')));
+
   if (process.env.EXPLORER_SERVICE_URL) {
     const explorerOrigin = new URL(process.env.EXPLORER_SERVICE_URL).origin;
     // Preserve the familiar entry point while FastAPI serves the Vue build and examples.
@@ -97,13 +101,10 @@ function registerStaticRoutes() {
     });
   }
 
-  ["Data", "Groups", "Methods", "Papers", "Requirements", "Taxonomy", "Home", "LLMTest", "Projects"].forEach(viewDir => {
+  ["Data", "Groups", "Methods", "Papers", "Requirements", "Taxonomy", "LLMTest", "Projects"].forEach(viewDir => {
     app.use(`/${viewDir}`, express.static(path.join(APP_ROOT, 'views', viewDir)));
   });
   app.use(express.static(APP_ROOT));
-  app.get('/', (req, res) => {
-    res.sendFile(path.join(APP_ROOT, 'views', 'Home', 'index.html'));
-  });
 }
 
 async function start() {

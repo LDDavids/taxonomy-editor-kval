@@ -22,7 +22,7 @@ http://localhost:3000/api/data
 
 ## Project Explorer
 
-Choose **Project Explorer** from the home page or open [the explorer](http://localhost:3000/Projects/). The Publications example reads the existing MongoDB data through the classic API. Its record editing buttons open the classic forms.
+The [home page](http://localhost:3000/) opens the Project Explorer project list. Open a project from **My Projects**, **Examples**, or **Saved in this browser**. Use **All projects** to return to the list. The [classic explorer](http://localhost:3000/Classic/) is available from the project list. The Publications example reads the existing MongoDB data through the classic API, and its record editing buttons still open the classic forms.
 
 Sign in and use **New project** to define your own columns and allowed links, or **Make a copy** to customize an example. Custom projects appear under **My Projects** and are stored in MongoDB. Only the signed-in owner can open or edit them.
 

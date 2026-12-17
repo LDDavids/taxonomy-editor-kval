@@ -1,11 +1,13 @@
 import { useAuth0 } from "@auth0/auth0-vue";
-import { onUnmounted, ref, shallowRef, watch } from "vue";
+import { computed, onUnmounted, ref, shallowRef, watch } from "vue";
 import type { AccountSession } from "./ownedProjects";
 
 export function useAccount(enabled: boolean) {
   const auth = enabled ? useAuth0() : undefined;
   const account = shallowRef<AccountSession>();
   const accountError = ref("");
+  const accountLoading = computed(() => !!auth && (auth.isLoading.value ||
+    (auth.isAuthenticated.value && !account.value && !accountError.value)));
   let activeRequest: AbortController | undefined;
 
   async function loadAccount() {
@@ -46,5 +48,5 @@ export function useAccount(enabled: boolean) {
   }, { immediate: true, flush: "sync" });
 
   onUnmounted(() => activeRequest?.abort());
-  return { account, accountError, loadAccount, clearAccount };
+  return { account, accountError, accountLoading, loadAccount, clearAccount };
 }
