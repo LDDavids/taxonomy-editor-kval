@@ -3,6 +3,7 @@ import os
 import unittest
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
+from hashlib import sha256
 from types import SimpleNamespace
 from unittest.mock import patch
 from uuid import uuid4
@@ -23,6 +24,8 @@ class ProjectOwnershipTests(unittest.IsolatedAsyncioTestCase):
             "AUTH0_DOMAIN": "example.eu.auth0.com",
             "AUTH0_CLIENT_ID": "project-explorer-spa",
             "AUTH0_AUDIENCE": "https://project-explorer.example/api",
+            "AUTH0_ADMIN_SUBJECTS": "auth0|administrator",
+            "SHARE_LINK_SECRET": "32" * 32,
             "PROJECT_MONGO_URI": os.environ["TEST_PROJECT_MONGO_URI"],
             "PROJECT_DB_NAME": f"taxonomy_test_{uuid4().hex}",
         })
@@ -51,10 +54,52 @@ class ProjectOwnershipTests(unittest.IsolatedAsyncioTestCase):
 
         self.owner = headers("auth0|owner")
         self.other = headers("auth0|other")
+        self.admin = headers("auth0|administrator")
         self.client = AsyncClient(transport=ASGITransport(app=app), base_url="http://test")
         self.addAsyncCleanup(self.client.aclose)
         self.content = team_project().model_dump(mode="json", exclude={"id"})
         self.creation = {"requestId": str(uuid4()), "content": self.content}
+
+    async def test_administrator_can_find_users_and_revoke_access_without_deleting_projects(self):
+        created = await self.client.post("/api/projects", headers=self.owner, json=self.creation)
+        project = created.json()
+        route = f"/api/projects/{project['id']}"
+        owner = (await self.client.put("/api/users/me", headers=self.owner)).json()
+        admin = (await self.client.put("/api/users/me", headers=self.admin)).json()
+        self.assertIs(admin["isAdmin"], True)
+        self.assertNotIn("isAdmin", owner)
+        self.assertEqual((await self.client.get("/api/admin/users", headers=self.other)).status_code, 403)
+        user_route = f"/api/admin/users/{owner['id']}"
+        self.assertEqual((await self.client.delete(user_route, headers=self.other)).status_code, 403)
+        request = await self.client.get("/api/admin/users", headers=self.admin, params={"q": "auth0|own"})
+        self.assertEqual([user["id"] for user in request.json()], [owner["id"]])
+        request = await self.client.get("/api/admin/users", headers=self.admin, params={"q": ".*"})
+        self.assertEqual(request.json(), [])
+        self.assertEqual((await self.client.get(route, headers=self.admin)).status_code, 404)
+        self.assertEqual((await self.client.delete(f"/api/admin/users/{admin['id']}", headers=self.admin)).status_code, 409)
+
+        link = await self.client.post(route + "/share", headers=self.owner)
+        shared = {"projectId": project["id"], "token": link.json()["token"]}
+        self.assertEqual((await self.client.post("/api/shared/resolve", json=shared)).status_code, 200)
+
+        for _ in range(2):
+            self.assertEqual((await self.client.delete(user_route, headers=self.admin)).status_code, 204)
+        for method, path, body in (
+            ("PUT", "/api/users/me", None),
+            ("GET", "/api/projects", None),
+            ("GET", route, None),
+            ("PUT", route, {"revision": project["revision"], "content": self.content}),
+            ("POST", "/api/projects", self.creation),
+            ("POST", route + "/share", None),
+        ):
+            result = await self.client.request(method, path, headers=self.owner, json=body)
+            self.assertEqual(result.status_code, 403, (path, result.text))
+        self.assertEqual((await self.client.post("/api/shared/resolve", json=shared)).status_code, 404)
+        stored = self.database.projects.find_one({"_id": project["id"]})
+        self.assertEqual(stored["ownerId"], owner["id"])
+        self.assertEqual(stored["content"], project["content"])
+        request = await self.client.get("/api/admin/users", headers=self.admin, params={"q": owner["id"]})
+        self.assertIs(request.json()[0]["revoked"], True)
 
     async def test_only_the_owner_can_list_read_or_update_a_private_project(self):
         created = await self.client.post("/api/projects", headers=self.owner, json=self.creation)
@@ -76,7 +121,10 @@ class ProjectOwnershipTests(unittest.IsolatedAsyncioTestCase):
         edited = deepcopy(self.content)
         edited["name"] = "Owner update"
         edited["items"][0]["values"] = {"score": 2.5}
+        edited["items"][0]["url"] = "https://example.com/team/anna"
         edited["columns"][0]["fields"] = [{"id": "score", "label": "Score", "type": "number"}]
+        edited["columns"][0]["secondaryFieldId"] = "score"
+        edited["columns"][0]["sortable"] = False
         update = {"revision": saved["revision"], "content": edited}
         self.assertEqual((await self.client.put(route, json=update)).status_code, 401)
         self.assertEqual((await self.client.put(route, headers=self.other, json=update)).status_code, 404)
@@ -87,6 +135,9 @@ class ProjectOwnershipTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.status_code, 200, result.text)
         self.assertEqual(result.json()["revision"], 2)
         self.assertEqual(result.json()["content"]["items"][0]["values"]["score"], 2.5)
+        self.assertEqual(result.json()["content"]["items"][0]["url"], "https://example.com/team/anna")
+        self.assertEqual(result.json()["content"]["columns"][0]["secondaryFieldId"], "score")
+        self.assertIs(result.json()["content"]["columns"][0]["sortable"], False)
         self.assertEqual((await self.client.get(route, headers=self.owner)).json(), result.json())
         listing = await self.client.get("/api/projects", headers=self.owner)
         self.assertEqual(listing.json(), [{"id": saved["id"], "name": "Owner update"}])
@@ -120,7 +171,81 @@ class ProjectOwnershipTests(unittest.IsolatedAsyncioTestCase):
         invalid_hierarchy["content"]["columns"][0]["hierarchical"] = True
         invalid_hierarchy["content"]["items"][0]["parentId"] = "mark"
         invalid_hierarchy["content"]["items"][1]["parentId"] = "anna"
-        for body in (invalid_link, invalid_hierarchy):
+        invalid_url = deepcopy(self.creation)
+        invalid_url["content"]["items"][0]["url"] = "javascript:alert(1)"
+        invalid_secondary = deepcopy(self.creation)
+        invalid_secondary["content"]["columns"][0]["secondaryFieldId"] = "count"
+        invalid_secondary["content"]["columns"][1]["fields"] = [{"id": "count", "label": "Count", "type": "number"}]
+        for body in (invalid_link, invalid_hierarchy, invalid_url, invalid_secondary):
             response = await self.client.post("/api/projects", headers=self.owner, json=body)
             self.assertEqual(response.status_code, 422)
         self.assertEqual(self.database.projects.count_documents({}), 0)
+
+    async def test_only_the_owner_can_manage_a_link_and_a_guest_can_only_read(self):
+        created = await self.client.post("/api/projects", headers=self.owner, json=self.creation)
+        project = created.json()
+        route = f"/api/projects/{project['id']}"
+        share_route = route + "/share"
+        resolve_route = "/api/shared/resolve"
+
+        for method in ("GET", "POST", "DELETE"):
+            self.assertEqual((await self.client.request(method, share_route)).status_code, 401)
+            self.assertEqual((await self.client.request(method, share_route, headers=self.other)).status_code, 404)
+        self.assertEqual((await self.client.get(share_route, headers=self.owner)).json(), {"active": False})
+
+        link = await self.client.post(share_route, headers=self.owner)
+        self.assertEqual(link.status_code, 201)
+        self.assertEqual(link.headers["cache-control"], "no-store")
+        token = link.json()["token"]
+        doc = self.database.projects.find_one()
+        self.assertEqual(doc["shareHash"], sha256(token.encode()).hexdigest())
+        self.assertNotIn(token, repr(doc))
+        status = await self.client.get(share_route, headers=self.owner)
+        self.assertEqual(status.json(), {"active": True, "token": token})
+        self.assertEqual(status.headers["cache-control"], "no-store")
+        self.assertEqual((await self.client.get(route, headers=self.owner)).json(), project)
+
+        lookup = {"projectId": project["id"], "token": token}
+        guest = await self.client.post(resolve_route, json=lookup)
+        self.assertEqual(guest.status_code, 200)
+        self.assertEqual(guest.headers["cache-control"], "no-store")
+        self.assertEqual(guest.json(), {"id": project["id"], **project["content"]})
+        self.assertEqual((await self.client.post(resolve_route, json=lookup, headers=self.other)).json(), guest.json())
+        bad_request = await self.client.post(resolve_route, json={**lookup, "projectId": "invalid"})
+        self.assertEqual(bad_request.status_code, 404)
+        self.assertNotIn(token, bad_request.text)
+
+        edited = {"revision": project["revision"], "content": {**self.content, "name": "New title"}}
+        denied = await self.client.put(route, headers={"Authorization": f"Bearer {token}"}, json=edited)
+        self.assertEqual(denied.status_code, 401)
+        self.assertEqual((await self.client.put(route, headers=self.other, json=edited)).status_code, 404)
+        updated = await self.client.put(route, headers=self.owner, json=edited)
+        self.assertEqual(updated.status_code, 200)
+        self.assertEqual((await self.client.post(resolve_route, json=lookup)).json()["name"], "New title")
+
+        renewed = await self.client.post(share_route, headers=self.owner)
+        self.assertEqual(renewed.status_code, 201)
+        self.assertNotEqual(renewed.json()["token"], token)
+        self.assertEqual((await self.client.post(resolve_route, json=lookup)).status_code, 404)
+        new_lookup = {**lookup, "token": renewed.json()["token"]}
+        status = await self.client.get(share_route, headers=self.owner)
+        self.assertEqual(status.json(), {"active": True, "token": new_lookup["token"]})
+        self.assertEqual((await self.client.post(resolve_route, json=new_lookup)).status_code, 200)
+
+        for _ in range(2):
+            revoked = await self.client.delete(share_route, headers=self.owner)
+            self.assertEqual(revoked.json(), {"active": False})
+        self.assertEqual((await self.client.post(resolve_route, json=new_lookup)).status_code, 404)
+        self.assertEqual((await self.client.get(share_route, headers=self.owner)).json(), {"active": False})
+
+    async def test_hash_only_viewing_link_stays_active(self):
+        created = await self.client.post("/api/projects", headers=self.owner, json=self.creation)
+        project_id = created.json()["id"]
+        share_route = f"/api/projects/{project_id}/share"
+        with patch.dict(os.environ, {"SHARE_LINK_SECRET": ""}):
+            token = (await self.client.post(share_route, headers=self.owner)).json()["token"]
+
+        status = await self.client.get(share_route, headers=self.owner)
+        self.assertEqual(status.json(), {"active": True})
+        lookup = {"projectId": project_id, "token": token}
+        self.assertEqual((await self.client.post("/api/shared/resolve", json=lookup)).status_code, 200)

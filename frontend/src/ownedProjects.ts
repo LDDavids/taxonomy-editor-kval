@@ -1,7 +1,9 @@
 import type { Project } from "./project";
+import type { ShareAccess } from "./projectNavigation";
 
 export interface AccountSession {
   id: string;
+  isAdmin: boolean;
   getToken: () => Promise<string>;
 }
 
@@ -24,12 +26,38 @@ async function request<T>(account: AccountSession, path: string, options: Reques
   const headers = new Headers(options.headers);
   headers.set("Authorization", `Bearer ${token}`);
   const response = await fetch(import.meta.env.BASE_URL + "api/projects" + path, { ...options, headers });
+  return readResponse(response);
+}
+
+export async function readResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
     const body = await response.json().catch(() => undefined);
     throw new ProjectRequestError(response.status,
       typeof body?.detail === "string" ? body.detail : "Could not complete the project request.");
   }
   return response.json();
+}
+
+export function readShareStatus(account: AccountSession, id: string, signal: AbortSignal) {
+  return request<{ active: boolean; token?: string }>(account, "/" + encodeURIComponent(id) + "/share", { signal });
+}
+
+export function createViewingLink(account: AccountSession, id: string, signal: AbortSignal) {
+  return request<{ token: string }>(account, "/" + encodeURIComponent(id) + "/share", { method: "POST", signal });
+}
+
+export function revokeViewingLink(account: AccountSession, id: string, signal: AbortSignal) {
+  return request<{ active: boolean }>(account, "/" + encodeURIComponent(id) + "/share", { method: "DELETE", signal });
+}
+
+export async function readSharedProject(access: ShareAccess, signal: AbortSignal): Promise<Project> {
+  const response = await fetch(import.meta.env.BASE_URL + "api/shared/resolve", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(access),
+    signal
+  });
+  return readResponse(response);
 }
 
 export function listOwnedProjects(account: AccountSession, signal: AbortSignal) {

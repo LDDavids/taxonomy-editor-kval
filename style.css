@@ -534,20 +534,6 @@ body:not(.home-page) .row.g-3 > [class*="col-"]:has(> .form-label) > :is(
   user-select: none;
 }
 
-/* === Data import/export panels === */
-.data-actions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 16px;
-}
-
-.data-panel {
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  padding: 16px;
-  background: var(--color-bg);
-}
-
 /* === Link panel containers === */
 #requirements,
 #taxonomy,

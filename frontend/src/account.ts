@@ -28,9 +28,13 @@ export function useAccount(enabled: boolean) {
         headers: { Authorization: `Bearer ${token}` },
         signal: request.signal
       });
+      if (response.status === 403) {
+        if (!request.signal.aborted) accountError.value = "Your access to this tool has been revoked.";
+        return;
+      }
       if (!response.ok) throw new Error("Could not open the account.");
-      const { id } = await response.json();
-      if (!request.signal.aborted) account.value = { id, getToken };
+      const { id, isAdmin } = await response.json();
+      if (!request.signal.aborted) account.value = { id, isAdmin: isAdmin === true, getToken };
     } catch {
       if (!request.signal.aborted) accountError.value = "Could not open your account.";
     }

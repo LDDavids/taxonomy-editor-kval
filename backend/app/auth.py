@@ -11,6 +11,7 @@ from pydantic import BaseModel
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 bearer_token = HTTPBearer(auto_error=False)
+TOKEN_CLOCK_TOLERANCE_SECONDS = 5
 
 
 class Auth0Config(BaseModel):
@@ -79,6 +80,8 @@ def verify_identity(
             algorithms=["RS256"],
             issuer=config.issuer,
             audience=config.audience,
+            # Auth0 and the local server can differ by a few seconds just after sign-in.
+            leeway=TOKEN_CLOCK_TOLERANCE_SECONDS,
             options={"require": ["iss", "aud", "sub", "exp"]},
         )
     except jwt.PyJWKClientConnectionError as error:

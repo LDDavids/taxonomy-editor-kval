@@ -1,12 +1,37 @@
 import unittest
 
+from fastapi import HTTPException
 from httpx import ASGITransport, AsyncClient
 
 from app.main import app
-from app.projects import publication_project
+from app.owned_projects import validate_project
+from app.projects import Column, ProjectContent, ProjectField, SecondaryText, publication_project
 
 
 class ProjectsTest(unittest.IsolatedAsyncioTestCase):
+    def test_project_column_limit_applies_to_writes(self):
+        content = ProjectContent(name="Wide", columns=[Column(id=str(i), label=f"Column {i}") for i in range(6)],
+                                 items=[], rules=[], links=[])
+        self.assertEqual(len(validate_project(content)["columns"]), 6)
+        content.columns.append(Column(id="extra", label="Extra"))
+        with self.assertRaises(HTTPException) as error:
+            validate_project(content)
+        self.assertEqual(error.exception.status_code, 422)
+
+    def test_secondary_text_accepts_distinct_fields_from_the_same_column(self):
+        column = Column(id="activity", label="Activity", groupingEnabled=False, fields=[
+            ProjectField(id="start", label="Start", type="time"), ProjectField(id="end", label="End", type="time")
+        ], secondaryText=SecondaryText(fieldIds=["start", "end"], separator=" - "))
+        content = ProjectContent(name="Schedule", columns=[column], items=[], rules=[], links=[])
+        saved = validate_project(content)["columns"][0]
+        self.assertEqual(saved["secondaryText"], {"fieldIds": ["start", "end"], "separator": " - "})
+        self.assertIs(saved["groupingEnabled"], False)
+        for field_ids in (["start", "unknown"], ["start", "start"]):
+            with self.subTest(field_ids=field_ids), self.assertRaises(HTTPException) as error:
+                content.columns[0].secondaryText = SecondaryText(fieldIds=field_ids)
+                validate_project(content)
+            self.assertEqual(error.exception.status_code, 422)
+
     async def test_examples_are_accessible(self):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             response = await client.get("/api/examples/team")

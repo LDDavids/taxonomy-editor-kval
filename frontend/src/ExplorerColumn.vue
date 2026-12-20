@@ -3,18 +3,21 @@ import { computed } from "vue";
 import addIcon from "../../icons/plus.svg";
 import editIcon from "../../icons/edit.svg";
 import viewIcon from "../../icons/view.svg";
-import { containsPair, type Column, type Item, type Project } from "./project";
-import { recordUrl } from "./projectNavigation";
+import { compareColumnItems, type ColumnSort } from "./columnSort";
+import { containsPair, formatSecondaryText, isGroupingEnabled, type Column, type Item, type Project } from "./project";
+import { recordUrl, type ShareAccess } from "./projectNavigation";
 import type { createExplorer } from "./trace";
 
 const props = defineProps<{
   project: Project;
   column: Column;
+  position: number;
   explorer: ReturnType<typeof createExplorer>;
   result: ReturnType<ReturnType<typeof createExplorer>["trace"]>;
   source: string;
   filter: boolean;
   editing: boolean;
+  share?: ShareAccess | null;
 }>();
 const emit = defineEmits<{
   select: [item: Item];
@@ -23,38 +26,46 @@ const emit = defineEmits<{
   add: [];
   addChild: [parent: Item];
 }>();
-const sort = defineModel<string>("sort", { default: "" });
-const sortableFields = computed(() => props.column.fields.filter(field => field.type !== "text" && field.type !== "url"));
+const sort = defineModel<ColumnSort>("sort", { default: () => ({ criterion: "default", direction: "asc" }) });
+const sortingEnabled = computed(() => props.column.sortable !== false);
+const hasPublicationYear = computed(() => props.column.id === "papers" &&
+  props.column.fields.some(field => field.id === "year" && field.type === "number"));
+const criterion = computed({
+  get: () => !sortingEnabled.value || (sort.value.criterion === "year" && !hasPublicationYear.value)
+    ? "default"
+    : sort.value.criterion,
+  set: (value: ColumnSort["criterion"]) => {
+    sort.value = { ...sort.value, criterion: value };
+  }
+});
+const nextDirection = computed(() => sort.value.direction === "asc" ? "desc" : "asc");
+const directionAction = computed(() =>
+  `Sort ${props.column.label} in ${nextDirection.value === "desc" ? "descending" : "ascending"} order`);
+
+function toggleDirection() {
+  sort.value = { ...sort.value, direction: nextDirection.value };
+}
 const classicRowClasses: Record<string, string> = {
   requirements: "requirement-item", taxonomy: "taxonomy-item", papers: "paper-item", methods: "method-item"
 };
 const rowStyle = computed(() => props.project.id === "publications" ? classicRowClasses[props.column.id] : "taxonomy-item");
 const rows = computed(() => {
   const items = props.project.items.filter(item => item.columnId === props.column.id);
+  const grouped = isGroupingEnabled(props.column, items);
   const byId = new Map(items.map(item => [item.id, item]));
-  const groups = new Map<string, { item: Item; level: number }[]>();
+  const groups = new Map<string, { item: Item; level: number; secondary: string }[]>();
   const seen = new Set<string>();
-  const [sortField, direction] = sort.value.split("|");
+  const ordering = { criterion: criterion.value, direction: sort.value.direction };
+  // Sort siblings together so each child stays under its parent in the explorer.
+  const compare = (a: Item, b: Item) => compareColumnItems(a, b, ordering);
 
-  function compare(a: Item, b: Item) {
-    if (!sortField) return 0;
-    const left = sortField === "label" ? a.label : a.values?.[sortField];
-    const right = sortField === "label" ? b.label : b.values?.[sortField];
-    if (left === undefined) return right === undefined ? 0 : 1;
-    if (right === undefined) return -1;
-    const order = typeof left === "number" && typeof right === "number"
-      ? left - right
-      : String(left).localeCompare(String(right), undefined, { numeric: true });
-    return direction === "desc" ? -order : order;
-  }
-
-  function add(item: Item, level: number, group = item.group ?? "") {
+  function add(item: Item, level: number, group = grouped ? item.group ?? "" : "") {
     if (seen.has(item.id)) return;
     seen.add(item.id);
     if (!props.filter || props.source === props.column.id ||
         props.result.related.has(item.id) || props.result.context.has(item.id)) {
       const entries = groups.get(group) ?? [];
-      entries.push({ item, level });
+      entries.push({ item, level, secondary: formatSecondaryText(props.column, item) });
       groups.set(group, entries);
     }
     const children = (props.explorer.children.get(item.id) ?? [])
@@ -71,8 +82,15 @@ function rowClasses(item: Item) {
   const active = props.result.related.has(item.id) || props.result.selected.has(item.id);
   const weak = props.result.weak.has(item.id) && !active;
   const context = props.result.context.has(item.id) && !active && !weak;
+  const highlight = {
+    active, "context-link": context, "hierarchy-weak-link": weak,
+    dimmed: !!props.source && props.source !== item.columnId && !active && !context && !weak
+  };
+
+  // Keep the classic black parent border while still highlighting selection and weak matches.
+  if (props.explorer.children.has(item.id)) return { ...highlight, "parent-node": true };
+
   const index = props.project.columns.findIndex(column => column.id === item.columnId);
-  // Show yellow only when a configured side is covered through hierarchy alone.
   const sides = props.project.columns.reduce((coverage, column, otherIndex) => {
     if (!containsPair(props.project.rules, item.columnId, column.id)) return coverage;
     const side = otherIndex < index ? "left" : "right";
@@ -81,9 +99,7 @@ function rowClasses(item: Item) {
   }, { left: [] as string[], right: [] as string[] });
   const color = (side: string[]) => side.includes("direct") ? "green" : side.includes("weak") ? "orange" : "red";
   return {
-    active, "context-link": context, "hierarchy-weak-link": weak,
-    dimmed: !!props.source && props.source !== item.columnId && !active && !context && !weak,
-    "parent-node": props.explorer.children.has(item.id),
+    ...highlight,
     [`conn-side-left-${color(sides.left)}`]: sides.left.length > 0,
     [`conn-side-right-${color(sides.right)}`]: sides.right.length > 0
   };
@@ -93,21 +109,19 @@ function rowClasses(item: Item) {
 <template>
   <div class="card">
     <div class="card-header d-flex align-items-center justify-content-between">
-      <slot name="heading">
-        <h2 class="card-title h6 m-0">{{ column.label }}</h2>
-      </slot>
-      <div class="d-flex gap-1 align-items-center" :class="{ 'paper-sort-controls': rowStyle === 'paper-item' }">
-        <select v-if="sortableFields.length"
-                v-model="sort" class="form-select form-select-sm"
-                :class="rowStyle === 'paper-item' ? 'paper-sort-select' : 'w-auto'" :aria-label="'Sort ' + column.label">
-          <option value="">Default order</option>
-          <option value="label|asc">A → Z</option>
-          <option value="label|desc">Z → A</option>
-          <template v-for="field in sortableFields" :key="field.id">
-            <option :value="field.id + '|desc'">{{ field.label }} ↓</option>
-            <option :value="field.id + '|asc'">{{ field.label }} ↑</option>
-          </template>
-        </select>
+      <h2 class="card-title h6 m-0">{{ position }}. {{ column.label }}</h2>
+      <div v-if="sortingEnabled || editing" class="d-flex gap-1 align-items-center column-sort-controls">
+        <template v-if="sortingEnabled">
+          <select v-model="criterion" class="form-select form-select-sm column-sort-select" :aria-label="'Sort ' + column.label + ' by'">
+            <option value="default">Default order</option>
+            <option value="name">Name</option>
+            <option v-if="hasPublicationYear" value="year">Year</option>
+          </select>
+          <button type="button" class="btn btn-sm btn-outline-secondary column-sort-direction"
+                  :aria-label="directionAction" :title="directionAction" :disabled="criterion === 'default'" @click="toggleDirection">
+            <span aria-hidden="true">{{ sort.direction === "asc" ? "↑" : "↓" }}</span>
+          </button>
+        </template>
         <button v-if="editing" type="button" class="btn btn-sm btn-outline-secondary header-add-button header-icon-button"
                 :aria-label="'Add item to ' + column.label" :title="'Add item to ' + column.label" @click="emit('add')">
           <img :src="addIcon" alt="" class="header-add-icon">
@@ -122,7 +136,7 @@ function rowClasses(item: Item) {
         </p>
         <template v-for="[group, items] of rows" :key="group">
           <div v-if="group" class="req-group-header">{{ group }}</div>
-          <div v-for="{ item, level } in items" :key="item.id" class="project-row"
+          <div v-for="{ item, level, secondary } in items" :key="item.id" class="project-row"
                :class="[rowStyle, rowClasses(item)]" :data-item-id="item.id" :style="{ marginInlineStart: Math.min(level, 8) * 12 + 'px' }">
             <button type="button" class="item-label project-label" :aria-pressed="result.selected.has(item.id)" @click="emit('select', item)">
               <template v-if="rowStyle === 'paper-item'">
@@ -132,9 +146,10 @@ function rowClasses(item: Item) {
               </template>
               <template v-else>
                 <strong v-if="item.code">{{ item.code }} </strong>
-                <small v-if="rowStyle === 'requirement-item'">{{ item.label }}</small>
-                <template v-else>{{ item.label }}</template>
+                <strong v-if="rowStyle === 'requirement-item'"><small>{{ item.label }}</small></strong>
+                <strong v-else>{{ item.label }}</strong>
               </template>
+              <template v-if="secondary">{{ " " }}<span class="project-secondary-text">{{ secondary }}</span></template>
             </button>
             <span class="item-actions" :class="{ 'view-only-actions': !editing }">
               <button v-if="editing && column.hierarchical" type="button" class="item-action"
@@ -146,7 +161,7 @@ function rowClasses(item: Item) {
                       :aria-label="'Edit ' + item.label" :title="'Edit ' + item.label" @click="emit('edit', item)">
                 <img :src="editIcon" alt="" class="edit-icon">
               </button>
-              <a class="item-action" :href="recordUrl(project.id, column.id, item.id)"
+              <a class="item-action" :href="recordUrl(project.id, column.id, item.id, share)"
                  :aria-label="'View ' + item.label" :title="'View ' + item.label" @click="emit('view', $event)">
                 <img :src="viewIcon" alt="" class="view-icon">
               </a>

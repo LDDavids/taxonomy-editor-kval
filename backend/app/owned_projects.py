@@ -10,9 +10,9 @@ from pymongo import ReturnDocument
 from pymongo.collection import Collection
 from pymongo.errors import DocumentTooLarge, DuplicateKeyError, PyMongoError
 
-from .auth import Auth0Identity, verify_identity
-from .projects import ProjectContent
-from .users import get_or_create_user, project_database, user_collection, user_id
+from .auth import Auth0Identity
+from .projects import MAX_COLUMNS, ProjectContent
+from .users import active_identity, get_or_create_user, project_database, user_collection, user_id
 
 router = APIRouter(prefix="/api/projects", tags=["Private projects"])
 
@@ -45,7 +45,7 @@ def project_collection() -> Collection:
     return project_database()["projects"]
 
 
-def owner_id(identity: Annotated[Auth0Identity, Depends(verify_identity)]) -> str:
+def owner_id(identity: Annotated[Auth0Identity, Depends(active_identity)]) -> str:
     return user_id(identity)
 
 
@@ -54,6 +54,8 @@ def validate_project(content: ProjectContent) -> dict:
     items = {item.id: item for item in content.items}
     if not content.name.strip():
         raise HTTPException(422, "Enter a project name.")
+    if len(content.columns) > MAX_COLUMNS:
+        raise HTTPException(422, f"A project can have at most {MAX_COLUMNS} columns.")
     if len(columns) != len(content.columns) or len(items) != len(content.items):
         raise HTTPException(422, "Column and item IDs must be unique.")
 
@@ -62,6 +64,13 @@ def validate_project(content: ProjectContent) -> dict:
         fields[column.id] = {field.id: field for field in column.fields}
         if len(fields[column.id]) != len(column.fields):
             raise HTTPException(422, "Field IDs must be unique within a column.")
+        secondary_ids = column.secondaryText.fieldIds if column.secondaryText else (
+            [column.secondaryFieldId] if column.secondaryFieldId is not None else []
+        )
+        if any(field_id not in fields[column.id] for field_id in secondary_ids):
+            raise HTTPException(422, "Secondary text must use a field from the same column.")
+        if len(set(secondary_ids)) != len(secondary_ids):
+            raise HTTPException(422, "Each secondary text field can only be used once.")
 
     parents = {}
     for item in content.items:
@@ -141,7 +150,7 @@ def list_owned_projects(
 def create_project(
     body: CreateProject,
     response: Response,
-    identity: Annotated[Auth0Identity, Depends(verify_identity)],
+    identity: Annotated[Auth0Identity, Depends(active_identity)],
     users: Annotated[Collection, Depends(user_collection)],
     projects: Annotated[Collection, Depends(project_collection)],
 ) -> OwnedProject:

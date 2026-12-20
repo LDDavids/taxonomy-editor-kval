@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { Item, Project } from "./project";
-import { projectUrl, recordUrl } from "./projectNavigation";
+import { externalUrl, isGroupingEnabled, type Item, type Project } from "./project";
+import { projectUrl, recordUrl, sharedProjectUrl, type ShareAccess } from "./projectNavigation";
 
-const props = defineProps<{ project: Project; item: Item }>();
+const props = defineProps<{ project: Project; item: Item; share?: ShareAccess | null }>();
 const emit = defineEmits<{ navigate: [event: MouseEvent] }>();
 const column = computed(() => props.project.columns.find(column => column.id === props.item.columnId));
 const parent = computed(() => props.project.items.find(item => item.id === props.item.parentId));
 const children = computed(() => props.project.items.filter(item => item.parentId === props.item.id));
+const itemUrl = computed(() => externalUrl(props.item.url));
+const groupName = computed(() => column.value && isGroupingEnabled(column.value, props.project.items) && props.item.group);
 const groups = computed(() => {
   const ids = new Set(props.project.links.flatMap(([left, right]) =>
     left === props.item.id ? [right] : right === props.item.id ? [left] : []));
@@ -20,16 +22,6 @@ const groups = computed(() => {
 const panelWidth = computed(() => groups.value.length + Number(children.value.length > 0) > 2
   ? "col-lg-4"
   : "col-lg-6");
-
-function externalUrl(value: string | number | undefined): string | undefined {
-  if (typeof value !== "string") return;
-  try {
-    const url = new URL(value);
-    if (url.protocol === "https:" || url.protocol === "http:") return url.href;
-  } catch {
-    // Imported records may contain plain text or an incomplete URL. Show it as text.
-  }
-}
 
 function fieldValue(field: { id: string; type: string }): string | number {
   const value = props.item.values?.[field.id];
@@ -45,20 +37,27 @@ function fieldValue(field: { id: string; type: string }): string | number {
         <h1 class="h4 mb-0" tabindex="-1">{{ item.label }}</h1>
         <p class="text-muted mb-0">{{ column?.label }}</p>
       </div>
-      <a class="btn btn-outline-secondary" :href="projectUrl(project.id)" @click="emit('navigate', $event)">Back</a>
+      <a class="btn btn-outline-secondary" :href="share ? sharedProjectUrl(share) : projectUrl(project.id)"
+         @click="emit('navigate', $event)">Back</a>
     </header>
-    <dl v-if="item.code || item.group || parent || column?.fields.length" class="row g-3 mb-4">
+    <dl v-if="item.code || groupName || itemUrl || parent || column?.fields.length" class="row g-3 mb-4">
       <div v-if="item.code" class="col-12 col-md-3">
         <dt class="form-label fw-semibold">Code</dt><dd class="form-control bg-light mb-0">{{ item.code }}</dd>
       </div>
-      <div v-if="item.group" class="col-12 col-md-6">
-        <dt class="form-label fw-semibold">Group</dt><dd class="form-control bg-light mb-0">{{ item.group }}</dd>
+      <div v-if="groupName" class="col-12 col-md-6">
+        <dt class="form-label fw-semibold">Group</dt><dd class="form-control bg-light mb-0">{{ groupName }}</dd>
+      </div>
+      <div v-if="itemUrl" class="col-12 col-md-6">
+        <dt class="form-label fw-semibold">External link</dt>
+        <dd class="form-control bg-light mb-0 text-break">
+          <a :href="itemUrl" target="_blank" rel="noopener noreferrer">{{ itemUrl }}</a>
+        </dd>
       </div>
       <div v-if="parent" class="col-12 col-lg-6">
         <dt class="form-label fw-semibold">Parent item</dt>
         <dd class="mb-0">
           <a class="form-control bg-light text-decoration-none text-body"
-             :href="recordUrl(project.id, parent.columnId, parent.id)" @click="emit('navigate', $event)">{{ parent.label }}</a>
+             :href="recordUrl(project.id, parent.columnId, parent.id, share)" @click="emit('navigate', $event)">{{ parent.label }}</a>
         </dd>
       </div>
       <div v-for="field in column?.fields" :key="field.id" class="col-12">
@@ -80,7 +79,7 @@ function fieldValue(field: { id: string; type: string }): string | number {
             <div class="card-body p-1 panel-scroll">
               <div class="list-group">
                 <a v-for="child in children" :key="child.id" class="taxonomy-item text-decoration-none text-reset"
-                   :href="recordUrl(project.id, child.columnId, child.id)" @click="emit('navigate', $event)">
+                   :href="recordUrl(project.id, child.columnId, child.id, share)" @click="emit('navigate', $event)">
                   {{ child.label }}
                 </a>
               </div>
@@ -93,7 +92,7 @@ function fieldValue(field: { id: string; type: string }): string | number {
             <div class="card-body p-1 panel-scroll">
               <div class="list-group">
                 <a v-for="linked in group.items" :key="linked.id" class="taxonomy-item text-decoration-none text-reset"
-                   :href="recordUrl(project.id, linked.columnId, linked.id)" @click="emit('navigate', $event)">
+                   :href="recordUrl(project.id, linked.columnId, linked.id, share)" @click="emit('navigate', $event)">
                   {{ linked.label }}
                 </a>
               </div>

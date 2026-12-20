@@ -97,6 +97,15 @@ class UserTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(rfc.status_code, 200)
         self.assertEqual(legacy.json(), rfc.json())
 
+    async def test_account_accepts_a_small_clock_difference(self):
+        ahead = datetime.now(timezone.utc) + timedelta(seconds=4)
+        response = await self.request(self.token(iat=ahead, nbf=ahead))
+        self.assertEqual(response.status_code, 200)
+
+        far_ahead = datetime.now(timezone.utc) + timedelta(seconds=30)
+        response = await self.request(self.token(iat=far_ahead))
+        self.assertEqual(response.status_code, 401)
+
     async def test_disabled_auth_reports_missing_setup(self):
         with patch.dict(os.environ, {"AUTH0_CLIENT_ID": ""}):
             async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:

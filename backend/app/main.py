@@ -6,15 +6,19 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
+from .admin_users import router as admin_users_router
 from .auth import router as auth_router
 from .owned_projects import router as owned_projects_router
 from .projects import Project, publication_project, team_project
+from .sharing import router as sharing_router
 from .users import router as users_router
 
 app = FastAPI(title="Project Explorer")
 app.include_router(auth_router)
+app.include_router(admin_users_router)
 app.include_router(users_router)
 app.include_router(owned_projects_router)
+app.include_router(sharing_router)
 
 
 @app.get("/api/examples/{key}", response_model=Project, response_model_exclude_none=True)

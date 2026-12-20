@@ -1,8 +1,9 @@
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
 
 Pair = tuple[str, str]
+MAX_COLUMNS = 6
 
 
 class ProjectField(BaseModel):
@@ -11,11 +12,20 @@ class ProjectField(BaseModel):
     type: Literal["text", "number", "date", "time", "datetime-local", "url"]
 
 
+class SecondaryText(BaseModel):
+    fieldIds: list[str]
+    separator: str = " - "
+
+
 class Column(BaseModel):
     id: str
     label: str
     fields: list[ProjectField] = Field(default_factory=list)
+    secondaryFieldId: str | None = None
+    secondaryText: SecondaryText | None = None
+    sortable: bool = True
     hierarchical: bool = False
+    groupingEnabled: bool | None = None
     width: int | None = None
 
 
@@ -26,6 +36,7 @@ class Item(BaseModel):
     columnId: str
     label: str
     code: str | None = None
+    url: AnyHttpUrl | None = None
     parentId: str | None = None
     group: str | None = None
     values: dict[str, StrictStr | StrictInt | StrictFloat] = Field(default_factory=dict)
@@ -70,7 +81,7 @@ def legacy_number(value: object) -> int | None:
 def publication_project(data: dict) -> Project:
     # Keep the original API read-only. Prefix legacy IDs so separate collections cannot collide.
     columns = [
-        Column(id="requirements", label="Requirements", width=25),
+        Column(id="requirements", label="Requirements", width=25, groupingEnabled=True),
         Column(id="taxonomy", label="Problem Features", width=17, hierarchical=True,
                fields=[ProjectField(id="description", label="Description", type="text")]),
         Column(id="papers", label="Publications", width=41, fields=[

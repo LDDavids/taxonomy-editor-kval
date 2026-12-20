@@ -20,6 +20,12 @@ const APP_ROOT = path.join(__dirname, '..');
 
 app.use(cors());
 app.use(express.json({ limit: '50mb' }));
+app.use((error, req, res, next) => {
+  if (req.path !== '/Projects/api/shared/resolve') return next(error);
+  // An invalid capability request must not be echoed or logged by the generic JSON error handler.
+  return res.set('Cache-Control', 'no-store').status(404)
+    .json({ detail: 'This viewing link is invalid or has been revoked.' });
+});
 
 const client = new MongoClient(MONGO_URI);
 
@@ -65,18 +71,25 @@ function registerStaticRoutes() {
       const currentUser = req.path === '/api/users/me';
       const projectList = req.path === '/api/projects';
       const projectDetail = /^\/api\/projects\/[a-f0-9-]{36}$/i.test(req.path);
+      const projectShare = /^\/api\/projects\/[a-f0-9-]{36}\/share$/i.test(req.path);
+      const adminUserList = req.path === '/api/admin/users';
+      const adminUserDetail = /^\/api\/admin\/users\/[a-f0-9]{64}$/.test(req.path);
+      const sharedLookup = req.path === '/api/shared/resolve';
       const writesProject = (projectList && req.method === 'POST') || (projectDetail && req.method === 'PUT');
-      if (req.method !== 'GET' && req.method !== 'HEAD' && !writesProject && !(currentUser && req.method === 'PUT')) {
+      const changesShare = projectShare && (req.method === 'POST' || req.method === 'DELETE');
+      const hasBody = writesProject || (sharedLookup && req.method === 'POST');
+      const revokesUser = adminUserDetail && req.method === 'DELETE';
+      if (req.method !== 'GET' && req.method !== 'HEAD' && !hasBody && !changesShare && !revokesUser && !(currentUser && req.method === 'PUT')) {
         return res.sendStatus(405);
       }
-      const accountRoute = currentUser || projectList || projectDetail;
+      const accountRoute = currentUser || projectList || projectDetail || projectShare || adminUserList || adminUserDetail;
       const headers = {};
+      if (accountRoute || sharedLookup) res.set('Cache-Control', 'no-store');
       if (accountRoute) {
-        res.set('Cache-Control', 'no-store');
         const authorization = req.get('Authorization');
         if (authorization) headers.Authorization = authorization;
       }
-      if (writesProject) {
+      if (hasBody) {
         if (!req.is('application/json')) return res.sendStatus(415);
         headers['Content-Type'] = 'application/json';
       }
@@ -84,7 +97,7 @@ function registerStaticRoutes() {
         const upstream = await fetch(explorerOrigin + req.url, {
           method: req.method,
           headers,
-          body: writesProject ? JSON.stringify(req.body) : undefined,
+          body: hasBody ? JSON.stringify(req.body) : undefined,
           redirect: 'manual',
           signal: AbortSignal.timeout(15000)
         });
@@ -101,7 +114,7 @@ function registerStaticRoutes() {
     });
   }
 
-  ["Data", "Groups", "Methods", "Papers", "Requirements", "Taxonomy", "LLMTest", "Projects"].forEach(viewDir => {
+  ["Groups", "Methods", "Papers", "Requirements", "Taxonomy", "LLMTest", "Projects"].forEach(viewDir => {
     app.use(`/${viewDir}`, express.static(path.join(APP_ROOT, 'views', viewDir)));
   });
   app.use(express.static(APP_ROOT));

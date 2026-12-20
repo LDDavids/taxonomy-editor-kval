@@ -1,18 +1,22 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import AdminUsers from "./AdminUsers.vue";
 import { useAccount } from "./account";
 import AuthControls from "./AuthControls.vue";
+import type { ColumnSort } from "./columnSort";
 import ExplorerColumn from "./ExplorerColumn.vue";
+import ExplorerInfo from "./ExplorerInfo.vue";
 import ItemDetails from "./ItemDetails.vue";
 import ItemEditor from "./ItemEditor.vue";
 import ProjectEditor from "./ProjectEditor.vue";
 import ProjectsHome from "./ProjectsHome.vue";
+import ShareDialog from "./ShareDialog.vue";
 import {
-  listOwnedProjects, ProjectRequestError, readOwnedProject, saveOwnedProject,
+  listOwnedProjects, ProjectRequestError, readOwnedProject, readSharedProject, saveOwnedProject,
   type OwnedProject, type ProjectSummary
 } from "./ownedProjects";
-import { classicDirectory, emptyProject, newId, type Column, type Item, type Project } from "./project";
-import { projectRoute, projectUrl } from "./projectNavigation";
+import { classicDirectory, emptyProject, MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH, newId, type Column, type Item, type Project } from "./project";
+import { projectRoute, projectUrl, sharedProjectUrl } from "./projectNavigation";
 import { listProjects } from "./projectStorage";
 import { createExplorer, setItemLinks, type MatchMode } from "./trace";
 
@@ -30,9 +34,10 @@ const saving = ref(false);
 const projectListError = ref("");
 const browserProjectsError = ref("");
 const projectListLoading = ref(false);
-const initialRoute = projectRoute(location.search);
+const initialRoute = projectRoute(location.search, location.hash);
 const projectId = ref(initialRoute.projectId);
 const detailItemId = ref(initialRoute.itemId);
+const share = ref(initialRoute.share);
 const project = ref<Project>();
 const mode = ref<MatchMode>("OR");
 const show = ref<"all" | "related">("all");
@@ -41,11 +46,9 @@ const selection = ref(new Set<string>());
 const source = ref("");
 const message = ref("");
 const notice = ref("");
-const sortByColumn = ref<Record<string, string>>({});
-const dragged = ref("");
-const grid = ref<HTMLElement>();
+const sortByColumn = ref<Partial<Record<string, ColumnSort>>>({});
 const dialog = ref<HTMLDialogElement>();
-const dialogContent = ref<"settings" | "item" | "info">();
+const dialogContent = ref<"settings" | "item" | "info" | "share" | "admin-users">();
 const settingsProject = ref<Project>();
 const itemDialog = ref<{ column: Column; item?: Item; initialParentId?: string }>();
 const columnWidths = ref<Record<string, number>>({});
@@ -56,18 +59,18 @@ const explorer = computed(() => project.value ? createExplorer(project.value) : 
 const result = computed(() => explorer.value?.trace(selection.value, mode.value));
 const isLocal = computed(() => localProjects.value.some(item => item.id === projectId.value));
 const isExample = computed(() => examples.some(example => example.id === projectId.value));
-const isOwned = computed(() => !!account.value && revision.value !== undefined);
-const canEdit = computed(() => !!project.value && (isOwned.value || project.value.id === "publications"));
+const isOwned = computed(() => !share.value && !!account.value && revision.value !== undefined);
+const canEdit = computed(() => !share.value && !!project.value && (isOwned.value || project.value.id === "publications"));
 const detailItem = computed(() => detailItemId.value ? explorer.value?.items.get(detailItemId.value) : undefined);
 const weightSum = computed(() => project.value?.columns.reduce((sum, column) => sum + weight(column), 0) || 1);
-const directCounts = computed(() => project.value?.columns.map(column => ({
-  label: column.label,
-  count: column.id === source.value ? result.value?.selected.size ?? 0 :
-    project.value!.items.filter(item => item.columnId === column.id && result.value?.related.has(item.id)).length
-})) ?? []);
 
 function weight(column: Column): number {
-  return columnWidths.value[column.id] ?? column.width ?? 100 / Math.max(1, project.value?.columns.length ?? 1);
+  return column.width ?? 100 / Math.max(1, project.value?.columns.length ?? 1);
+}
+
+function columnBasis(column: Column): string {
+  const width = columnWidths.value[column.id];
+  return width === undefined ? (100 * weight(column) / weightSum.value) + "%" : width + "px";
 }
 
 function applySavedProject(saved: OwnedProject) {
@@ -95,7 +98,7 @@ async function loadProjectList() {
 
 async function persist(updated: Project, expectedRevision?: number) {
   const session = account.value;
-  if (!session || saving.value) return;
+  if (!session || share.value || saving.value) return;
   const currentProjectId = projectId.value;
   saving.value = true;
   notice.value = "";
@@ -140,14 +143,15 @@ async function loadProject() {
   message.value = "";
   const id = projectId.value;
   if (!id) return;
-  const local = localProjects.value.find(item => item.id === id);
+  const access = share.value;
+  const local = !access && localProjects.value.find(item => item.id === id);
   if (local) {
     project.value = local;
     return;
   }
 
   const session = account.value;
-  if (!isExample.value && !session) {
+  if (!access && !isExample.value && !session) {
     message.value = "Sign in to open a private project.";
     return;
   }
@@ -155,6 +159,13 @@ async function loadProject() {
   const request = new AbortController();
   activeLoad = request;
   try {
+    if (access) {
+      const loaded = await readSharedProject(access, request.signal);
+      if (request.signal.aborted) return;
+      project.value = loaded;
+      message.value = "";
+      return;
+    }
     if (session && !isExample.value) {
       const saved = await readOwnedProject(session, id, request.signal);
       if (request.signal.aborted) return;
@@ -170,18 +181,19 @@ async function loadProject() {
     message.value = "";
   } catch (error) {
     if (!request.signal.aborted) message.value = error instanceof ProjectRequestError && error.status === 404
-      ? "Project not found or unavailable to this account."
+      ? access ? "This viewing link is invalid or has been revoked." : "Project not found or unavailable to this account."
       : "Could not load this project.";
   }
 }
 
 function syncRoute() {
-  const { projectId: nextProject, itemId } = projectRoute(location.search);
+  const { projectId: nextProject, itemId, share: nextShare } = projectRoute(location.search, location.hash);
   detailItemId.value = itemId;
-  if (nextProject !== projectId.value) {
+  if (nextProject !== projectId.value || nextShare?.token !== share.value?.token) {
     closeDialog();
     notice.value = "";
     projectId.value = nextProject;
+    share.value = nextShare;
     void loadProject();
     if (nextProject === null && account.value) void loadProjectList();
   }
@@ -211,7 +223,7 @@ function closeDialog() {
 }
 
 function createProject(copy = false) {
-  if (!account.value || saving.value) return;
+  if (share.value || !account.value || saving.value) return;
   settingsProject.value = copy && project.value
     ? { ...JSON.parse(JSON.stringify(project.value)), id: newId(), name: project.value.name + " copy" }
     : emptyProject();
@@ -252,6 +264,7 @@ function cancelSettings() {
 }
 
 function editItem(column: Column, item?: Item, parent?: Item) {
+  if (share.value) return;
   if (project.value?.id === "publications") {
     // During migration, live publications still use the original write API and forms.
     const url = "/" + classicDirectory[column.id] + (item ? "/update.html" : "/create.html");
@@ -293,32 +306,17 @@ async function deleteItem(id: string) {
   closeDialog();
 }
 
-async function dropColumn(target: Column, event: DragEvent) {
-  const sourceId = dragged.value;
-  dragged.value = "";
-  if (!project.value || !isOwned.value || saving.value || !sourceId || sourceId === target.id) return;
-  const columns = [...project.value.columns];
-  const [picked] = columns.splice(columns.findIndex(column => column.id === sourceId), 1);
-  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-  const after = event.clientX > rect.left + rect.width / 2;
-  columns.splice(columns.findIndex(column => column.id === target.id) + Number(after), 0, picked);
-  const updated = { ...project.value, columns };
-  const saved = await persist(updated, revision.value);
-  if (saved) applySavedProject(saved);
-}
-
-function resize(column: Column, next: Column, event: PointerEvent) {
-  if (event.button !== 0 || !grid.value) return;
+function resize(column: Column, event: PointerEvent) {
+  if (event.button !== 0) return;
   const handle = event.currentTarget as HTMLElement;
+  const section = handle.parentElement;
+  if (!section) return;
+  const initial = section.getBoundingClientRect().width;
   handle.setPointerCapture(event.pointerId);
   const start = event.clientX;
-  const total = weight(column) + weight(next);
-  const initial = weight(column);
-  const ratio = weightSum.value / grid.value.clientWidth;
   function move(moveEvent: PointerEvent) {
-    const minimum = total / 5;
-    const size = Math.min(total - minimum, Math.max(minimum, initial + (moveEvent.clientX - start) * ratio));
-    columnWidths.value = { ...columnWidths.value, [column.id]: size, [next.id]: total - size };
+    const size = Math.min(MAX_COLUMN_WIDTH, Math.max(MIN_COLUMN_WIDTH, initial + moveEvent.clientX - start));
+    columnWidths.value[column.id] = size;
   }
   handle.addEventListener("pointermove", move);
   handle.addEventListener("lostpointercapture", () => handle.removeEventListener("pointermove", move), { once: true });
@@ -336,6 +334,10 @@ function onKey(event: KeyboardEvent) {
   if (key === "i") openDialog("info");
 }
 
+function refreshRestoredShare(event: PageTransitionEvent) {
+  if (event.persisted && share.value) void loadProject();
+}
+
 onMounted(() => {
   try {
     localProjects.value = listProjects(localStorage);
@@ -344,6 +346,8 @@ onMounted(() => {
   }
   window.addEventListener("keydown", onKey);
   window.addEventListener("popstate", syncRoute);
+  window.addEventListener("hashchange", syncRoute);
+  window.addEventListener("pageshow", refreshRestoredShare);
   void loadProject();
 });
 onUnmounted(() => {
@@ -351,6 +355,8 @@ onUnmounted(() => {
   activeList?.abort();
   window.removeEventListener("keydown", onKey);
   window.removeEventListener("popstate", syncRoute);
+  window.removeEventListener("hashchange", syncRoute);
+  window.removeEventListener("pageshow", refreshRestoredShare);
 });
 
 watch(account, () => {
@@ -358,6 +364,7 @@ watch(account, () => {
   ownedProjects.value = [];
   projectListLoading.value = false;
   projectListError.value = "";
+  if (share.value) return;
   if (account.value) {
     void loadProjectList();
     const previousProject = projectId.value;
@@ -378,17 +385,19 @@ watch(account, () => {
                 :list-error="projectListError" :browser-error="browserProjectsError" :saving="saving"
                 @open="navigate" @create="createProject()" @retry="loadProjectList">
     <template #account>
+      <button v-if="account?.isAdmin" type="button" class="btn btn-sm btn-outline-secondary"
+              @click="openDialog('admin-users')">Manage users</button>
       <AuthControls v-if="authStatus === 'ready'" :account-ready="!!account" :account-error="accountError"
                     @retry="loadAccount" @signing-out="clearAccount" />
     </template>
   </ProjectsHome>
-  <ItemDetails v-else-if="detailItemId && detailItem && project" :project="project" :item="detailItem" @navigate="navigate" />
+  <ItemDetails v-else-if="detailItemId && detailItem && project" :project="project" :item="detailItem" :share="share" @navigate="navigate" />
   <main v-else-if="detailItemId" class="container py-4">
     <h1 class="h3" tabindex="-1">Item details</h1>
     <p role="status">{{ message || "This item could not be found." }}</p>
-    <AuthControls v-if="authStatus === 'ready' && !account" :account-ready="false" :account-error="accountError"
+    <AuthControls v-if="!share && authStatus === 'ready' && !account" :account-ready="false" :account-error="accountError"
                   @retry="loadAccount" @signing-out="clearAccount" />
-    <a :href="projectUrl(projectId)" @click="navigate">Back to project</a>
+    <a :href="share ? sharedProjectUrl(share) : projectUrl(projectId)" @click="navigate">Back to project</a>
   </main>
   <main v-else class="configurable-explorer">
     <header class="home-header">
@@ -396,6 +405,7 @@ watch(account, () => {
         <div class="home-title">
           <a :href="projectUrl()" class="small" @click="navigate">← All projects</a>
           <h1 class="h3 mb-0" tabindex="-1">{{ project?.name || examples.find(example => example.id === projectId)?.name || "Project" }}</h1>
+          <p v-if="share" class="small text-body-secondary mb-0">Shared view · Read only</p>
         </div>
 
         <div class="home-mode-controls">
@@ -409,7 +419,7 @@ watch(account, () => {
             <button type="button" class="btn btn-outline-secondary" :class="{ active: show === 'related' }"
                     :aria-pressed="show === 'related'" @click="show = 'related'">Show related</button>
           </div>
-          <div class="btn-group btn-group-sm" role="group" aria-label="Edit mode">
+          <div v-if="!share" class="btn-group btn-group-sm" role="group" aria-label="Edit mode">
             <button type="button" class="btn btn-outline-success" :class="{ active: !editing }"
                     :aria-pressed="!editing" @click="editing = false">View</button>
             <button type="button" class="btn btn-outline-danger" :class="{ active: editing }"
@@ -418,63 +428,57 @@ watch(account, () => {
         </div>
 
         <div class="home-actions">
-          <AuthControls v-if="authStatus === 'ready'" :account-ready="!!account" :account-error="accountError"
+          <AuthControls v-if="!share && authStatus === 'ready'" :account-ready="!!account" :account-error="accountError"
                         @retry="loadAccount" @signing-out="clearAccount" />
-          <span v-else-if="authStatus === 'unavailable'" class="small text-muted" role="status">Sign-in is unavailable.</span>
+          <span v-else-if="!share && authStatus === 'unavailable'" class="small text-muted" role="status">Sign-in is unavailable.</span>
           <button v-if="Object.keys(columnWidths).length" class="btn btn-sm btn-outline-secondary" @click="columnWidths = {}">Reset widths</button>
           <button type="button" class="btn btn-sm btn-outline-secondary" :disabled="!source" @click="clearSelection">Clear selection</button>
-          <button type="button" class="btn btn-sm btn-outline-secondary" @click="openDialog('info')">Info</button>
-          <a class="btn btn-sm btn-outline-secondary" href="/Data/index.html">Data</a>
-          <button v-if="project && !isOwned && account" type="button" class="btn btn-sm btn-outline-primary"
+          <button type="button" class="btn btn-sm btn-outline-secondary" aria-haspopup="dialog"
+                  @click="openDialog('info')">Info</button>
+          <button v-if="!share && project && !isOwned && account" type="button" class="btn btn-sm btn-outline-primary"
                   :disabled="saving" @click="createProject(true)">{{ isLocal ? "Save a copy to my account" : "Make a copy" }}</button>
+          <button v-if="isOwned" type="button" class="btn btn-sm btn-outline-primary" :disabled="saving" @click="openDialog('share')">Share project</button>
           <button v-if="editing && isOwned" type="button" class="btn btn-sm btn-outline-primary"
                   :disabled="saving" @click="editSettings">Project settings</button>
         </div>
       </div>
-      <div v-if="source" class="d-flex flex-wrap gap-2 align-items-center" aria-live="polite">
-        <span v-for="column in directCounts" :key="column.label" class="badge text-bg-light">{{ column.label }} {{ column.count }}</span>
-      </div>
       <p v-if="message || notice" class="small mb-0" role="status">{{ message || notice }}</p>
-      <p v-if="isLocal && !account" class="small mb-0">Sign in to save a copy of this browser project to your account.</p>
+      <p v-if="!share && isLocal && !account" class="small mb-0">Sign in to save a copy of this browser project to your account.</p>
       <p v-if="saving" class="small mb-0" role="status">Saving project…</p>
     </header>
 
-    <div v-if="project && explorer && result" ref="grid" class="explorer-grid" :class="{ 'column-layout-enabled': editing }">
+    <div v-if="project && explorer && result" class="explorer-grid" :class="{ 'column-layout-enabled': editing }"
+         :style="{ '--column-min-width': MIN_COLUMN_WIDTH + 'px', '--column-max-width': MAX_COLUMN_WIDTH + 'px' }"
+         tabindex="0" role="region" aria-label="Project columns">
       <section v-for="(column, index) in project.columns" :key="column.id" class="explorer-column p-1"
-               :class="{ 'column-dragging': dragged === column.id }" :data-column="column.id"
-               :style="{ flexBasis: (100 * weight(column) / weightSum) + '%' }"
-               @dragover="dragged && $event.preventDefault()" @drop.prevent="dropColumn(column, $event)">
-        <ExplorerColumn :project="project" :column="column" :explorer="explorer" :result="result"
+               :data-column="column.id" :style="{ flexBasis: columnBasis(column) }">
+        <ExplorerColumn :project="project" :column="column" :position="index + 1" :explorer="explorer" :result="result" :share="share"
                         :source="source" :filter="!!source && show === 'related'" :editing="editing && canEdit && !saving"
                         v-model:sort="sortByColumn[column.id]" @select="toggleSelection"
                         @view="navigate" @edit="editItem(column, $event)" @add="editItem(column)"
-                        @add-child="editItem(column, undefined, $event)">
-          <template #heading>
-            <h2 class="card-title column-drag-title mb-0" :draggable="editing && isOwned && !saving"
-                @dragstart="dragged = column.id; $event.dataTransfer?.setData('text/plain', column.id)"
-                @dragend="dragged = ''">{{ column.label }}</h2>
-          </template>
-        </ExplorerColumn>
-        <div v-if="editing && index < project.columns.length - 1" class="column-resizer column-layout-controls"
-             :title="'Resize ' + column.label" @pointerdown="resize(column, project.columns[index + 1], $event)"></div>
+                        @add-child="editItem(column, undefined, $event)" />
+        <div v-if="editing && canEdit" class="column-resizer column-layout-controls"
+             :title="'Resize ' + column.label" @pointerdown="resize(column, $event)"></div>
       </section>
-      <p v-if="project.columns.length === 0" class="p-3 text-body-secondary">Add your first column in Project settings.</p>
+      <p v-if="project.columns.length === 0" class="p-3 text-body-secondary">
+        {{ share ? "This project has no columns yet." : "Add your first column in Project settings." }}
+      </p>
     </div>
   </main>
 
-  <dialog ref="dialog" class="project-dialog" @cancel.prevent="cancelSettings"
-          :aria-labelledby="dialogContent === 'settings' ? 'settings-dialog-title' : dialogContent === 'item' ? 'item-dialog-title' : 'info-dialog-title'">
+  <dialog ref="dialog" class="project-dialog" :class="{ 'project-info-dialog': dialogContent === 'info' }"
+          @cancel.prevent="cancelSettings"
+          :aria-labelledby="dialogContent ? dialogContent + '-dialog-title' : undefined">
     <p v-if="notice" class="small text-danger" role="alert">{{ notice }}</p>
     <ProjectEditor v-if="dialogContent === 'settings' && settingsProject" :project="settingsProject"
                    :saving="saving" @save="saveSettings" @close="cancelSettings" />
     <ItemEditor v-if="dialogContent === 'item' && project && itemDialog" :project="project" v-bind="itemDialog"
                 :saving="saving" @close="cancelSettings" @save="saveItem" @remove="deleteItem" />
-    <template v-if="dialogContent === 'info'">
-      <h2 id="info-dialog-title" class="h5">Using Project Explorer</h2>
-      <p>Click items in one column to see matching items in the others. OR matches any selection and AND matches every selection.</p>
-      <p>Blue marks a selection or match. Light blue marks an intermediate item. Yellow marks a weak link through the item hierarchy. Green edges indicate direct links and red edges indicate missing links.</p>
-      <p>Matches can be up to three links away. Press A or S to switch match mode, F or G to change display, and R to clear.</p>
-      <button type="button" class="btn btn-outline-secondary" @click="closeDialog">Close</button>
-    </template>
+    <ShareDialog v-if="dialogContent === 'share' && isOwned && account && projectId"
+                 :account="account" :project-id="projectId" @close="closeDialog" />
+    <AdminUsers v-if="dialogContent === 'admin-users' && account?.isAdmin"
+                :account="account" @close="closeDialog" />
+    <ExplorerInfo v-if="dialogContent === 'info'" :can-edit="canEdit" :is-owned="isOwned"
+                  :publication-example="project?.id === 'publications'" @close="closeDialog" />
   </dialog>
 </template>

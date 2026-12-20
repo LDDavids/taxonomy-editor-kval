@@ -84,16 +84,6 @@ const keypressListener = (event) => {
       break;
     }
 
-
-    // Pārslēdz skatus
-    case "d": { // Pārslēdz uz "Dati" skatu
-      const dataLink = document.querySelector('a[href="../Data/index.html"]');
-      if (dataLink) {
-        dataLink.click();
-      }
-      break;
-    }
-
     // Pāriet uz create lapām
     case "1": { // Requirements create
       window.location.href = "../Requirements/create.html";
