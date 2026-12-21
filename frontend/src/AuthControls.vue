@@ -14,7 +14,7 @@ async function signIn(signUp = false) {
   try {
     const route = new URLSearchParams(location.search);
     const target = new URL(import.meta.env.BASE_URL, location.origin);
-    for (const key of ["project", "item"]) {
+    for (const key of ["project", "item", "edit"]) {
       const value = route.get(key);
       if (value) target.searchParams.set(key, value);
     }

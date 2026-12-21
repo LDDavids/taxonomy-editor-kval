@@ -76,10 +76,12 @@ function registerStaticRoutes() {
       const adminUserDetail = /^\/api\/admin\/users\/[a-f0-9]{64}$/.test(req.path);
       const sharedLookup = req.path === '/api/shared/resolve';
       const writesProject = (projectList && req.method === 'POST') || (projectDetail && req.method === 'PUT');
+      const deletesProject = projectDetail && req.method === 'DELETE';
       const changesShare = projectShare && (req.method === 'POST' || req.method === 'DELETE');
       const hasBody = writesProject || (sharedLookup && req.method === 'POST');
       const revokesUser = adminUserDetail && req.method === 'DELETE';
-      if (req.method !== 'GET' && req.method !== 'HEAD' && !hasBody && !changesShare && !revokesUser && !(currentUser && req.method === 'PUT')) {
+      if (req.method !== 'GET' && req.method !== 'HEAD' && !hasBody && !deletesProject && !changesShare && !revokesUser &&
+          !(currentUser && req.method === 'PUT')) {
         return res.sendStatus(405);
       }
       const accountRoute = currentUser || projectList || projectDetail || projectShare || adminUserList || adminUserDetail;

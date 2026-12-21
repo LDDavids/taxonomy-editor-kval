@@ -7,12 +7,13 @@ export interface AccountSession {
   getToken: () => Promise<string>;
 }
 
-export type ProjectSummary = Pick<Project, "id" | "name">;
+export type ProjectSummary = Pick<Project, "id" | "name"> & { updatedAt?: string | null };
 
 export interface OwnedProject {
   id: string;
   revision: number;
   content: Omit<Project, "id">;
+  updatedAt?: string;
 }
 
 export class ProjectRequestError extends Error {
@@ -21,12 +22,15 @@ export class ProjectRequestError extends Error {
   }
 }
 
-async function request<T>(account: AccountSession, path: string, options: RequestInit = {}): Promise<T> {
+async function authorizedRequest(account: AccountSession, path: string, options: RequestInit) {
   const token = await account.getToken();
   const headers = new Headers(options.headers);
   headers.set("Authorization", `Bearer ${token}`);
-  const response = await fetch(import.meta.env.BASE_URL + "api/projects" + path, { ...options, headers });
-  return readResponse(response);
+  return fetch(import.meta.env.BASE_URL + "api/projects" + path, { ...options, headers });
+}
+
+async function request<T>(account: AccountSession, path: string, options: RequestInit): Promise<T> {
+  return readResponse(await authorizedRequest(account, path, options));
 }
 
 export async function readResponse<T>(response: Response): Promise<T> {
@@ -66,6 +70,11 @@ export function listOwnedProjects(account: AccountSession, signal: AbortSignal) 
 
 export function readOwnedProject(account: AccountSession, id: string, signal: AbortSignal) {
   return request<OwnedProject>(account, "/" + encodeURIComponent(id), { signal });
+}
+
+export async function deleteOwnedProject(account: AccountSession, id: string, signal: AbortSignal) {
+  const response = await authorizedRequest(account, "/" + encodeURIComponent(id), { method: "DELETE", signal });
+  if (!response.ok) await readResponse(response);
 }
 
 export function saveOwnedProject(account: AccountSession, { id, ...content }: Project, revision?: number) {

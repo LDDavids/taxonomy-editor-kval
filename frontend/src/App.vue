@@ -12,7 +12,7 @@ import ProjectEditor from "./ProjectEditor.vue";
 import ProjectsHome from "./ProjectsHome.vue";
 import ShareDialog from "./ShareDialog.vue";
 import {
-  listOwnedProjects, ProjectRequestError, readOwnedProject, readSharedProject, saveOwnedProject,
+  deleteOwnedProject, listOwnedProjects, ProjectRequestError, readOwnedProject, readSharedProject, saveOwnedProject,
   type OwnedProject, type ProjectSummary
 } from "./ownedProjects";
 import { classicDirectory, emptyProject, MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH, newId, type Column, type Item, type MatchMode, type Project } from "./project";
@@ -32,6 +32,9 @@ const ownedProjects = ref<ProjectSummary[]>([]);
 const revision = ref<number>();
 const saving = ref(false);
 const projectListError = ref("");
+const projectAction = ref<"copy" | "delete">();
+const projectActionError = ref("");
+const projectActionFeedback = ref("");
 const browserProjectsError = ref("");
 const projectListLoading = ref(false);
 const initialRoute = projectRoute(location.search, location.hash);
@@ -105,7 +108,7 @@ async function persist(updated: Project, expectedRevision?: number) {
   try {
     const saved = await saveOwnedProject(session, updated, expectedRevision);
     if (account.value !== session) return;
-    const summary = { id: saved.id, name: saved.content.name };
+    const summary = { id: saved.id, name: saved.content.name, updatedAt: saved.updatedAt };
     ownedProjects.value = [summary, ...ownedProjects.value.filter(item => item.id !== saved.id)];
     void loadProjectList();
     if (projectId.value === currentProjectId) return saved;
@@ -170,6 +173,7 @@ async function loadProject() {
       const saved = await readOwnedProject(session, id, request.signal);
       if (request.signal.aborted) return;
       applySavedProject(saved);
+      editing.value = projectRoute(location.search, location.hash).edit;
       message.value = "";
       return;
     }
@@ -192,6 +196,8 @@ function syncRoute() {
   if (nextProject !== projectId.value || nextShare?.token !== share.value?.token) {
     closeDialog();
     notice.value = "";
+    projectActionError.value = "";
+    projectActionFeedback.value = "";
     projectId.value = nextProject;
     share.value = nextShare;
     void loadProject();
@@ -222,12 +228,51 @@ function closeDialog() {
   settingsProject.value = undefined;
 }
 
-function createProject(copy = false) {
+function createProject(source?: Project) {
   if (share.value || !account.value || saving.value) return;
-  settingsProject.value = copy && project.value
-    ? { ...JSON.parse(JSON.stringify(project.value)), id: newId(), name: project.value.name + " copy" }
+  settingsProject.value = source
+    ? { ...source, id: newId(), name: source.name + " copy" }
     : emptyProject();
   openDialog("settings");
+}
+
+async function manageListedProject(action: "copy" | "delete", entry: ProjectSummary) {
+  const session = account.value;
+  if (!session || saving.value || projectAction.value) return;
+  if (action === "delete" && !window.confirm(
+    `Permanently delete "${entry.name}"? Its viewing link will stop working.`
+  )) return;
+
+  projectAction.value = action;
+  projectActionError.value = "";
+  projectActionFeedback.value = "";
+  const signal = AbortSignal.timeout(20000);
+  try {
+    if (action === "copy") {
+      const saved = await readOwnedProject(session, entry.id, signal);
+      if (account.value === session && !projectId.value && !dialogContent.value) {
+        createProject({ ...saved.content, id: saved.id });
+      }
+    } else {
+      await deleteOwnedProject(session, entry.id, signal);
+      if (account.value === session) {
+        ownedProjects.value = ownedProjects.value.filter(item => item.id !== entry.id);
+        if (!projectId.value) projectActionFeedback.value = "Project deleted.";
+        void loadProjectList();
+      }
+    }
+  } catch (error) {
+    if (account.value === session) {
+      if (!projectId.value) {
+        projectActionError.value = error instanceof ProjectRequestError
+          ? error.message
+          : action === "copy" ? "Could not load a copy of this project." : "Could not confirm project deletion.";
+      }
+      if (action === "delete" || (error instanceof ProjectRequestError && error.status === 404)) void loadProjectList();
+    }
+  } finally {
+    projectAction.value = undefined;
+  }
 }
 
 function editSettings() {
@@ -364,6 +409,8 @@ watch(account, () => {
   ownedProjects.value = [];
   projectListLoading.value = false;
   projectListError.value = "";
+  projectActionError.value = "";
+  projectActionFeedback.value = "";
   if (share.value) return;
   if (account.value) {
     void loadProjectList();
@@ -383,7 +430,9 @@ watch(account, () => {
   <ProjectsHome v-if="!projectId" :owned="ownedProjects" :examples="examples" :browser-projects="localProjects"
                 :signed-in="!!account" :loading="accountLoading || projectListLoading" :can-sign-in="authStatus === 'ready'"
                 :list-error="projectListError" :browser-error="browserProjectsError" :saving="saving"
-                @open="navigate" @create="createProject()" @retry="loadProjectList">
+                :action="projectAction" :action-error="projectActionError" :action-feedback="projectActionFeedback"
+                @open="navigate" @create="createProject()" @retry="loadProjectList"
+                @copy="manageListedProject('copy', $event)" @remove="manageListedProject('delete', $event)">
     <template #account>
       <button v-if="account?.isAdmin" type="button" class="btn btn-sm btn-outline-secondary"
               @click="openDialog('admin-users')">Manage users</button>
@@ -436,7 +485,7 @@ watch(account, () => {
           <button type="button" class="btn btn-sm btn-outline-secondary" aria-haspopup="dialog"
                   @click="openDialog('info')">Info</button>
           <button v-if="!share && project && !isOwned && account" type="button" class="btn btn-sm btn-outline-primary"
-                  :disabled="saving" @click="createProject(true)">{{ isLocal ? "Save a copy to my account" : "Make a copy" }}</button>
+                  :disabled="saving" @click="createProject(project)">{{ isLocal ? "Save a copy to my account" : "Make a copy" }}</button>
           <button v-if="isOwned" type="button" class="btn btn-sm btn-outline-primary" :disabled="saving" @click="openDialog('share')">Share project</button>
           <button v-if="editing && isOwned" type="button" class="btn btn-sm btn-outline-primary"
                   :disabled="saving" @click="editSettings">Project settings</button>

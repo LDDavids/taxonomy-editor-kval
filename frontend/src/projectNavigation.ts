@@ -7,8 +7,11 @@ export interface ShareAccess {
   token: string;
 }
 
-export function projectUrl(projectId: string | null = null): string {
-  return projectId ? projectsPath + "?" + new URLSearchParams({ project: projectId }) : projectsPath;
+export function projectUrl(projectId: string | null = null, edit = false): string {
+  if (!projectId) return projectsPath;
+  const query = new URLSearchParams({ project: projectId });
+  if (edit) query.set("edit", "1");
+  return projectsPath + "?" + query;
 }
 
 export function sharedProjectUrl(access: ShareAccess, itemId?: string): string {
@@ -25,7 +28,8 @@ export function projectRoute(search: string, hash = "") {
     token: new URLSearchParams(hash.replace(/^#/, "")).get("key") ?? ""
   } : null;
   const projectId = sharedId || query.get("project") || null;
-  return { projectId, itemId: projectId ? query.get("item") : null, share };
+  return { projectId, itemId: projectId ? query.get("item") : null, share,
+    edit: !!projectId && !share && query.get("edit") === "1" };
 }
 
 export function recordUrl(projectId: string, columnId: string, itemId: string, share?: ShareAccess | null): string {

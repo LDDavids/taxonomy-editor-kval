@@ -20,12 +20,14 @@ router = APIRouter(prefix="/api/projects", tags=["Private projects"])
 class ProjectSummary(BaseModel):
     id: str
     name: str
+    updatedAt: datetime | None = None
 
 
 class OwnedProject(BaseModel):
     id: str
     revision: int
     content: ProjectContent
+    updatedAt: datetime | None = None
 
 
 class ProjectWrite(BaseModel):
@@ -140,7 +142,8 @@ def validate_project(content: ProjectContent) -> dict:
 
 
 def as_project(document: dict) -> OwnedProject:
-    return OwnedProject(id=document["_id"], revision=document["revision"], content=document["content"])
+    return OwnedProject(id=document["_id"], revision=document["revision"], content=document["content"],
+                        updatedAt=document.get("updatedAt") or document.get("createdAt"))
 
 
 def project_not_found() -> HTTPException:
@@ -154,8 +157,14 @@ def list_owned_projects(
     projects: Annotated[Collection, Depends(project_collection)],
 ) -> list[ProjectSummary]:
     try:
-        documents = projects.find({"ownerId": owner}, {"content.name": 1}).sort("updatedAt", -1)
-        result = [ProjectSummary(id=doc["_id"], name=doc["content"]["name"]) for doc in documents]
+        documents = projects.find(
+            {"ownerId": owner}, {"content.name": 1, "updatedAt": 1, "createdAt": 1}
+        ).sort([("updatedAt", -1), ("_id", 1)])
+        result = [
+            ProjectSummary(id=doc["_id"], name=doc["content"]["name"],
+                           updatedAt=doc.get("updatedAt") or doc.get("createdAt"))
+            for doc in documents
+        ]
     except PyMongoError as error:
         raise HTTPException(503, "The project database is unavailable.") from error
     response.headers["Cache-Control"] = "no-store"
@@ -213,6 +222,21 @@ def read_project(
         raise project_not_found()
     response.headers["Cache-Control"] = "no-store"
     return as_project(document)
+
+
+@router.delete("/{project_id}", status_code=204)
+def delete_project(
+    project_id: UUID,
+    owner: Annotated[str, Depends(owner_id)],
+    projects: Annotated[Collection, Depends(project_collection)],
+) -> Response:
+    try:
+        result = projects.delete_one({"_id": str(project_id), "ownerId": owner})
+    except PyMongoError as error:
+        raise HTTPException(503, "The project database is unavailable.") from error
+    if not result.deleted_count:
+        raise project_not_found()
+    return Response(status_code=204, headers={"Cache-Control": "no-store"})
 
 
 @router.put("/{project_id}", response_model=OwnedProject, response_model_exclude_none=True)

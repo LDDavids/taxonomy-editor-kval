@@ -15,8 +15,19 @@ const props = defineProps<{
   listError: string;
   browserError: string;
   saving: boolean;
+  action?: "copy" | "delete";
+  actionError: string;
+  actionFeedback: string;
 }>();
-const emit = defineEmits<{ open: [event: MouseEvent]; create: []; retry: [] }>();
+const emit = defineEmits<{
+  open: [event: MouseEvent];
+  create: [];
+  retry: [];
+  copy: [project: ProjectSummary];
+  remove: [project: ProjectSummary];
+}>();
+
+const localDateTime = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 const otherGroups = computed<{ title: string; id: string; projects: ProjectEntry[] }[]>(() => [
   { title: "Examples", id: "examples", projects: props.examples },
@@ -40,18 +51,38 @@ const otherGroups = computed<{ title: string; id: string; projects: ProjectEntry
       <section aria-labelledby="my-projects">
         <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
           <h2 id="my-projects" class="h5 mb-0">My Projects</h2>
-          <button v-if="signedIn" type="button" class="btn btn-sm btn-primary" :disabled="saving" @click="emit('create')">
+          <button v-if="signedIn" type="button" class="btn btn-sm btn-primary" :disabled="saving || !!action" @click="emit('create')">
             New project
           </button>
         </div>
-        <ul v-if="owned.length" class="project-card-list">
-          <li v-for="project in owned" :key="project.id">
-            <a class="project-card" :href="projectUrl(project.id)" @click="emit('open', $event)">
-              <span class="project-card-title">{{ project.name }}</span><span class="project-card-arrow" aria-hidden="true">→</span>
-            </a>
+        <p v-if="action" class="small text-body-secondary" role="status">
+          {{ action === "copy" ? "Loading project to copy…" : "Deleting project…" }}
+        </p>
+        <p v-if="actionError" class="small text-danger" role="alert">{{ actionError }}</p>
+        <p v-if="actionFeedback" class="small text-body-secondary" role="status">{{ actionFeedback }}</p>
+        <ul v-if="owned.length" class="list-group">
+          <li v-for="project in owned" :key="project.id"
+              class="list-group-item owned-project-row py-3 px-3">
+            <div class="owned-project-title">
+              <a class="fw-semibold link-body-emphasis" :href="projectUrl(project.id)" @click="emit('open', $event)">
+                {{ project.name }}
+              </a>
+              <p class="small text-body-secondary mb-0">
+                Last modified
+                <time v-if="project.updatedAt" :datetime="project.updatedAt">{{ localDateTime.format(new Date(project.updatedAt)) }}</time>
+                <span v-else>unavailable</span>
+              </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2" role="group" :aria-label="'Actions for ' + project.name">
+              <a class="btn btn-sm btn-outline-primary" :href="projectUrl(project.id, true)" @click="emit('open', $event)">Edit</a>
+              <button type="button" class="btn btn-sm btn-outline-secondary" :disabled="saving || !!action"
+                      @click="emit('copy', project)">Copy</button>
+              <button type="button" class="btn btn-sm btn-outline-danger" :disabled="saving || !!action"
+                      @click="emit('remove', project)">Delete</button>
+            </div>
           </li>
         </ul>
-        <div v-if="listError" class="project-list-state d-flex flex-wrap gap-2 align-items-center" role="status">
+        <div v-if="listError" class="project-list-state d-flex flex-wrap gap-2 align-items-center" :class="{ 'mt-3': owned.length }" role="status">
           {{ listError }}
           <button type="button" class="btn btn-sm btn-outline-secondary" @click="emit('retry')">Retry</button>
         </div>

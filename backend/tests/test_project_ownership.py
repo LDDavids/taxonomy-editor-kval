@@ -105,7 +105,7 @@ class ProjectOwnershipTests(unittest.IsolatedAsyncioTestCase):
         created = await self.client.post("/api/projects", headers=self.owner, json=self.creation)
         self.assertEqual(created.status_code, 201, created.text)
         saved = created.json()
-        self.assertEqual(set(saved), {"id", "revision", "content"})
+        self.assertEqual(set(saved), {"id", "revision", "content", "updatedAt"})
         self.assertEqual(created.headers["cache-control"], "no-store")
         route = f"/api/projects/{saved['id']}"
         owner_account = await self.client.put("/api/users/me", headers=self.owner)
@@ -131,6 +131,8 @@ class ProjectOwnershipTests(unittest.IsolatedAsyncioTestCase):
         injected = {**update, "ownerId": "other"}
         self.assertEqual((await self.client.put(route, headers=self.owner, json=injected)).status_code, 422)
 
+        old_date = datetime.now(timezone.utc) - timedelta(minutes=5)
+        self.database.projects.update_one({"_id": saved["id"]}, {"$set": {"updatedAt": old_date}})
         result = await self.client.put(route, headers=self.owner, json=update)
         self.assertEqual(result.status_code, 200, result.text)
         self.assertEqual(result.json()["revision"], 2)
@@ -140,8 +142,36 @@ class ProjectOwnershipTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(result.json()["content"]["columns"][0]["sortable"], False)
         self.assertEqual((await self.client.get(route, headers=self.owner)).json(), result.json())
         listing = await self.client.get("/api/projects", headers=self.owner)
-        self.assertEqual(listing.json(), [{"id": saved["id"], "name": "Owner update"}])
+        self.assertEqual(listing.json(), [{
+            "id": saved["id"], "name": "Owner update", "updatedAt": result.json()["updatedAt"],
+        }])
+        self.assertGreater(datetime.fromisoformat(listing.json()[0]["updatedAt"]), old_date)
         self.assertEqual(self.database.projects.find_one()["ownerId"], owner_account.json()["id"])
+
+    async def test_only_the_owner_can_delete_a_project_and_its_viewing_link(self):
+        project = (await self.client.post("/api/projects", headers=self.owner, json=self.creation)).json()
+        route = f"/api/projects/{project['id']}"
+        copy = (await self.client.post("/api/projects", headers=self.owner, json={
+            "requestId": str(uuid4()), "content": {**project["content"], "name": "Team copy"},
+        })).json()
+        self.assertNotEqual(copy["id"], project["id"])
+        self.assertEqual(copy["content"], {**project["content"], "name": "Team copy"})
+        link = await self.client.post(route + "/share", headers=self.owner)
+        shared = {"projectId": project["id"], "token": link.json()["token"]}
+        self.assertEqual((await self.client.post("/api/shared/resolve", json=shared)).status_code, 200)
+
+        self.assertEqual((await self.client.delete(route)).status_code, 401)
+        self.assertEqual((await self.client.delete(route, headers=self.other)).status_code, 404)
+        self.assertEqual((await self.client.delete(route, headers=self.admin)).status_code, 404)
+        result = await self.client.delete(route, headers=self.owner)
+        self.assertEqual(result.status_code, 204, result.text)
+        self.assertEqual(result.content, b"")
+        self.assertEqual((await self.client.get(route, headers=self.owner)).status_code, 404)
+        self.assertEqual((await self.client.post("/api/shared/resolve", json=shared)).status_code, 404)
+        self.assertEqual((await self.client.delete(route, headers=self.owner)).status_code, 404)
+
+        listing = await self.client.get("/api/projects", headers=self.owner)
+        self.assertEqual(listing.json(), [{"id": copy["id"], "name": "Team copy", "updatedAt": copy["updatedAt"]}])
 
     async def test_retries_and_concurrent_saves_keep_the_first_write(self):
         requests = await asyncio.gather(*(
