@@ -6,7 +6,8 @@ Project Explorer ir kvalifikācijas darba ietvaros pielāgots rīks strukturētu
 
 - Izveidot privātu projektu ar līdz sešām kolonnām un noteikt, starp kurām kolonnām var veidot saites.
 - Katrai kolonnai definēt laukus, ieslēgt hierarhiju, grupēšanu vai kārtošanu un konfigurēt papildu tekstu no vairākiem laukiem, piemēram, `09:00 - 11:30`.
-- Atlasīt elementus un izpētīt to saites. **OR** rāda saistības ar jebkuru atlasīto elementu, bet **AND** rāda saistības ar visiem atlasītajiem elementiem.
+- Atlasīt elementus un izpētīt to saites. **OR** rāda saistības ar jebkuru atlasīto elementu, bet **AND** rāda saistības ar visiem atlasītajiem elementiem. Režīmu var iestatīt atsevišķi katram virzienam no atlases kolonnas uz rezultāta kolonnu.
+- Katram atļautajam kolonnu pārim noteikt tiešo saišu skaitu, pie kura elementa mala kļūst zaļa.
 - Kopīgot projektu ar skatīšanās saiti. Viesis var atlasīt elementus un apskatīt saites bez konta. Projektu un kopīgošanas saiti pārvalda īpašnieks.
 - Administratora skatā meklēt lietotājus un atsaukt piekļuvi rīkam, saglabājot lietotāju projektus.
 

@@ -2,13 +2,32 @@ import unittest
 
 from fastapi import HTTPException
 from httpx import ASGITransport, AsyncClient
+from pydantic import ValidationError
 
 from app.main import app
 from app.owned_projects import validate_project
-from app.projects import Column, ProjectContent, ProjectField, SecondaryText, publication_project
+from app.projects import Column, LinkThreshold, ProjectContent, ProjectField, SecondaryText, publication_project, team_project
 
 
 class ProjectsTest(unittest.IsolatedAsyncioTestCase):
+    def test_column_pair_settings_reject_invalid_or_duplicate_references(self):
+        content = team_project().model_dump(exclude={"id"})
+        threshold = {"columns": ["team", "activities"], "greenMin": 2}
+        override = {"sourceColumnId": "team", "targetColumnId": "gear", "mode": "OR"}
+        for settings in (
+            {"linkThresholds": [{**threshold, "columns": ["team", "gear"]}]},
+            {"linkThresholds": [threshold, {**threshold, "columns": ["activities", "team"]}]},
+            {"matchOverrides": [override, {**override, "mode": "AND"}]},
+            {"matchOverrides": [{**override, "targetColumnId": "team"}]},
+            {"matchOverrides": [{**override, "targetColumnId": "missing"}]},
+        ):
+            with self.subTest(settings=settings), self.assertRaises(HTTPException) as error:
+                validate_project(ProjectContent.model_validate({**content, **settings}))
+            self.assertEqual(error.exception.status_code, 422)
+        for minimum in (0, 1.5, True, 2**53):
+            with self.subTest(minimum=minimum), self.assertRaises(ValidationError):
+                LinkThreshold.model_validate({**threshold, "greenMin": minimum})
+
     def test_project_column_limit_applies_to_writes(self):
         content = ProjectContent(name="Wide", columns=[Column(id=str(i), label=f"Column {i}") for i in range(6)],
                                  items=[], rules=[], links=[])

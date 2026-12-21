@@ -215,13 +215,25 @@ class ProjectOwnershipTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(bad_request.status_code, 404)
         self.assertNotIn(token, bad_request.text)
 
-        edited = {"revision": project["revision"], "content": {**self.content, "name": "New title"}}
+        settings = {
+            "linkThresholds": [{"columns": ["team", "activities"], "greenMin": 2}],
+            "matchOverrides": [
+                {"sourceColumnId": "team", "targetColumnId": "gear", "mode": "AND"},
+                {"sourceColumnId": "gear", "targetColumnId": "team", "mode": "OR"},
+            ],
+        }
+        edited = {"revision": project["revision"], "content": {**self.content, **settings, "name": "New title"}}
         denied = await self.client.put(route, headers={"Authorization": f"Bearer {token}"}, json=edited)
         self.assertEqual(denied.status_code, 401)
         self.assertEqual((await self.client.put(route, headers=self.other, json=edited)).status_code, 404)
         updated = await self.client.put(route, headers=self.owner, json=edited)
         self.assertEqual(updated.status_code, 200)
-        self.assertEqual((await self.client.post(resolve_route, json=lookup)).json()["name"], "New title")
+        saved = (await self.client.get(route, headers=self.owner)).json()["content"]
+        shared = (await self.client.post(resolve_route, json=lookup)).json()
+        self.assertEqual(shared["name"], "New title")
+        for key, value in settings.items():
+            self.assertEqual(saved[key], value)
+            self.assertEqual(shared[key], value)
 
         renewed = await self.client.post(share_route, headers=self.owner)
         self.assertEqual(renewed.status_code, 201)

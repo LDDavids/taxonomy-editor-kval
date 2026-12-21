@@ -1,4 +1,5 @@
 export type Pair = [string, string];
+export type MatchMode = "OR" | "AND";
 export type FieldType = "text" | "number" | "date" | "time" | "datetime-local" | "url";
 
 export interface Field {
@@ -37,11 +38,14 @@ export interface Project {
   items: Item[];
   rules: Pair[];
   links: Pair[];
+  linkThresholds?: { columns: Pair; greenMin: number }[];
+  matchOverrides?: { sourceColumnId: string; targetColumnId: string; mode: MatchMode }[];
 }
 
 export const MAX_COLUMNS = 6;
 export const MIN_COLUMN_WIDTH = 240;
 export const MAX_COLUMN_WIDTH = 640;
+export const DEFAULT_GREEN_MINIMUM = 1;
 
 export function isGroupingEnabled(column: Column, items: Item[]): boolean {
   // Projects saved before the grouping option existed keep their existing groups.
@@ -70,8 +74,11 @@ export const classicDirectory: Record<string, string> = {
   requirements: "Requirements", taxonomy: "Taxonomy", papers: "Papers", methods: "Methods"
 };
 
+export const samePair = ([left, right]: Pair, a: string, b: string) =>
+  (left === a && right === b) || (left === b && right === a);
+
 export const containsPair = (pairs: Pair[], a: string, b: string) =>
-  pairs.some(([left, right]) => (left === a && right === b) || (left === b && right === a));
+  pairs.some(pair => samePair(pair, a, b));
 
 export function externalUrl(value: string | number | undefined): string | undefined {
   if (typeof value !== "string") return;

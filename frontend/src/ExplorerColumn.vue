@@ -28,6 +28,7 @@ const emit = defineEmits<{
 }>();
 const sort = defineModel<ColumnSort>("sort", { default: () => ({ criterion: "default", direction: "asc" }) });
 const sortingEnabled = computed(() => props.column.sortable !== false);
+const matchOverride = computed(() => props.result.matchModes.get(props.column.id));
 const hasPublicationYear = computed(() => props.column.id === "papers" &&
   props.column.fields.some(field => field.id === "year" && field.type === "number"));
 const criterion = computed({
@@ -48,7 +49,8 @@ function toggleDirection() {
 const classicRowClasses: Record<string, string> = {
   requirements: "requirement-item", taxonomy: "taxonomy-item", papers: "paper-item", methods: "method-item"
 };
-const rowStyle = computed(() => props.project.id === "publications" ? classicRowClasses[props.column.id] : "taxonomy-item");
+const isPublicationExample = computed(() => props.project.id === "publications");
+const rowStyle = computed(() => isPublicationExample.value ? classicRowClasses[props.column.id] : "taxonomy-item");
 const rows = computed(() => {
   const items = props.project.items.filter(item => item.columnId === props.column.id);
   const grouped = isGroupingEnabled(props.column, items);
@@ -94,10 +96,10 @@ function rowClasses(item: Item) {
   const sides = props.project.columns.reduce((coverage, column, otherIndex) => {
     if (!containsPair(props.project.rules, item.columnId, column.id)) return coverage;
     const side = otherIndex < index ? "left" : "right";
-    coverage[side].push(props.explorer.connectionTo(item.id, column.id));
+    coverage[side].push(props.explorer.coverageColor(item.id, column.id));
     return coverage;
   }, { left: [] as string[], right: [] as string[] });
-  const color = (side: string[]) => side.includes("direct") ? "green" : side.includes("weak") ? "orange" : "red";
+  const color = (side: string[]) => side.includes("green") ? "green" : side.includes("orange") ? "orange" : "red";
   return {
     ...highlight,
     [`conn-side-left-${color(sides.left)}`]: sides.left.length > 0,
@@ -109,7 +111,10 @@ function rowClasses(item: Item) {
 <template>
   <div class="card">
     <div class="card-header d-flex align-items-center justify-content-between">
-      <h2 class="card-title h6 m-0">{{ position }}. {{ column.label }}</h2>
+      <div>
+        <h2 class="card-title h6 m-0">{{ position }}. {{ column.label }}</h2>
+        <small v-if="matchOverride" class="text-body-secondary">{{ matchOverride }} matching</small>
+      </div>
       <div v-if="sortingEnabled || editing" class="d-flex gap-1 align-items-center column-sort-controls">
         <template v-if="sortingEnabled">
           <select v-model="criterion" class="form-select form-select-sm column-sort-select" :aria-label="'Sort ' + column.label + ' by'">
@@ -146,7 +151,8 @@ function rowClasses(item: Item) {
               </template>
               <template v-else>
                 <strong v-if="item.code">{{ item.code }} </strong>
-                <strong v-if="rowStyle === 'requirement-item'"><small>{{ item.label }}</small></strong>
+                <small v-if="rowStyle === 'requirement-item'">{{ item.label }}</small>
+                <template v-else-if="isPublicationExample">{{ item.label }}</template>
                 <strong v-else>{{ item.label }}</strong>
               </template>
               <template v-if="secondary">{{ " " }}<span class="project-secondary-text">{{ secondary }}</span></template>

@@ -81,6 +81,7 @@
 .column-sort-controls { flex: 0 0 auto; }
 .column-sort-select { width: auto; font-size: .75rem; }
 .column-sort-direction { min-width: 1.85rem; }
+.coverage-minimum { width: 7rem; }
 .configurable-explorer .column-resizer { right: 0; touch-action: none; }
 .project-items {
   display: flex;

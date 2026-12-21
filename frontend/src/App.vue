@@ -15,10 +15,10 @@ import {
   listOwnedProjects, ProjectRequestError, readOwnedProject, readSharedProject, saveOwnedProject,
   type OwnedProject, type ProjectSummary
 } from "./ownedProjects";
-import { classicDirectory, emptyProject, MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH, newId, type Column, type Item, type Project } from "./project";
+import { classicDirectory, emptyProject, MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH, newId, type Column, type Item, type MatchMode, type Project } from "./project";
 import { projectRoute, projectUrl, sharedProjectUrl } from "./projectNavigation";
 import { listProjects } from "./projectStorage";
-import { createExplorer, setItemLinks, type MatchMode } from "./trace";
+import { createExplorer, setItemLinks } from "./trace";
 
 const props = defineProps<{ authStatus: "ready" | "unconfigured" | "unavailable" }>();
 const { account, accountError, accountLoading, loadAccount, clearAccount } = useAccount(props.authStatus === "ready");
@@ -403,7 +403,7 @@ watch(account, () => {
     <header class="home-header">
       <div class="home-header-main">
         <div class="home-title">
-          <a :href="projectUrl()" class="small" @click="navigate">← All projects</a>
+          <a :href="projectUrl()" class="btn btn-sm btn-outline-secondary mb-2" @click="navigate">Home</a>
           <h1 class="h3 mb-0" tabindex="-1">{{ project?.name || examples.find(example => example.id === projectId)?.name || "Project" }}</h1>
           <p v-if="share" class="small text-body-secondary mb-0">Shared view · Read only</p>
         </div>

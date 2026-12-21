@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { containsPair, isGroupingEnabled, MAX_COLUMNS, newId, secondaryTextSettings, type Column, type Pair, type Project } from "./project";
+import {
+  containsPair, DEFAULT_GREEN_MINIMUM, isGroupingEnabled, MAX_COLUMNS, newId, samePair, secondaryTextSettings,
+  type Column, type MatchMode, type Pair, type Project
+} from "./project";
 
 const props = defineProps<{ project: Project; saving: boolean }>();
 const emit = defineEmits<{ close: []; save: [project: Project] }>();
@@ -12,6 +15,21 @@ const draft = ref({
 });
 const pairs = computed(() => draft.value.columns.flatMap((column, i) =>
   draft.value.columns.slice(i + 1).map(target => ({ column, target }))));
+const thresholdKey = (ids: Pair) => JSON.stringify([...ids].sort());
+const directionKey = (source: string, target: string) => JSON.stringify([source, target]);
+const greenMinimums = ref<Record<string, number | string>>(Object.fromEntries(
+  (initialProject.linkThresholds ?? []).map(({ columns, greenMin }) => [thresholdKey(columns), greenMin])
+));
+const matchModes = ref<Record<string, MatchMode | undefined>>(Object.fromEntries(
+  (initialProject.matchOverrides ?? []).map(({ sourceColumnId, targetColumnId, mode }) =>
+    [directionKey(sourceColumnId, targetColumnId), mode])
+));
+const chosenSource = ref("");
+const matchSource = computed({
+  get: () => draft.value.columns.some(column => column.id === chosenSource.value)
+    ? chosenSource.value : draft.value.columns[0]?.id ?? "",
+  set: (id: string) => { chosenSource.value = id; }
+});
 const retainedItems = computed(() => draft.value.items.filter(item =>
   draft.value.columns.some(column => column.id === item.columnId)));
 const retainedLinks = computed(() => {
@@ -52,7 +70,7 @@ function addSecondaryField(column: EditableColumn) {
 
 function setRule(column: Column, target: Column, event: Event) {
   const active = (event.target as HTMLInputElement).checked;
-  const rules = draft.value.rules.filter(pair => !containsPair([pair], column.id, target.id));
+  const rules = draft.value.rules.filter(pair => !samePair(pair, column.id, target.id));
   if (active) rules.push([column.id, target.id]);
   draft.value.rules = rules;
 }
@@ -70,6 +88,16 @@ function save() {
   }));
   const byColumn = new Map(columns.map(column => [column.id, column]));
   const rules: Pair[] = draft.value.rules.filter(pair => pair.every(id => byColumn.has(id)));
+  const thresholds = rules.map(columns => {
+    const entered = greenMinimums.value[thresholdKey(columns)];
+    return { columns, greenMin: entered === "" || entered === undefined ? DEFAULT_GREEN_MINIMUM : Number(entered) };
+  });
+  if (thresholds.some(({ greenMin }) => !Number.isSafeInteger(greenMin) || greenMin < DEFAULT_GREEN_MINIMUM)) return;
+  const linkThresholds = thresholds.filter(({ greenMin }) => greenMin !== DEFAULT_GREEN_MINIMUM);
+  const matchOverrides = columns.flatMap(source => columns.flatMap(target => {
+    const mode = matchModes.value[directionKey(source.id, target.id)];
+    return mode && source.id !== target.id ? [{ sourceColumnId: source.id, targetColumnId: target.id, mode }] : [];
+  }));
   // A settings change is applied as one snapshot so no relationship points at a removed column.
   const items = retainedItems.value.map(item => {
     const column = byColumn.get(item.columnId)!;
@@ -77,7 +105,11 @@ function save() {
       column.fields.some(field => field.id === id)));
     return { ...item, values, parentId: column.hierarchical ? item.parentId : undefined };
   });
-  emit("save", { ...draft.value, name: draft.value.name.trim(), columns, items, rules, links: retainedLinks.value });
+  emit("save", {
+    ...draft.value, name: draft.value.name.trim(), columns, items, rules, links: retainedLinks.value,
+    linkThresholds: linkThresholds.length ? linkThresholds : undefined,
+    matchOverrides: matchOverrides.length ? matchOverrides : undefined
+  });
 }
 </script>
 
@@ -166,11 +198,40 @@ function save() {
       <fieldset v-if="pairs.length" class="mt-3">
         <legend class="h6">Allowed links</legend>
         <p class="form-text mt-0">Choose which columns can be linked. Select the linked items when editing an item.</p>
-        <label v-for="{ column, target } in pairs" :key="column.id + ':' + target.id" class="form-check">
-          <input type="checkbox" class="form-check-input" :checked="containsPair(draft.rules, column.id, target.id)"
-                 @change="setRule(column, target, $event)">
-          {{ column.label || "Unnamed column" }} ↔ {{ target.label || "Unnamed column" }}
-        </label>
+        <p v-if="draft.rules.length" class="form-text">An edge turns green at the specified number of direct links. With fewer links it is orange. With no links it is red.</p>
+        <div v-for="{ column, target } in pairs" :key="thresholdKey([column.id, target.id])" class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+          <label class="form-check mb-0 text-break">
+            <input type="checkbox" class="form-check-input" :checked="containsPair(draft.rules, column.id, target.id)"
+                   @change="setRule(column, target, $event)">
+            {{ column.label || "Unnamed column" }} ↔ {{ target.label || "Unnamed column" }}
+          </label>
+          <label v-if="containsPair(draft.rules, column.id, target.id)" class="d-flex align-items-center gap-2 small">
+            Direct links for green
+            <input v-model.number="greenMinimums[thresholdKey([column.id, target.id])]" type="number"
+                   :min="DEFAULT_GREEN_MINIMUM" :max="Number.MAX_SAFE_INTEGER" step="1" :placeholder="String(DEFAULT_GREEN_MINIMUM)"
+                   class="form-control form-control-sm coverage-minimum" :aria-label="'Direct links for green between ' + column.label + ' and ' + target.label">
+          </label>
+        </div>
+      </fieldset>
+      <fieldset v-if="pairs.length" class="border-top mt-3 pt-3">
+        <legend class="float-none h6 mb-1">Matching between columns</legend>
+        <p class="form-text mt-0">Set how each result column matches a selection, including results reached through other columns.</p>
+        <div class="mb-2">
+          <label for="match-source-column" class="form-label">Selection column</label>
+          <select id="match-source-column" v-model="matchSource" class="form-select form-select-sm">
+            <option v-for="column in draft.columns" :key="column.id" :value="column.id">{{ column.label || "Unnamed column" }}</option>
+          </select>
+        </div>
+        <div class="row g-2">
+          <div v-for="(target, index) in draft.columns.filter(column => column.id !== matchSource)" :key="target.id" class="col-12 col-sm-6">
+            <label :for="'match-target-' + index" class="form-label">{{ target.label || "Unnamed column" }} results</label>
+            <select :id="'match-target-' + index" v-model="matchModes[directionKey(matchSource, target.id)]" class="form-select form-select-sm">
+              <option :value="undefined">Use view mode</option>
+              <option value="OR">OR · Any selected item</option>
+              <option value="AND">AND · All selected items</option>
+            </select>
+          </div>
+        </div>
       </fieldset>
       <p v-if="retainedItems.length !== draft.items.length || retainedLinks.length !== draft.links.length"
          class="small text-danger mt-3 mb-0">

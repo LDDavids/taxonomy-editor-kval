@@ -104,6 +104,22 @@ def validate_project(content: ProjectContent) -> dict:
         if left == right or left not in columns or right not in columns or pair in rules:
             raise HTTPException(422, "Allowed links must connect two different columns once.")
         rules.add(pair)
+
+    thresholds = set()
+    for threshold in content.linkThresholds or []:
+        pair = frozenset(threshold.columns)
+        if pair not in rules or pair in thresholds:
+            raise HTTPException(422, "A color threshold must refer to a unique allowed column pair.")
+        thresholds.add(pair)
+
+    directions = set()
+    for override in content.matchOverrides or []:
+        source, target = override.sourceColumnId, override.targetColumnId
+        direction = (source, target)
+        if source == target or source not in columns or target not in columns or direction in directions:
+            raise HTTPException(422, "A match mode must connect two different columns once per direction.")
+        directions.add(direction)
+
     links = set()
     for left, right in content.links:
         pair = frozenset((left, right))

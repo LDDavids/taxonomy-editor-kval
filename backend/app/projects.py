@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
 
@@ -42,12 +42,25 @@ class Item(BaseModel):
     values: dict[str, StrictStr | StrictInt | StrictFloat] = Field(default_factory=dict)
 
 
+class LinkThreshold(BaseModel):
+    columns: Pair
+    greenMin: Annotated[int, Field(strict=True, ge=1, le=2**53 - 1)]
+
+
+class MatchOverride(BaseModel):
+    sourceColumnId: str
+    targetColumnId: str
+    mode: Literal["OR", "AND"]
+
+
 class ProjectContent(BaseModel):
     name: str
     columns: list[Column]
     items: list[Item]
     rules: list[Pair]
     links: list[Pair]
+    linkThresholds: list[LinkThreshold] | None = None
+    matchOverrides: list[MatchOverride] | None = None
 
 
 class Project(ProjectContent):

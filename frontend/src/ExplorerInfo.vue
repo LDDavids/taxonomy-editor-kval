@@ -14,17 +14,17 @@ const emit = defineEmits<{ close: [] }>();
   </header>
 
   <div class="color-legend-dialog-body">
-    <p class="mb-0">Select items in one column to trace up to three links. OR matches any selected item. AND matches all selected items.</p>
+    <p class="mb-0">Select items in one column to trace up to three links. OR matches any selected item. AND matches all selected items. A result column can use its own mode for the active selection column.</p>
 
     <section class="info-section">
       <h3 class="info-section-title">Colors</h3>
       <div class="color-legend-item">
         <strong class="color-legend-label side-many">Green edge</strong>
-        <span>At least one direct link to a configured column on this side.</span>
+        <span>The number of direct links to a column on this side reaches that pair’s threshold. The default is one.</span>
       </div>
       <div class="color-legend-item">
         <strong class="color-legend-label side-one">Orange edge</strong>
-        <span>Only links inferred through the item hierarchy on this side.</span>
+        <span>A link exists on this side and no column pair meets its threshold. This includes links inferred through the hierarchy.</span>
       </div>
       <div class="color-legend-item">
         <strong class="color-legend-label side-none">Red edge</strong>

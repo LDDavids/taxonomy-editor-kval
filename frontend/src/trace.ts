@@ -1,6 +1,5 @@
-import { containsPair, type Item, type Pair, type Project } from "./project";
+import { containsPair, DEFAULT_GREEN_MINIMUM, samePair, type Item, type MatchMode, type Pair, type Project } from "./project";
 
-export type MatchMode = "OR" | "AND";
 type Match = { sources: Set<string>; connectors: Set<string> };
 
 export function createExplorer(project: Project) {
@@ -43,10 +42,20 @@ export function createExplorer(project: Project) {
     }
   }
 
-  function connectionTo(id: string, columnId: string): "direct" | "weak" | "none" {
-    for (const target of neighbors.get(id) ?? []) if (items.get(target)?.columnId === columnId) return "direct";
-    for (const target of weakNeighbors.get(id) ?? []) if (items.get(target)?.columnId === columnId) return "weak";
-    return "none";
+  function coverageColor(id: string, columnId: string): "green" | "orange" | "red" {
+    const sourceColumn = items.get(id)?.columnId;
+    const minimum = project.linkThresholds?.find(threshold =>
+      sourceColumn !== undefined && samePair(threshold.columns, sourceColumn, columnId)
+    )?.greenMin ?? DEFAULT_GREEN_MINIMUM;
+    let direct = 0;
+    for (const target of neighbors.get(id) ?? []) {
+      if (items.get(target)?.columnId !== columnId) continue;
+      direct += 1;
+      if (direct >= minimum) return "green";
+    }
+    if (direct > 0) return "orange";
+    for (const target of weakNeighbors.get(id) ?? []) if (items.get(target)?.columnId === columnId) return "orange";
+    return "red";
   }
 
   function branch(id: string): Set<string> {
@@ -60,6 +69,13 @@ export function createExplorer(project: Project) {
 
   function trace(selectedIds: Iterable<string>, mode: MatchMode) {
     const sourceIds = [...new Set(selectedIds)].filter(id => items.has(id));
+    const sourceColumn = items.get(sourceIds[0])?.columnId;
+    const matchModes = new Map<string, MatchMode>();
+    if (sourceColumn !== undefined && sourceIds.every(id => items.get(id)?.columnId === sourceColumn)) {
+      for (const override of project.matchOverrides ?? []) {
+        if (override.sourceColumnId === sourceColumn) matchModes.set(override.targetColumnId, override.mode);
+      }
+    }
     const selected = new Set<string>();
     const byTarget = new Map<string, Match>();
     const weakByTarget = new Map<string, Match>();
@@ -96,15 +112,17 @@ export function createExplorer(project: Project) {
     const related = new Set<string>();
     const context = new Set<string>();
     const weak = new Set<string>();
+    // Apply each destination's mode after tracing so its rule does not filter paths to other columns.
+    const modeFor = (id: string) => matchModes.get(items.get(id)!.columnId) ?? mode;
     for (const [target, routes] of byTarget) {
-      if (mode === "AND" && routes.sources.size !== sourceIds.length) continue;
+      if (modeFor(target) === "AND" && routes.sources.size !== sourceIds.length) continue;
       related.add(target);
       routes.connectors.forEach(id => context.add(id));
     }
     for (const [target, routes] of weakByTarget) {
       if (related.has(target) || selected.has(target)) continue;
       const sources = new Set([...(byTarget.get(target)?.sources ?? []), ...routes.sources]);
-      if (mode === "AND" && sources.size !== sourceIds.length) continue;
+      if (modeFor(target) === "AND" && sources.size !== sourceIds.length) continue;
       weak.add(target);
       context.add(target);
       routes.connectors.forEach(id => context.add(id));
@@ -120,10 +138,10 @@ export function createExplorer(project: Project) {
       }
     }
 
-    return { selected, related, context, weak };
+    return { selected, related, context, weak, matchModes };
   }
 
-  return { trace, items, children, connectionTo };
+  return { trace, items, children, coverageColor };
 }
 
 export function setItemLinks(project: Project, sourceId: string, targetIds: string[]): Pair[] {

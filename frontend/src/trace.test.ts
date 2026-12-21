@@ -41,6 +41,34 @@ describe("configurable explorer", () => {
     expect(common.context.has("night")).toBe(true);
   });
 
+  it("overrides matching per direction and leaves intermediate paths available to other results", () => {
+    const explorer = createExplorer({ ...project, matchOverrides: [
+      { sourceColumnId: "team", targetColumnId: "activities", mode: "AND" },
+      { sourceColumnId: "team", targetColumnId: "gear", mode: "OR" }
+    ] });
+    for (const mode of ["OR", "AND"] as const) {
+      const result = explorer.trace(["anna", "mark"], mode);
+      expect(result.related.has("hike")).toBe(true);
+      expect(result.related.has("night")).toBe(false);
+      expect(result.context.has("night")).toBe(true);
+      expect(result.related.has("lamp")).toBe(true);
+    }
+    expect(explorer.trace(["compass", "lamp"], "AND").related.has("mark")).toBe(false);
+    expect(explorer.trace(["compass", "lamp"], "OR").related.has("mark")).toBe(true);
+  });
+
+  it("uses the destination's override for weak results", () => {
+    const withHierarchy: Project = { ...project, items: [
+      ...project.items, { id: "parent", columnId: "activities", label: "Parent" },
+      { id: "child", columnId: "activities", label: "Child", parentId: "parent" }
+    ], links: [...project.links, ["anna", "child"]] };
+    const trace = (mode: "OR" | "AND") => createExplorer({ ...withHierarchy, matchOverrides: [
+      { sourceColumnId: "team", targetColumnId: "activities", mode }
+    ] });
+    expect(trace("AND").trace(["anna", "mark"], "OR").weak.has("parent")).toBe(false);
+    expect(trace("OR").trace(["anna", "mark"], "AND").weak.has("parent")).toBe(true);
+  });
+
   it("traces descendants when a parent is selected and keeps parents as context", () => {
     const tree = { ...project, items: [
       ...project.items, { id: "outdoor", columnId: "activities", label: "Outdoor" },
@@ -66,8 +94,24 @@ describe("configurable explorer", () => {
     expect(fromChild.weak.has("compass")).toBe(false);
     expect(fromChild.related.has("compass")).toBe(true);
     expect(explorer.trace(["lamp"], "OR").weak.has("off-route")).toBe(true);
-    expect(explorer.connectionTo("outdoor", "team")).toBe("none");
-    expect(explorer.connectionTo("off-route", "gear")).toBe("direct");
+    expect(explorer.coverageColor("outdoor", "team")).toBe("red");
+    expect(explorer.coverageColor("off-route", "gear")).toBe("green");
+    expect(explorer.coverageColor("lamp", "activities")).toBe("green");
+  });
+
+  it("counts distinct direct links for an unordered pair's green threshold", () => {
+    const explorer = createExplorer({ ...project,
+      items: [...project.items, { id: "other", columnId: "team", label: "Other" },
+        { id: "child", columnId: "team", label: "Child", parentId: "anna" }],
+      links: [...project.links, ["mark", "hike"]],
+      linkThresholds: [{ columns: ["activities", "team"], greenMin: 2 }]
+    });
+    expect(explorer.coverageColor("anna", "activities")).toBe("green");
+    expect(explorer.coverageColor("mark", "activities")).toBe("orange");
+    expect(explorer.coverageColor("child", "activities")).toBe("orange");
+    expect(explorer.coverageColor("other", "activities")).toBe("red");
+    expect(explorer.coverageColor("night", "team")).toBe("orange");
+    expect(explorer.coverageColor("hike", "gear")).toBe("green");
   });
 
   it("rejects links outside allowed column pairs and preserves other items' links", () => {
