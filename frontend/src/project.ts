@@ -70,10 +70,6 @@ export function formatSecondaryText(column: Column, item: Item): string {
   }).join(separator);
 }
 
-export const classicDirectory: Record<string, string> = {
-  requirements: "Requirements", taxonomy: "Taxonomy", papers: "Papers", methods: "Methods"
-};
-
 export const samePair = ([left, right]: Pair, a: string, b: string) =>
   (left === a && right === b) || (left === b && right === a);
 

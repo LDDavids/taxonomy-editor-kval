@@ -15,13 +15,19 @@ import {
   deleteOwnedProject, listOwnedProjects, ProjectRequestError, readOwnedProject, readSharedProject, saveOwnedProject,
   type OwnedProject, type ProjectSummary
 } from "./ownedProjects";
-import { classicDirectory, emptyProject, MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH, newId, type Column, type Item, type MatchMode, type Project } from "./project";
+import { emptyProject, MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH, newId, type Column, type Item, type MatchMode, type Project } from "./project";
 import { projectRoute, projectUrl, sharedProjectUrl } from "./projectNavigation";
 import { listProjects } from "./projectStorage";
 import { createExplorer, setItemLinks } from "./trace";
 
 const props = defineProps<{ authStatus: "ready" | "unconfigured" | "unavailable" }>();
-const { account, accountError, accountLoading, loadAccount, clearAccount } = useAccount(props.authStatus === "ready");
+const { account, accountError, accountLoading, loadAccount, clearAccount } =
+  useAccount(props.authStatus === "ready");
+const accountControls = computed(() => ({
+  account: account.value,
+  accountError: accountError.value,
+  accountLoading: accountLoading.value,
+}));
 
 const examples = [
   { id: "publications", name: "Publications", description: "Explore publications, requirements and their links to problem and solution features." },
@@ -63,7 +69,7 @@ const result = computed(() => explorer.value?.trace(selection.value, mode.value)
 const isLocal = computed(() => localProjects.value.some(item => item.id === projectId.value));
 const isExample = computed(() => examples.some(example => example.id === projectId.value));
 const isOwned = computed(() => !share.value && !!account.value && revision.value !== undefined);
-const canEdit = computed(() => !share.value && !!project.value && (isOwned.value || project.value.id === "publications"));
+const canEdit = computed(() => isOwned.value && !!project.value);
 const detailItem = computed(() => detailItemId.value ? explorer.value?.items.get(detailItemId.value) : undefined);
 const weightSum = computed(() => project.value?.columns.reduce((sum, column) => sum + weight(column), 0) || 1);
 
@@ -309,16 +315,7 @@ function cancelSettings() {
 }
 
 function editItem(column: Column, item?: Item, parent?: Item) {
-  if (share.value) return;
-  if (project.value?.id === "publications") {
-    // During migration, live publications still use the original write API and forms.
-    const url = "/" + classicDirectory[column.id] + (item ? "/update.html" : "/create.html");
-    const record = item ?? parent;
-    const id = record?.id.slice(column.id.length + 1);
-    window.location.href = id ? url + "?" + new URLSearchParams({ [item ? "id" : "parentId"]: id }) : url;
-    return;
-  }
-  if (!isOwned.value || saving.value) return;
+  if (!canEdit.value || saving.value) return;
   itemDialog.value = { column, item, initialParentId: parent?.id };
   openDialog("item");
 }
@@ -434,61 +431,73 @@ watch(account, () => {
                 @open="navigate" @create="createProject()" @retry="loadProjectList"
                 @copy="manageListedProject('copy', $event)" @remove="manageListedProject('delete', $event)">
     <template #account>
-      <button v-if="account?.isAdmin" type="button" class="btn btn-sm btn-outline-secondary"
-              @click="openDialog('admin-users')">Manage users</button>
-      <AuthControls v-if="authStatus === 'ready'" :account-ready="!!account" :account-error="accountError"
-                    @retry="loadAccount" @signing-out="clearAccount" />
+      <AuthControls v-if="authStatus === 'ready'" v-bind="accountControls"
+                    @retry="loadAccount" @signing-out="clearAccount" @manage-users="openDialog('admin-users')" />
     </template>
   </ProjectsHome>
-  <ItemDetails v-else-if="detailItemId && detailItem && project" :project="project" :item="detailItem" :share="share" @navigate="navigate" />
+  <ItemDetails v-else-if="detailItemId && detailItem && project" :project="project" :item="detailItem" :share="share" @navigate="navigate">
+    <template #account>
+      <AuthControls v-if="!share && authStatus === 'ready'" v-bind="accountControls"
+                    @retry="loadAccount" @signing-out="clearAccount" @manage-users="openDialog('admin-users')" />
+    </template>
+  </ItemDetails>
   <main v-else-if="detailItemId" class="container py-4">
-    <h1 class="h3" tabindex="-1">Item details</h1>
+    <header class="account-header mb-3">
+      <h1 class="h3 mb-0" tabindex="-1">Item details</h1>
+      <div class="page-account">
+        <AuthControls v-if="!share && authStatus === 'ready'" v-bind="accountControls"
+                      @retry="loadAccount" @signing-out="clearAccount" @manage-users="openDialog('admin-users')" />
+      </div>
+    </header>
     <p role="status">{{ message || "This item could not be found." }}</p>
-    <AuthControls v-if="!share && authStatus === 'ready' && !account" :account-ready="false" :account-error="accountError"
-                  @retry="loadAccount" @signing-out="clearAccount" />
     <a :href="share ? sharedProjectUrl(share) : projectUrl(projectId)" @click="navigate">Back to project</a>
   </main>
   <main v-else class="configurable-explorer">
     <header class="home-header">
-      <div class="home-header-main">
-        <div class="home-title">
-          <a :href="projectUrl()" class="btn btn-sm btn-outline-secondary mb-2" @click="navigate">Home</a>
-          <h1 class="h3 mb-0" tabindex="-1">{{ project?.name || examples.find(example => example.id === projectId)?.name || "Project" }}</h1>
-          <p v-if="share" class="small text-body-secondary mb-0">Shared view · Read only</p>
+      <div class="account-header">
+        <div class="home-project-controls">
+          <div class="home-title">
+            <a :href="projectUrl()" class="btn btn-sm btn-outline-secondary mb-2" @click="navigate">Home</a>
+            <h1 class="h3 mb-0" tabindex="-1">{{ project?.name || examples.find(example => example.id === projectId)?.name || "Project" }}</h1>
+            <p v-if="share" class="small text-body-secondary mb-0">Shared view · Read only</p>
+            <p v-else-if="isExample" class="small text-body-secondary mb-0">Example · Read only</p>
+          </div>
+
+          <div class="home-mode-controls">
+            <div class="btn-group btn-group-sm" role="group" aria-label="Match selected items">
+              <button v-for="choice in (['OR', 'AND'] as const)" :key="choice" type="button" class="btn btn-outline-primary"
+                      :class="{ active: mode === choice }" :aria-pressed="mode === choice" @click="mode = choice">{{ choice }}</button>
+            </div>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Display mode">
+              <button type="button" class="btn btn-outline-secondary" :class="{ active: show === 'all' }"
+                      :aria-pressed="show === 'all'" @click="show = 'all'">Show all</button>
+              <button type="button" class="btn btn-outline-secondary" :class="{ active: show === 'related' }"
+                      :aria-pressed="show === 'related'" @click="show = 'related'">Show related</button>
+            </div>
+            <div v-if="canEdit" class="btn-group btn-group-sm" role="group" aria-label="Edit mode">
+              <button type="button" class="btn btn-outline-success" :class="{ active: !editing }"
+                      :aria-pressed="!editing" @click="editing = false">View</button>
+              <button type="button" class="btn btn-outline-danger" :class="{ active: editing }"
+                      :aria-pressed="editing" :disabled="saving" @click="editing = true">Edit</button>
+            </div>
+          </div>
+
+          <div class="home-actions">
+            <button type="button" class="btn btn-sm btn-outline-secondary" :disabled="!source" @click="clearSelection">Clear selection</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" aria-haspopup="dialog"
+                    @click="openDialog('info')">Info</button>
+            <button v-if="!share && project && !isOwned && account" type="button" class="btn btn-sm btn-outline-primary"
+                    :disabled="saving" @click="createProject(project)">{{ isLocal ? "Save a copy to my account" : "Make a copy" }}</button>
+            <button v-if="isOwned" type="button" class="btn btn-sm btn-outline-primary" :disabled="saving" @click="openDialog('share')">Share project</button>
+            <button v-if="editing && isOwned" type="button" class="btn btn-sm btn-outline-primary"
+                    :disabled="saving" @click="editSettings">Project settings</button>
+          </div>
         </div>
 
-        <div class="home-mode-controls">
-          <div class="btn-group btn-group-sm" role="group" aria-label="Match selected items">
-            <button v-for="choice in (['OR', 'AND'] as const)" :key="choice" type="button" class="btn btn-outline-primary"
-                    :class="{ active: mode === choice }" :aria-pressed="mode === choice" @click="mode = choice">{{ choice }}</button>
-          </div>
-          <div class="btn-group btn-group-sm" role="group" aria-label="Display mode">
-            <button type="button" class="btn btn-outline-secondary" :class="{ active: show === 'all' }"
-                    :aria-pressed="show === 'all'" @click="show = 'all'">Show all</button>
-            <button type="button" class="btn btn-outline-secondary" :class="{ active: show === 'related' }"
-                    :aria-pressed="show === 'related'" @click="show = 'related'">Show related</button>
-          </div>
-          <div v-if="!share" class="btn-group btn-group-sm" role="group" aria-label="Edit mode">
-            <button type="button" class="btn btn-outline-success" :class="{ active: !editing }"
-                    :aria-pressed="!editing" @click="editing = false">View</button>
-            <button type="button" class="btn btn-outline-danger" :class="{ active: editing }"
-                    :aria-pressed="editing" :disabled="!canEdit || saving" @click="editing = true">Edit</button>
-          </div>
-        </div>
-
-        <div class="home-actions">
-          <AuthControls v-if="!share && authStatus === 'ready'" :account-ready="!!account" :account-error="accountError"
-                        @retry="loadAccount" @signing-out="clearAccount" />
+        <div class="page-account">
+          <AuthControls v-if="!share && authStatus === 'ready'" v-bind="accountControls"
+                        @retry="loadAccount" @signing-out="clearAccount" @manage-users="openDialog('admin-users')" />
           <span v-else-if="!share && authStatus === 'unavailable'" class="small text-muted" role="status">Sign-in is unavailable.</span>
-          <button v-if="Object.keys(columnWidths).length" class="btn btn-sm btn-outline-secondary" @click="columnWidths = {}">Reset widths</button>
-          <button type="button" class="btn btn-sm btn-outline-secondary" :disabled="!source" @click="clearSelection">Clear selection</button>
-          <button type="button" class="btn btn-sm btn-outline-secondary" aria-haspopup="dialog"
-                  @click="openDialog('info')">Info</button>
-          <button v-if="!share && project && !isOwned && account" type="button" class="btn btn-sm btn-outline-primary"
-                  :disabled="saving" @click="createProject(project)">{{ isLocal ? "Save a copy to my account" : "Make a copy" }}</button>
-          <button v-if="isOwned" type="button" class="btn btn-sm btn-outline-primary" :disabled="saving" @click="openDialog('share')">Share project</button>
-          <button v-if="editing && isOwned" type="button" class="btn btn-sm btn-outline-primary"
-                  :disabled="saving" @click="editSettings">Project settings</button>
         </div>
       </div>
       <p v-if="message || notice" class="small mb-0" role="status">{{ message || notice }}</p>
@@ -496,7 +505,7 @@ watch(account, () => {
       <p v-if="saving" class="small mb-0" role="status">Saving project…</p>
     </header>
 
-    <div v-if="project && explorer && result" class="explorer-grid" :class="{ 'column-layout-enabled': editing }"
+    <div v-if="project && explorer && result" class="explorer-grid"
          :style="{ '--column-min-width': MIN_COLUMN_WIDTH + 'px', '--column-max-width': MAX_COLUMN_WIDTH + 'px' }"
          tabindex="0" role="region" aria-label="Project columns">
       <section v-for="(column, index) in project.columns" :key="column.id" class="explorer-column p-1"
@@ -506,7 +515,7 @@ watch(account, () => {
                         v-model:sort="sortByColumn[column.id]" @select="toggleSelection"
                         @view="navigate" @edit="editItem(column, $event)" @add="editItem(column)"
                         @add-child="editItem(column, undefined, $event)" />
-        <div v-if="editing && canEdit" class="column-resizer column-layout-controls"
+        <div v-if="editing && canEdit" class="column-resizer"
              :title="'Resize ' + column.label" @pointerdown="resize(column, $event)"></div>
       </section>
       <p v-if="project.columns.length === 0" class="p-3 text-body-secondary">
@@ -526,7 +535,8 @@ watch(account, () => {
     <ShareDialog v-if="dialogContent === 'share' && isOwned && account && projectId"
                  :account="account" :project-id="projectId" @close="closeDialog" />
     <AdminUsers v-if="dialogContent === 'admin-users' && account?.isAdmin"
-                :account="account" @close="closeDialog" />
+                :account="account" @close="closeDialog"
+                @project-deleted="ownerId => { if (ownerId === account?.id) loadProjectList(); }" />
     <ExplorerInfo v-if="dialogContent === 'info'" :can-edit="canEdit" :is-owned="isOwned"
                   :publication-example="project?.id === 'publications'" @close="closeDialog" />
   </dialog>

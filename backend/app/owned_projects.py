@@ -12,7 +12,7 @@ from pymongo.errors import DocumentTooLarge, DuplicateKeyError, PyMongoError
 
 from .auth import Auth0Identity
 from .projects import MAX_COLUMNS, ProjectContent
-from .users import active_identity, get_or_create_user, project_database, user_collection, user_id
+from .users import active_identity, project_database, user_id
 
 router = APIRouter(prefix="/api/projects", tags=["Private projects"])
 
@@ -150,12 +150,7 @@ def project_not_found() -> HTTPException:
     return HTTPException(404, "Project not found.", headers={"Cache-Control": "no-store"})
 
 
-@router.get("", response_model=list[ProjectSummary])
-def list_owned_projects(
-    response: Response,
-    owner: Annotated[str, Depends(owner_id)],
-    projects: Annotated[Collection, Depends(project_collection)],
-) -> list[ProjectSummary]:
+def project_summaries(projects: Collection, owner: str) -> list[ProjectSummary]:
     try:
         documents = projects.find(
             {"ownerId": owner}, {"content.name": 1, "updatedAt": 1, "createdAt": 1}
@@ -167,20 +162,27 @@ def list_owned_projects(
         ]
     except PyMongoError as error:
         raise HTTPException(503, "The project database is unavailable.") from error
-    response.headers["Cache-Control"] = "no-store"
     return result
+
+
+@router.get("", response_model=list[ProjectSummary])
+def list_owned_projects(
+    response: Response,
+    owner: Annotated[str, Depends(owner_id)],
+    projects: Annotated[Collection, Depends(project_collection)],
+) -> list[ProjectSummary]:
+    response.headers["Cache-Control"] = "no-store"
+    return project_summaries(projects, owner)
 
 
 @router.post("", status_code=201, response_model=OwnedProject, response_model_exclude_none=True)
 def create_project(
     body: CreateProject,
     response: Response,
-    identity: Annotated[Auth0Identity, Depends(active_identity)],
-    users: Annotated[Collection, Depends(user_collection)],
+    owner: Annotated[str, Depends(owner_id)],
     projects: Annotated[Collection, Depends(project_collection)],
 ) -> OwnedProject:
     content = validate_project(body.content)
-    owner = get_or_create_user(identity, users).id
     # Repeating a create request after a dropped response resolves to the same owner's project.
     project_id = str(uuid5(NAMESPACE_URL, f"taxonomy-explorer:{owner}:{body.requestId}"))
     now = datetime.now(timezone.utc)
@@ -224,12 +226,7 @@ def read_project(
     return as_project(document)
 
 
-@router.delete("/{project_id}", status_code=204)
-def delete_project(
-    project_id: UUID,
-    owner: Annotated[str, Depends(owner_id)],
-    projects: Annotated[Collection, Depends(project_collection)],
-) -> Response:
+def delete_project_for_owner(projects: Collection, owner: str, project_id: UUID) -> Response:
     try:
         result = projects.delete_one({"_id": str(project_id), "ownerId": owner})
     except PyMongoError as error:
@@ -237,6 +234,15 @@ def delete_project(
     if not result.deleted_count:
         raise project_not_found()
     return Response(status_code=204, headers={"Cache-Control": "no-store"})
+
+
+@router.delete("/{project_id}", status_code=204)
+def delete_project(
+    project_id: UUID,
+    owner: Annotated[str, Depends(owner_id)],
+    projects: Annotated[Collection, Depends(project_collection)],
+) -> Response:
+    return delete_project_for_owner(projects, owner, project_id)
 
 
 @router.put("/{project_id}", response_model=OwnedProject, response_model_exclude_none=True)

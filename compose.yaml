@@ -10,31 +10,17 @@ services:
       timeout: 20s
       retries: 10
 
-  app:
-    build: .
-    restart: unless-stopped
-    depends_on:
-      mongodb:
-        condition: service_healthy
-    environment:
-      MONGO_URI: mongodb://mongodb:27017
-      DB_NAME: Test1
-      PORT: 3000
-      AI_ENABLED: ${AI_ENABLED:-false}
-      AI_PROVIDER: ${AI_PROVIDER:-google}
-      GOOGLE_AI_API_KEY: ${GOOGLE_AI_API_KEY:-}
-      AI_MODEL: ${AI_MODEL:-gemini-flash-latest}
-      EXPLORER_SERVICE_URL: http://explorer:8000
-    ports:
-      - "3000:3000"
-
   explorer:
     build:
       context: .
       dockerfile: frontend/Dockerfile
     restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    ports:
+      - "3000:8000"
     environment:
-      LEGACY_API_URL: http://app:3000/api/data
       PROJECT_MONGO_URI: mongodb://mongodb:27017
       PROJECT_DB_NAME: taxonomy_explorer
       AUTH0_DOMAIN: ${AUTH0_DOMAIN:-}

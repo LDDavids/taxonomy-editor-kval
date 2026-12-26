@@ -9,23 +9,17 @@ Project Explorer ir kvalifikācijas darba ietvaros pielāgots rīks strukturētu
 - Atlasīt elementus un izpētīt to saites. **OR** rāda saistības ar jebkuru atlasīto elementu, bet **AND** rāda saistības ar visiem atlasītajiem elementiem. Režīmu var iestatīt atsevišķi katram virzienam no atlases kolonnas uz rezultāta kolonnu.
 - Katram atļautajam kolonnu pārim noteikt tiešo saišu skaitu, pie kura elementa mala kļūst zaļa.
 - Kopīgot projektu ar skatīšanās saiti. Viesis var atlasīt elementus un apskatīt saites bez konta. Projektu un kopīgošanas saiti pārvalda īpašnieks.
-- Administratora skatā meklēt lietotājus un atsaukt piekļuvi rīkam, saglabājot lietotāju projektus.
+- Pierakstīties ar Auth0 kontu. Administrators var meklēt lietotājus pēc e-pasta, apskatīt viņu projektu sarakstu, dzēst atsevišķu projektu vai atsaukt lietotāja piekļuvi rīkam.
 
 ## Palaišana
 
 Nepieciešams Docker ar Docker Compose. Lietotni palaiž no repozitorija saknes ar šo komandu.
 
 ```bash
-docker compose up --build
+docker compose up --build --remove-orphans
 ```
 
-Atver [Project Explorer](http://localhost:3000/Projects/). Piemērs **Team and Activities** ir pieejams bez konta un sākuma datu ielādes.
-
-Šī komanda ielādē **Publications** piemēra sākuma datus tukšā datubāzē.
-
-```bash
-docker compose -f compose.yaml -f compose.seed.yaml run --rm seed
-```
+Atver [Project Explorer](http://localhost:3000/Projects/). Piemēri **Team and Activities** un **Publications** ir pieejami bez konta un sākuma datu ielādes. Pēc pierakstīšanās vari izveidot rediģējamu piemēra kopiju.
 
 Privātiem projektiem saknes mapē izveido `.env` pēc [`.env.example`](.env.example) parauga un aizpildi `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID` un `AUTH0_AUDIENCE`. Pilna [Auth0 konfigurācija](README.Docker.md#auth0-sign-in-and-registration), [kopīgošanas atslēgas iestatīšana](README.Docker.md#project-explorer) un [administratora iestatīšana](README.Docker.md#user-administration) ir aprakstīta Docker instrukcijā.
 
@@ -33,7 +27,7 @@ Privātiem projektiem saknes mapē izveido `.env` pēc [`.env.example`](.env.exa
 
 - `frontend/` — Vue un TypeScript saskarne.
 - `backend/` — FastAPI, piekļuves pārbaudes un MongoDB datu glabāšana.
-- `server/`, `views/` un `js/` — sākotnējais Express rīks un publikāciju datu saskarne. [Classic explorer](http://localhost:3000/Classic/) ir pieejams atsevišķi.
+- `backend/app/examples/publications.json` — iebūvētā **Publications** piemēra dati Project Explorer formātā.
 
 ## Testi
 

@@ -1,5 +1,3 @@
-import { classicDirectory } from "./project";
-
 const projectsPath = "/Projects/";
 
 export interface ShareAccess {
@@ -32,12 +30,7 @@ export function projectRoute(search: string, hash = "") {
     edit: !!projectId && !share && query.get("edit") === "1" };
 }
 
-export function recordUrl(projectId: string, columnId: string, itemId: string, share?: ShareAccess | null): string {
+export function recordUrl(projectId: string, itemId: string, share?: ShareAccess | null): string {
   if (share) return sharedProjectUrl(share, itemId);
-  const directory = classicDirectory[columnId];
-  if (projectId === "publications" && directory) {
-    const id = itemId.slice(columnId.length + 1);
-    return "/" + directory + "/view.html?" + new URLSearchParams({ id });
-  }
   return projectsPath + "?" + new URLSearchParams({ project: projectId, item: itemId });
 }

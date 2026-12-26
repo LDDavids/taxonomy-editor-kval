@@ -6,7 +6,7 @@ from pydantic import ValidationError
 
 from app.main import app
 from app.owned_projects import validate_project
-from app.projects import Column, LinkThreshold, ProjectContent, ProjectField, SecondaryText, publication_project, team_project
+from app.projects import Column, LinkThreshold, Project, ProjectContent, ProjectField, SecondaryText, team_project
 
 
 class ProjectsTest(unittest.IsolatedAsyncioTestCase):
@@ -59,25 +59,22 @@ class ProjectsTest(unittest.IsolatedAsyncioTestCase):
                              ["Team", "Activities", "Equipment"])
             self.assertEqual((await client.get("/api/examples/unknown")).status_code, 404)
 
-    def test_publication_adapter_preserves_metadata_and_scopes_ids(self):
-        project = publication_project({
-            "taxonomy": [{"ID": "1", "Nosaukums": "Planning"},
-                         {"ID": "2", "Nosaukums": "Routing", "ParentID": "1"}],
-            "papers": [{"ID": "1", "Nosaukums": "Study", "Gads": 2024, "Autori": ["A"]}],
-            "requirements": [{"ID": "1", "Apraksts": "A requirement", "GrupasID": "1"}],
-            "groups": [{"ID": "1", "Nosaukums": "Operations"}],
-            "paperTax": [{"PaperID": "1", "TaxID": "2"}, {"PaperID": "missing", "TaxID": "2"}]
-        })
-        by_id = {item.id: item for item in project.items}
-        self.assertEqual(by_id["taxonomy:2"].parentId, "taxonomy:1")
-        self.assertEqual(by_id["papers:1"].values, {"year": 2024, "authors": "A"})
-        self.assertEqual(by_id["requirements:1"].group, "Operations")
-        self.assertEqual(project.links, [("papers:1", "taxonomy:2")])
+    async def test_publications_can_be_opened_and_copied_without_an_external_data_source(self):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            response = await client.get("/Projects/api/examples/publications")
+        self.assertEqual(response.status_code, 200, response.text)
+        project = Project.model_validate(response.json())
+        self.assertEqual([column.id for column in project.columns], ["requirements", "taxonomy", "papers", "methods"])
+        self.assertTrue(any(item.parentId for item in project.items))
+        self.assertTrue(any(item.group for item in project.items))
+        papers = [item for item in project.items if item.columnId == "papers"]
+        self.assertTrue(any(item.values.get("authors") and isinstance(item.values.get("year"), int) for item in papers))
+        self.assertGreater(len(project.links), 0)
+        validate_project(project)
 
-    def test_publications_accept_years_from_legacy_csv_imports(self):
-        project = publication_project({
-            "papers": [{"ID": "1", "Nosaukums": "Unknown year", "Gads": "n/a"},
-                       {"ID": "2", "Nosaukums": "Known year", "Gads": "2024"}]
-        })
-        self.assertEqual([item.id for item in project.items], ["papers:2", "papers:1"])
-        self.assertEqual(project.items[0].values["year"], 2024)
+    async def test_home_redirects_to_the_project_explorer(self):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            response = await client.get("/")
+            self.assertEqual(response.status_code, 307)
+            self.assertEqual(response.headers["location"], "/Projects/")
+            self.assertEqual((await client.get("/Projects/api/auth/config")).status_code, 200)

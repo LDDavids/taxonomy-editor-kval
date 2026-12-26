@@ -1,11 +1,11 @@
 # Docker
 
-Šī konfigurācija palaiž Express lietotni, Vue un FastAPI rīku Project Explorer un MongoDB. MongoDB dati glabājas Docker volume, tāpēc tie saglabājas starp palaišanas reizēm.
+Šī konfigurācija palaiž Project Explorer ar Vue saskarni, FastAPI un MongoDB. MongoDB dati glabājas Docker sējumā un saglabājas starp palaišanas reizēm.
 
 ## Palaišana
 
 ```bash
-docker compose up --build
+docker compose up --build --remove-orphans
 ```
 
 Pēc starta atver:
@@ -14,15 +14,11 @@ Pēc starta atver:
 http://localhost:3000
 ```
 
-API ir pieejams:
-
-```text
-http://localhost:3000/api/data
-```
+FastAPI dokumentācija ir pieejama [API dokumentācijas lapā](http://localhost:3000/docs).
 
 ## Project Explorer
 
-The [home page](http://localhost:3000/) opens the Project Explorer project list. Open a project from **My Projects**, **Examples**, or **Saved in this browser**. Use **Home** to return to the list. The [classic explorer](http://localhost:3000/Classic/) is available from the project list. The Publications example reads the existing MongoDB data through the classic API, and its record editing buttons still open the classic forms.
+The [home page](http://localhost:3000/) opens the Project Explorer project list. Open a project from **My Projects**, **Examples**, or **Saved in this browser**. Use **Home** to return to the list. **Publications** and **Team and Activities** are included as read-only examples and are available without seeding MongoDB.
 
 Sign in and use **New project** to define your own columns and allowed links, or **Make a copy** to customize an example. Custom projects appear under **My Projects** and are stored in MongoDB. Only the signed-in owner can open or edit them.
 
@@ -42,53 +38,28 @@ For frontend checks, run `npm ci`, `npm run test:unit`, and `npm run build` in `
 1. In Auth0, create a **Single Page Application** and enable a database connection with sign-ups.
 2. Set **Allowed Callback URLs** and **Allowed Logout URLs** to `http://localhost:3000/Projects/`. Set **Allowed Web Origins** to `http://localhost:3000`.
 3. Create an Auth0 API with the **RS256** signing algorithm. Use its identifier as `AUTH0_AUDIENCE` and the SPA's Domain and Client ID as `AUTH0_DOMAIN` and `AUTH0_CLIENT_ID` in the project root's `.env`. These settings are public. Use the domain without `https://` or a trailing slash.
-4. Run `docker compose up -d --build` and open [Project Explorer](http://localhost:3000/Projects/). **Sign up** opens Auth0 Universal Login. On the first successful sign-in, FastAPI creates the user in `taxonomy_explorer.users`. New private projects are stored in `taxonomy_explorer.projects`.
+4. Run `docker compose up -d --build` and open [Project Explorer](http://localhost:3000/Projects/). **Sign up** opens Auth0 Universal Login. Project Explorer opens the account automatically after sign-in.
 
-The Auth0 Vue SDK uses an access token for `PUT /Projects/api/users/me`. FastAPI checks the token's signature, issuer, audience, expiration, and application before saving a user. [Auth0 Vue guide](https://developer.auth0.com/resources/guides/spa/vue/basic-authentication/v2-javascript) · [Auth0 API token validation](https://auth0.com/docs/secure/tokens/access-tokens/validate-access-tokens)
+When an account opens, FastAPI uses Auth0's `/userinfo` endpoint to store the verified email for administrator searches. Accounts without a stored email are searchable by account ID. Project ownership follows the same Auth0 account when its email address changes. [Auth0 UserInfo setup](https://support.auth0.com/center/s/article/troubleshooting-issues-with-utilizing-the-userinfo-endpoint)
+
+### Keep users signed in after a page reload
+
+1. In the Auth0 SPA application's **Settings**, enable **Refresh Token Rotation**. Under **Advanced Settings → Grant Types**, enable **Refresh Token**.
+2. In **Applications → APIs → Taxonomy Editor API → Settings → Access Settings**, enable **Allow Offline Access** for the custom API configured as `AUTH0_AUDIENCE`.
+3. If an older Explorer build is running, run `docker compose up -d --build explorer`. Sign out, sign in again to obtain a refresh token, and reload `/Projects/`. The private project list should reopen without a sign-in prompt.
+
+The Vue SDK stores tokens in the browser's `localStorage` and uses a rotating refresh token when it needs a new access token. If the refresh token is unavailable or expired, sign in again. Browser storage is accessible to page scripts. [Auth0 SPA refresh-token setup](https://support.auth0.com/center/s/article/How-to-Use-Refresh-Tokens-in-a-SPA) · [Auth0 notes on browser token storage](https://support.auth0.com/center/s/article/Why-is-authentication-lost-after-refreshing-my-SPA)
 
 ### User administration
 
 Set `AUTH0_ADMIN_SUBJECTS` to the administrators' Auth0 User IDs, separated by commas. Use the full **User ID**
 from the Auth0 dashboard, such as `auth0|example`. Recreate the Explorer service after updating its environment.
-Sign in as an administrator and open **Manage users** from the project list. Search by Auth0 User ID or the local
-account ID. The list shows up to 50 matching accounts that have used the tool.
+Sign in as an administrator and select **Manage users** from the account menu. Search by email address, Auth0 User ID, or local account ID. The list shows up to 50 matching accounts that have used the tool. Accounts without a synchronized email are still searchable by ID.
+
+**View projects** shows the selected user's projects. **Delete** permanently removes the selected project after confirmation and invalidates its viewing link.
 
 **Revoke access** disables private account operations and the viewing links for the user's projects. The Auth0
 account and project records are retained. The action is unavailable for configured administrators.
-
-## AI funkcija
-
-Lietotne strādā arī bez AI atslēgas. Lai ieslēgtu Google AI Studio / Gemini izsaukumus, izveido `.env` failu pēc `.env.example` parauga:
-
-```env
-AI_ENABLED=true
-AI_PROVIDER=google
-GOOGLE_AI_API_KEY=your_google_ai_studio_key
-AI_MODEL=gemini-flash-latest
-```
-
-Pārbaude:
-
-```bash
-curl http://localhost:3000/api/ai/status
-curl -X POST http://localhost:3000/api/ai/generate -H "Content-Type: application/json" -d "{\"prompt\":\"Explain how AI works in a few words\"}"
-```
-
-## Sākuma datu ielāde
-
-Pilnos seed datus no `data/datajs_seed_data` ielādē tikai tad, kad to palaiž manuāli:
-
-```bash
-docker compose -f compose.yaml -f compose.seed.yaml run --rm seed
-```
-
-Šī komanda ielādē datus tikai tukšā datubāzē. Ja datubāzē jau ir rediģēti dati, seed skripts apstāsies un neko nepārrakstīs.
-
-Ja tiešām gribi apzināti pārrakstīt esošos datus ar seed failiem:
-
-```bash
-docker compose -f compose.yaml -f compose.seed.yaml run --rm -e FORCE_SEED=true seed
-```
 
 ## Pilnīga atiestatīšana
 
@@ -96,28 +67,5 @@ Ja gribi izmest esošo MongoDB volume un sākt no tukšas datubāzes:
 
 ```bash
 docker compose down -v
-docker compose up --build
+docker compose up --build --remove-orphans
 ```
-
-## Export / import
-
-Sākotnējā rīka kolekcijas var eksportēt caur `GET /api/export` vai `GET /api/export/:collection`. Importam izmanto `POST /api/import` vai `POST /api/import/:collection`.
-
-Vienas kolekcijas exports ir JSONL formātā: viens dokuments katrā rindā, līdzīgi kā `mongoexport` noklusējuma JSON izvade. Visu kolekciju exports ir viens JSON fails ar `collections` objektu.
-
-Ja gribi lietot MongoDB rīku tieši konteinerī, piemērs:
-
-```bash
-docker compose exec mongodb mongoexport --db Test1 --collection taxonomy --out /tmp/taxonomy.json
-docker compose cp mongodb:/tmp/taxonomy.json ./taxonomy.json
-```
-
-## Izmantotā datu mape
-
-Seed Compose fails izmanto pilno datu mapi:
-
-```text
-data/datajs_seed_data
-```
-
-To var mainīt `compose.seed.yaml` pie `seed.environment.SEED_DATA_DIR`.

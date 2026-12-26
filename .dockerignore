@@ -2,7 +2,6 @@
 .gitignore
 .codex
 .agents
-server/node_modules
 node_modules
 **/node_modules
 **/.venv
@@ -11,6 +10,5 @@ frontend/dist
 npm-debug.log
 .env
 *.log
-Dockerfile
 compose.yaml
 README.Docker.md

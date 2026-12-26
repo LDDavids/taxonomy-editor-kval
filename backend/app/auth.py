@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import Annotated
 
+import httpx
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -96,3 +97,21 @@ def verify_identity(
             or claims.get("gty") == "client-credentials"):
         raise unauthorized
     return Auth0Identity(issuer=config.issuer, subject=subject)
+
+
+def read_account_email(identity: Auth0Identity, token: str) -> str | None:
+    try:
+        response = httpx.get(identity.issuer + "userinfo", headers={"Authorization": f"Bearer {token}"}, timeout=5)
+        response.raise_for_status()
+        profile = response.json()
+    except (httpx.HTTPError, ValueError):
+        return None
+
+    # The administrator's email field only uses verified profile data.
+    if (not isinstance(profile, dict) or profile.get("sub") != identity.subject
+            or profile.get("email_verified") is not True):
+        return None
+    email = profile.get("email")
+    if isinstance(email, str):
+        return email.strip() or None
+    return None

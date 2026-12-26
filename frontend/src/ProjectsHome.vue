@@ -38,12 +38,11 @@ const otherGroups = computed<{ title: string; id: string; projects: ProjectEntry
 <template>
   <main class="projects-home">
     <header class="projects-home-bar">
-      <div class="projects-home-width d-flex flex-wrap gap-3 justify-content-between align-items-center">
+      <div class="projects-home-width account-header">
         <h1 class="h3 mb-0" tabindex="-1">Project Explorer</h1>
-        <nav class="d-flex flex-wrap gap-2 align-items-center" aria-label="Site">
-          <a class="btn btn-sm btn-outline-secondary" href="/Classic/">Classic explorer</a>
+        <div class="page-account">
           <slot name="account" />
-        </nav>
+        </div>
       </div>
     </header>
 

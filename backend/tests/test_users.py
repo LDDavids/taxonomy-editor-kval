@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import jwt
 from cryptography.hazmat.primitives.asymmetric import rsa
-from httpx import ASGITransport, AsyncClient
+from httpx import ASGITransport, AsyncClient, ConnectError, Request, Response
 
 from app.main import app
 from app.users import user_collection
@@ -26,7 +26,9 @@ class MemoryUsers:
     def find_one_and_update(self, query, update, *, upsert, return_document):
         assert upsert and return_document
         key = query["_id"]
-        return self.documents.setdefault(key, {"_id": key, **update["$setOnInsert"]})
+        document = self.documents.setdefault(key, {"_id": key, **update["$setOnInsert"]})
+        document.update(update.get("$set", {}))
+        return document
 
 
 class UserTests(unittest.IsolatedAsyncioTestCase):
@@ -47,6 +49,22 @@ class UserTests(unittest.IsolatedAsyncioTestCase):
         ))
         key_cache.start()
         self.addCleanup(key_cache.stop)
+        self.profile_overrides = {}
+
+        def user_info(url, *, headers, timeout):
+            self.assertEqual(url, "https://" + AUTH_SETTINGS["AUTH0_DOMAIN"] + "/userinfo")
+            token = headers["Authorization"].removeprefix("Bearer ")
+            subject = jwt.decode(token, options={"verify_signature": False})["sub"]
+            return Response(200, request=Request("GET", url), json={
+                "sub": subject,
+                "email": "alice@example.com",
+                "email_verified": True,
+                **self.profile_overrides,
+            })
+
+        profile = patch("app.auth.httpx.get", side_effect=user_info)
+        self.profile_request = profile.start()
+        self.addCleanup(profile.stop)
 
     def token(self, *, signing_key=None, **overrides):
         now = datetime.now(timezone.utc)
@@ -72,6 +90,22 @@ class UserTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.users.documents), 2)
         self.assertEqual(first.headers["cache-control"], "no-store")
         self.assertEqual(set(first.json()), {"id", "createdAt"})
+        for document in self.users.documents.values():
+            self.assertEqual(document["email"], "alice@example.com")
+
+    async def test_unverified_or_mismatched_auth0_profiles_do_not_supply_an_email(self):
+        for claims in ({"email_verified": False}, {"email": None}, {"sub": "auth0|other"}):
+            with self.subTest(claims=claims):
+                self.profile_overrides = claims
+                response = await self.request(self.token())
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertNotIn("email", self.users.documents[response.json()["id"]])
+
+    async def test_userinfo_failure_does_not_block_account_access(self):
+        self.profile_request.side_effect = ConnectError("Profile unavailable")
+        response = await self.request(self.token())
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertNotIn("email", self.users.documents[response.json()["id"]])
 
     async def test_tokens_for_other_clients_or_apis_cannot_create_users(self):
         tokens = {
@@ -90,6 +124,7 @@ class UserTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(response.status_code, 401)
                 self.assertEqual(response.headers["www-authenticate"], "Bearer")
         self.assertEqual(self.users.documents, {})
+        self.profile_request.assert_not_called()
 
     async def test_rfc_9068_token_uses_client_id(self):
         legacy = await self.request(self.token())

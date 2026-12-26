@@ -65,7 +65,6 @@ const emit = defineEmits<{ close: [] }>();
           <dt>View / Edit</dt><dd>Switch between exploring and editing the project.</dd>
           <dt><img :src="addIcon" class="add-icon" alt=""> Add</dt><dd>Add an item from the column header or a child from an item row.</dd>
           <dt><img :src="editIcon" class="edit-icon" alt=""> Edit item</dt><dd>Change the item and its links.</dd>
-          <dt>Reset widths</dt><dd>Restore the original widths after dragging a column edge.</dd>
         </template>
         <template v-if="isOwned">
           <dt>Project settings</dt><dd>Configure columns, fields and allowed links.</dd>

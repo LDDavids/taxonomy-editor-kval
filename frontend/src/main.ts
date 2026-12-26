@@ -1,7 +1,6 @@
 import { createAuth0 } from "@auth0/auth0-vue";
 import { createApp } from "vue";
 import "bootstrap/dist/css/bootstrap.min.css";
-import "../../style.css";
 import "./explorer.css";
 import App from "./App.vue";
 
@@ -30,6 +29,10 @@ async function start() {
     app.use(createAuth0({
       domain: config.domain,
       clientId: config.clientId,
+      // Persist the session across reloads without a silent sign-in iframe.
+      useRefreshTokens: true,
+      useRefreshTokensFallback: false,
+      cacheLocation: "localstorage",
       authorizationParams: {
         audience: config.audience,
         redirect_uri: window.location.origin + import.meta.env.BASE_URL

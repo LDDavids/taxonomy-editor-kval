@@ -52,11 +52,23 @@ class ProjectOwnershipTests(unittest.IsolatedAsyncioTestCase):
             }, key, algorithm="RS256")
             return {"Authorization": f"Bearer {token}"}
 
+        self.headers = headers
         self.owner = headers("auth0|owner")
         self.other = headers("auth0|other")
         self.admin = headers("auth0|administrator")
+        self.emails = {
+            "auth0|owner": "owner@example.com",
+            "auth0|other": "other@example.com",
+            "auth0|administrator": "admin@example.com",
+        }
+        email_lookup = patch("app.users.read_account_email", side_effect=lambda identity, _token: self.emails[identity.subject])
+        email_lookup.start()
+        self.addCleanup(email_lookup.stop)
         self.client = AsyncClient(transport=ASGITransport(app=app), base_url="http://test")
         self.addAsyncCleanup(self.client.aclose)
+        for token in (self.owner, self.other, self.admin):
+            response = await self.client.put("/api/users/me", headers=token)
+            self.assertEqual(response.status_code, 200, response.text)
         self.content = team_project().model_dump(mode="json", exclude={"id"})
         self.creation = {"requestId": str(uuid4()), "content": self.content}
 
@@ -100,6 +112,34 @@ class ProjectOwnershipTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(stored["content"], project["content"])
         request = await self.client.get("/api/admin/users", headers=self.admin, params={"q": owner["id"]})
         self.assertIs(request.json()[0]["revoked"], True)
+
+    async def test_account_deletion_removes_its_profile_and_blocks_access(self):
+        created = await self.client.post("/api/projects", headers=self.owner, json=self.creation)
+        self.assertEqual(created.status_code, 201, created.text)
+        project = created.json()
+        project_route = f"/api/projects/{project['id']}"
+        owner_id = self.database.projects.find_one({"_id": project["id"]})["ownerId"]
+        link = await self.client.post(project_route + "/share", headers=self.owner)
+        shared = {"projectId": project["id"], "token": link.json()["token"]}
+        self.assertEqual((await self.client.post("/api/shared/resolve", json=shared)).status_code, 200)
+
+        self.assertEqual((await self.client.delete("/api/users/me")).status_code, 401)
+        for _ in range(2):
+            deleted = await self.client.delete("/api/users/me", headers=self.owner)
+            self.assertEqual(deleted.status_code, 204, deleted.text)
+        self.assertEqual((await self.client.put("/api/users/me", headers=self.owner)).status_code, 403)
+        self.assertEqual((await self.client.get(project_route, headers=self.owner)).status_code, 403)
+        self.assertEqual((await self.client.post("/api/shared/resolve", json=shared)).status_code, 404)
+        self.assertEqual((await self.client.put("/api/users/me", headers=self.other)).status_code, 200)
+
+        account = self.database.users.find_one({"_id": owner_id})
+        self.assertIn("deletedAt", account)
+        self.assertNotIn("email", account)
+        self.assertNotIn("subject", account)
+        search = await self.client.get("/api/admin/users", headers=self.admin, params={"q": owner_id})
+        self.assertTrue(search.json()[0]["deleted"])
+        listed = await self.client.get(f"/api/admin/users/{owner_id}/projects", headers=self.admin)
+        self.assertEqual([row["id"] for row in listed.json()], [project["id"]])
 
     async def test_only_the_owner_can_list_read_or_update_a_private_project(self):
         created = await self.client.post("/api/projects", headers=self.owner, json=self.creation)
@@ -147,6 +187,53 @@ class ProjectOwnershipTests(unittest.IsolatedAsyncioTestCase):
         }])
         self.assertGreater(datetime.fromisoformat(listing.json()[0]["updatedAt"]), old_date)
         self.assertEqual(self.database.projects.find_one()["ownerId"], owner_account.json()["id"])
+
+    async def test_existing_account_keeps_projects_when_its_email_is_backfilled_or_changed(self):
+        project = (await self.client.post("/api/projects", headers=self.owner, json=self.creation)).json()
+        route = f"/api/projects/{project['id']}"
+        owner_id = self.database.projects.find_one({"_id": project["id"]})["ownerId"]
+        self.database.users.update_one({"_id": owner_id}, {"$unset": {"email": ""}, "$set": {"username": "old-name"}})
+
+        self.assertEqual((await self.client.get(route, headers=self.owner)).status_code, 200)
+        profile = await self.client.put("/api/users/me", headers=self.owner)
+        self.assertEqual(profile.status_code, 200, profile.text)
+        self.assertEqual(profile.json()["id"], owner_id)
+        self.assertEqual(self.database.users.find_one({"_id": owner_id})["email"], "owner@example.com")
+        self.assertNotIn("username", profile.json())
+
+        self.emails["auth0|owner"] = "new-address@example.com"
+        changed = await self.client.put("/api/users/me", headers=self.owner)
+        self.assertEqual(changed.json()["id"], owner_id)
+        self.assertEqual(self.database.users.find_one({"_id": owner_id})["email"], "new-address@example.com")
+        self.assertEqual((await self.client.get(route, headers=self.owner)).status_code, 200)
+        self.assertEqual((await self.client.get(route, headers=self.other)).status_code, 404)
+
+    async def test_administrator_can_find_users_by_email_and_manage_their_projects(self):
+        owner = (await self.client.put("/api/users/me", headers=self.owner)).json()
+        user_projects = f"/api/admin/users/{owner['id']}/projects"
+        project = (await self.client.post("/api/projects", headers=self.owner, json=self.creation)).json()
+        other = (await self.client.post("/api/projects", headers=self.other, json=self.creation)).json()
+        project_route = f"/api/projects/{project['id']}"
+        link = await self.client.post(project_route + "/share", headers=self.owner)
+        shared = {"projectId": project["id"], "token": link.json()["token"]}
+        self.assertEqual((await self.client.post("/api/shared/resolve", json=shared)).status_code, 200)
+
+        search = await self.client.get("/api/admin/users", params={"q": "OWNER@EXAMPLE"}, headers=self.admin)
+        self.assertEqual([(u["id"], u["email"]) for u in search.json()], [(owner["id"], "owner@example.com")])
+        self.assertEqual((await self.client.get(user_projects)).status_code, 401)
+        self.assertEqual((await self.client.get(user_projects, headers=self.owner)).status_code, 403)
+        self.assertEqual((await self.client.delete(f"{user_projects}/{project['id']}", headers=self.other)).status_code, 403)
+        listed = await self.client.get(user_projects, headers=self.admin)
+        self.assertEqual(listed.headers["cache-control"], "no-store")
+        self.assertEqual([row["id"] for row in listed.json()], [project["id"]])
+        self.assertEqual((await self.client.delete(f"{user_projects}/{other['id']}", headers=self.admin)).status_code, 404)
+
+        deleted = await self.client.delete(f"{user_projects}/{project['id']}", headers=self.admin)
+        self.assertEqual(deleted.status_code, 204, deleted.text)
+        self.assertEqual((await self.client.get(user_projects, headers=self.admin)).json(), [])
+        self.assertEqual((await self.client.get(project_route, headers=self.owner)).status_code, 404)
+        self.assertEqual((await self.client.post("/api/shared/resolve", json=shared)).status_code, 404)
+        self.assertEqual((await self.client.get(f"/api/projects/{other['id']}", headers=self.other)).status_code, 200)
 
     async def test_only_the_owner_can_delete_a_project_and_its_viewing_link(self):
         project = (await self.client.post("/api/projects", headers=self.owner, json=self.creation)).json()

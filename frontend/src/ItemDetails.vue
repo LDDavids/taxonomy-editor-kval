@@ -32,13 +32,18 @@ function fieldValue(field: { id: string; type: string }): string | number {
 
 <template>
   <main class="container-fluid py-2">
-    <header class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-      <div>
-        <h1 class="h4 mb-0" tabindex="-1">{{ item.label }}</h1>
-        <p class="text-muted mb-0">{{ column?.label }}</p>
+    <header class="account-header mb-4">
+      <div class="d-flex flex-wrap align-items-start gap-2">
+        <a class="btn btn-outline-secondary" :href="share ? sharedProjectUrl(share) : projectUrl(project.id)"
+           @click="emit('navigate', $event)">Back</a>
+        <div class="text-break">
+          <h1 class="h4 mb-0" tabindex="-1">{{ item.label }}</h1>
+          <p class="text-muted mb-0">{{ column?.label }}</p>
+        </div>
       </div>
-      <a class="btn btn-outline-secondary" :href="share ? sharedProjectUrl(share) : projectUrl(project.id)"
-         @click="emit('navigate', $event)">Back</a>
+      <div class="page-account">
+        <slot name="account" />
+      </div>
     </header>
     <dl v-if="item.code || groupName || itemUrl || parent || column?.fields.length" class="row g-3 mb-4">
       <div v-if="item.code" class="col-12 col-md-3">
@@ -57,7 +62,7 @@ function fieldValue(field: { id: string; type: string }): string | number {
         <dt class="form-label fw-semibold">Parent item</dt>
         <dd class="mb-0">
           <a class="form-control bg-light text-decoration-none text-body"
-             :href="recordUrl(project.id, parent.columnId, parent.id, share)" @click="emit('navigate', $event)">{{ parent.label }}</a>
+             :href="recordUrl(project.id, parent.id, share)" @click="emit('navigate', $event)">{{ parent.label }}</a>
         </dd>
       </div>
       <div v-for="field in column?.fields" :key="field.id" class="col-12">
@@ -79,7 +84,7 @@ function fieldValue(field: { id: string; type: string }): string | number {
             <div class="card-body p-1 panel-scroll">
               <div class="list-group">
                 <a v-for="child in children" :key="child.id" class="taxonomy-item text-decoration-none text-reset"
-                   :href="recordUrl(project.id, child.columnId, child.id, share)" @click="emit('navigate', $event)">
+                   :href="recordUrl(project.id, child.id, share)" @click="emit('navigate', $event)">
                   {{ child.label }}
                 </a>
               </div>
@@ -92,7 +97,7 @@ function fieldValue(field: { id: string; type: string }): string | number {
             <div class="card-body p-1 panel-scroll">
               <div class="list-group">
                 <a v-for="linked in group.items" :key="linked.id" class="taxonomy-item text-decoration-none text-reset"
-                   :href="recordUrl(project.id, linked.columnId, linked.id, share)" @click="emit('navigate', $event)">
+                   :href="recordUrl(project.id, linked.id, share)" @click="emit('navigate', $event)">
                   {{ linked.label }}
                 </a>
               </div>

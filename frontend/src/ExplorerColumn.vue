@@ -46,11 +46,11 @@ const directionAction = computed(() =>
 function toggleDirection() {
   sort.value = { ...sort.value, direction: nextDirection.value };
 }
-const classicRowClasses: Record<string, string> = {
+const publicationRowClasses: Record<string, string> = {
   requirements: "requirement-item", taxonomy: "taxonomy-item", papers: "paper-item", methods: "method-item"
 };
 const isPublicationExample = computed(() => props.project.id === "publications");
-const rowStyle = computed(() => isPublicationExample.value ? classicRowClasses[props.column.id] : "taxonomy-item");
+const rowStyle = computed(() => isPublicationExample.value ? publicationRowClasses[props.column.id] : "taxonomy-item");
 const rows = computed(() => {
   const items = props.project.items.filter(item => item.columnId === props.column.id);
   const grouped = isGroupingEnabled(props.column, items);
@@ -89,7 +89,7 @@ function rowClasses(item: Item) {
     dimmed: !!props.source && props.source !== item.columnId && !active && !context && !weak
   };
 
-  // Keep the classic black parent border while still highlighting selection and weak matches.
+  // Keep the black parent border while still highlighting selection and weak matches.
   if (props.explorer.children.has(item.id)) return { ...highlight, "parent-node": true };
 
   const index = props.project.columns.findIndex(column => column.id === item.columnId);
@@ -167,7 +167,7 @@ function rowClasses(item: Item) {
                       :aria-label="'Edit ' + item.label" :title="'Edit ' + item.label" @click="emit('edit', item)">
                 <img :src="editIcon" alt="" class="edit-icon">
               </button>
-              <a class="item-action" :href="recordUrl(project.id, column.id, item.id, share)"
+              <a class="item-action" :href="recordUrl(project.id, item.id, share)"
                  :aria-label="'View ' + item.label" :title="'View ' + item.label" @click="emit('view', $event)">
                 <img :src="viewIcon" alt="" class="view-icon">
               </a>

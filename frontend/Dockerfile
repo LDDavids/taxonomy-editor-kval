@@ -3,7 +3,6 @@ WORKDIR /workspace/frontend
 COPY frontend/package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
-COPY style.css ../style.css
 COPY icons/ ../icons/
 RUN npm run build
 

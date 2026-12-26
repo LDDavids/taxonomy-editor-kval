@@ -1,13 +1,14 @@
 import { useAuth0 } from "@auth0/auth0-vue";
 import { computed, onUnmounted, ref, shallowRef, watch } from "vue";
-import type { AccountSession } from "./ownedProjects";
+import { ProjectRequestError, readResponse, type AccountSession } from "./ownedProjects";
 
 export function useAccount(enabled: boolean) {
   const auth = enabled ? useAuth0() : undefined;
   const account = shallowRef<AccountSession>();
   const accountError = ref("");
+  const accountPending = ref(false);
   const accountLoading = computed(() => !!auth && (auth.isLoading.value ||
-    (auth.isAuthenticated.value && !account.value && !accountError.value)));
+    accountPending.value || (auth.isAuthenticated.value && !account.value && !accountError.value)));
   let activeRequest: AbortController | undefined;
 
   async function loadAccount() {
@@ -16,6 +17,7 @@ export function useAccount(enabled: boolean) {
     const request = new AbortController();
     activeRequest = request;
     accountError.value = "";
+    accountPending.value = true;
     try {
       const getToken = async () => {
         const token = await auth.getAccessTokenSilently();
@@ -28,15 +30,16 @@ export function useAccount(enabled: boolean) {
         headers: { Authorization: `Bearer ${token}` },
         signal: request.signal
       });
-      if (response.status === 403) {
-        if (!request.signal.aborted) accountError.value = "Your access to this tool has been revoked.";
-        return;
+      const profile = await readResponse<{ id: string; isAdmin?: boolean }>(response);
+      if (request.signal.aborted) return;
+      account.value = { id: profile.id, isAdmin: profile.isAdmin === true, getToken };
+    } catch (error) {
+      if (!request.signal.aborted) {
+        accountError.value = error instanceof ProjectRequestError && error.status === 403
+          ? error.message : "Could not open your account.";
       }
-      if (!response.ok) throw new Error("Could not open the account.");
-      const { id, isAdmin } = await response.json();
-      if (!request.signal.aborted) account.value = { id, isAdmin: isAdmin === true, getToken };
-    } catch {
-      if (!request.signal.aborted) accountError.value = "Could not open your account.";
+    } finally {
+      if (activeRequest === request) accountPending.value = false;
     }
   }
 
@@ -44,6 +47,7 @@ export function useAccount(enabled: boolean) {
     activeRequest?.abort();
     account.value = undefined;
     accountError.value = "";
+    accountPending.value = false;
   }
 
   if (auth) watch(() => auth.isAuthenticated.value ? auth.user.value?.sub : undefined, subject => {
